@@ -11,14 +11,16 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  /* Older synced rows store drive.google.com/uc?id=… links, which no longer
-     render as images. Convert any Drive share/uc/file link to the embeddable
-     thumbnail URL at display time (new uploads already store that form). */
+  /* Older synced rows store drive.google.com/uc?id=… (or /thumbnail) links,
+     which no longer render as images. Convert any Drive share/uc/file/
+     thumbnail link to the direct lh3.googleusercontent.com image URL at
+     display time (new uploads already store that form). */
   function displayImageUrl(url) {
     if (!url || typeof url !== 'string') return url;
+    if (url.indexOf('lh3.googleusercontent.com/d/') !== -1) return url;
     let m = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
-    if (!m) m = url.match(/drive\.google\.com\/(?:uc|open)\?[^#]*\bid=([^&#]+)/);
-    if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1000';
+    if (!m) m = url.match(/drive\.google\.com\/(?:uc|open|thumbnail)\?[^#]*\bid=([^&#]+)/);
+    if (m) return 'https://lh3.googleusercontent.com/d/' + m[1];
     return url;
   }
   const faNum = (n) => Number(n || 0).toLocaleString(isEn() ? 'en-US' : 'fa-IR');

@@ -112,14 +112,26 @@ function saveImageToDrive_(dataUrl, nameHint) {
   const mime = m[1];
   const bytes = Utilities.base64Decode(m[2]);
   const ext = mime.split('/')[1].replace('jpeg', 'jpg');
+  const filename = (nameHint || 'photo') + '.' + ext;
   const folders = DriveApp.getFoldersByName(DRIVE_FOLDER_NAME);
   const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(DRIVE_FOLDER_NAME);
-  const file = folder.createFile((nameHint || 'photo') + '.' + ext, bytes, mime);
+  /* Reuse an existing file with the same name+size (re-sending everything
+     must not pile up duplicate Drive copies of the same photo). */
+  const existing = folder.getFilesByName(filename);
+  while (existing.hasNext()) {
+    const f = existing.next();
+    if (f.getSize() === bytes.length) {
+      try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { Logger.log('setSharing: ' + e); }
+      return 'https://lh3.googleusercontent.com/d/' + f.getId();
+    }
+  }
+  const blob = Utilities.newBlob(bytes, mime, filename);
+  const file = folder.createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  /* The legacy /uc?id= endpoint returns an interstitial page instead of the
-     image for many files; /thumbnail is Google's embeddable image URL and
-     also opens the photo directly when clicked. */
-  return 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1200';
+  /* lh3.googleusercontent.com is the direct image host Drive serves public
+     files from; it renders in <img> and opens directly when clicked.
+     (The legacy /uc?id= and /thumbnail endpoints return interstitials.) */
+  return 'https://lh3.googleusercontent.com/d/' + file.getId();
 }
 
 const HEADERS = {
