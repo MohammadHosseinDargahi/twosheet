@@ -6,6 +6,20 @@
 
 📸 اسکرین‌شات‌ها: [`docs/screenshots/`](docs/screenshots/) · 🎤 متن پرزنت دوزبانه: [`docs/PRESENTATION.md`](docs/PRESENTATION.md)
 
+## 📸 نماها / Screenshots
+
+| داشبورد فارسی 🇮🇷 | English Dashboard 🇬🇧 |
+|:---:|:---:|
+| ![داشبورد فارسی](docs/screenshots/dashboard-fa.png) | ![English dashboard](docs/screenshots/dashboard-en.png) |
+
+| گالری پولارویدی 📸 | نقشه‌ی خاطره‌ها 🗺️ |
+|:---:|:---:|
+| ![گالری پولارویدی](docs/screenshots/gallery-fa.png) | ![نقشه‌ی خاطره‌ها](docs/screenshots/map-fa.png) |
+
+| گردونه‌ی شانس 🎡 |
+|:---:|
+| ![گردونه‌ی شانس](docs/screenshots/wheel-fa.png) |
+
 **اولویت:** طراحی و حس‌وحال 🎨 ← قابلیت 🎯 ← کارایی ⚡
 **هزینه:** صفر — در حالت پیش‌فرض همه‌چیز در مرورگر (localStorage) ذخیره می‌شود و
 در صورت تمایل داده‌ها در Google Sheets ذخیره می‌شوند.
