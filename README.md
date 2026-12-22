@@ -64,6 +64,8 @@ Or just open `index.html` in a browser (needs internet for Google Fonts / Tailwi
    - Who has access: **Anyone** (for two-person use; only share the link with your partner)
 5. Paste the `.../exec` URL into TwoSheet → ⚙️ Settings → “Google Apps Script URL” and save.
    Changes then sync to Sheets automatically, and **Fetch from server** syncs other devices.
+   If you already have data in this browser, tap **⬆️ Send all to server** once to upload it
+   (fetching from an empty sheet would replace local data — the app always asks first).
    Uploaded photos (data URLs) are saved to a `TwoSheet Photos` folder in Google Drive.
 
 > 💡 The in-app guide (⚙️ Settings → “Google Sheets setup guide”) walks through the same

@@ -102,7 +102,7 @@
     'رو کپی کنید، اینجا در فیلد «آدرس Google Apps Script» بچسبونید و ذخیره کنید.': 'copy it, paste it into “Google Apps Script URL” above and save.',
     'از این به بعد تغییرات خودکار به Sheets می‌رن و با «☁️ دریافت از سرور» روی دستگاه دیگه همگام می‌شید.': 'From then on, changes sync to Sheets automatically, and “Fetch from server” syncs your other devices.',
     '📋 کپی کد Apps Script': '📋 Copy Apps Script code', '🔄 همگام‌سازی و پشتیبان': '🔄 Sync & Backup',
-    '☁️ دریافت از سرور': '☁️ Fetch from server', '⬇️ خروجی JSON': '⬇️ Export JSON', '⬆️ ورود JSON': '⬆️ Import JSON',
+    '☁️ دریافت از سرور': '☁️ Fetch from server', '⬆️ ارسال همه به سرور': '⬆️ Send all to server', '⬇️ خروجی JSON': '⬇️ Export JSON', '⬆️ ورود JSON': '⬆️ Import JSON',
     '↺ برگردوندن به داده‌های نمونه': '↺ Restore sample data', 'مطمئنید؟': 'Are you sure?',
     'این عمل قابل بازگشت نیست.': 'This cannot be undone.', 'بله، حذف کن': 'Yes, delete',
     /* attributes (placeholder / title / aria-label) */
@@ -121,6 +121,8 @@
   /* Dynamic phrases (toasts, confirms, one-offs not in static HTML) */
   const DYN_EN = {
     'مطمئنید؟': 'Are you sure?', 'این عمل قابل بازگشت نیست.': 'This cannot be undone.',
+    'دریافت از سرور؟': 'Fetch from server?',
+    'داده‌های سرور جایگزین داده‌های فعلی مرورگر می‌شود؛ اگر شیت خالی باشد همه‌ی داده‌های فعلی پاک می‌شوند. ادامه می‌دهید؟': 'Server data will replace the data currently in this browser; if the sheet is empty, current data will be lost. Continue?',
     'حذف قرار؟': 'Delete this date?', 'حذف عکس؟': 'Delete this photo?', 'حذف هدف؟': 'Delete this goal?',
     'برگرداندن داده نمونه؟': 'Restore sample data?',
     'این عکس از گالری حذف می‌شود.': 'This photo will be removed from the gallery.',
@@ -320,6 +322,7 @@
   async function pullRemote() {
     const url = (state.settings.apiUrl || '').trim();
     if (!url) { toast('اول آدرس Apps Script رو در تنظیمات وارد کنید ⚙️', 'warning'); return; }
+    if (!(await confirmDialog('دریافت از سرور؟', 'داده‌های سرور جایگزین داده‌های فعلی مرورگر می‌شود؛ اگر شیت خالی باشد همه‌ی داده‌های فعلی پاک می‌شوند. ادامه می‌دهید؟'))) return;
     toast('در حال دریافت از سرور… ☁️', 'info');
     try {
       const data = await jsonpGet(url, { action: 'getAll' });
@@ -1404,6 +1407,29 @@
     e.target.value = '';
   });
   $('#btnSyncRemote').addEventListener('click', pullRemote);
+  async function pushAllToRemote() {
+    const url = (state.settings.apiUrl || '').trim();
+    if (!url) { toast('اول آدرس Apps Script رو در تنظیمات وارد کنید ⚙️', 'warning'); return; }
+    const ok = await confirmDialog(
+      t('ارسال همه به سرور؟', 'Send everything to the server?'),
+      t('همه‌ی قرارها، عکس‌ها، هدف‌ها و حال‌وهواها از مرورگر به Google Sheets شما فرستاده می‌شود (با همان شناسه‌ها، پس چیزی تکراری نمی‌شود). ادامه بدهید؟', 'All dates, photos, goals and moods will be sent from your browser to Google Sheets (same IDs, so nothing duplicates). Continue?')
+    );
+    if (!ok) return;
+    toast(t('در حال ارسال داده‌ها به سرور… ☁️', 'Sending your data to the server… ☁️'), 'info');
+    const send = (action, payload) => fetch(url, {
+      method: 'POST', mode: 'no-cors', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action }, payload)),
+    }).then(() => true).catch(() => false);
+    let total = 0;
+    for (const d of state.dates) { if (await send('addDate', { date: d })) total++; await new Promise((r) => setTimeout(r, 60)); }
+    for (const p of state.photos) { if (await send('addPhoto', { photo: p })) total++; await new Promise((r) => setTimeout(r, 60)); }
+    for (const g of state.goals) { if (await send('addGoal', { goal: g })) total++; await new Promise((r) => setTimeout(r, 60)); }
+    for (const [date, moods] of Object.entries(state.moods || {})) { if (await send('setMood', { date, moods })) total++; await new Promise((r) => setTimeout(r, 60)); }
+    await send('saveSettings', { settings: state.settings });
+    toast(isEn() ? faNum(total) + ' items sent to your Google Sheet ✅' : faNum(total) + ' مورد به Google Sheets ارسال شد ✅');
+  }
+  $('#btnPushAll').addEventListener('click', pushAllToRemote);
   $('#btnCopyCode').addEventListener('click', async () => {
     try {
       const res = await fetch('./js/apps-script/Code.gs');
