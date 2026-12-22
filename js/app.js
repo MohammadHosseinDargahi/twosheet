@@ -103,7 +103,7 @@
     'از این به بعد تغییرات خودکار به Sheets می‌رن و با «☁️ دریافت از سرور» روی دستگاه دیگه همگام می‌شید.': 'From then on, changes sync to Sheets automatically, and “Fetch from server” syncs your other devices.',
     '📋 کپی کد Apps Script': '📋 Copy Apps Script code', '🔄 همگام‌سازی و پشتیبان': '🔄 Sync & Backup',
     '☁️ دریافت از سرور': '☁️ Fetch from server', '⬆️ ارسال همه به سرور': '⬆️ Send all to server', '⬇️ خروجی JSON': '⬇️ Export JSON', '⬆️ ورود JSON': '⬆️ Import JSON',
-    '↺ برگردوندن به داده‌های نمونه': '↺ Restore sample data', 'مطمئنید؟': 'Are you sure?',
+    '↺ برگردوندن به داده‌های نمونه': '↺ Restore sample data', '🧹 پاک‌کردن همه داده‌ها (شروع خالی)': '🧹 Clear all data (start empty)', 'مطمئنید؟': 'Are you sure?',
     'این عمل قابل بازگشت نیست.': 'This cannot be undone.', 'بله، حذف کن': 'Yes, delete',
     /* attributes (placeholder / title / aria-label) */
     'تنظیمات': 'Settings', 'پروفایل ما': 'Our profile', 'حال‌وهوای من': 'My mood', 'حال‌وهوای تو': 'Their mood',
@@ -122,6 +122,9 @@
   const DYN_EN = {
     'مطمئنید؟': 'Are you sure?', 'این عمل قابل بازگشت نیست.': 'This cannot be undone.',
     'دریافت از سرور؟': 'Fetch from server?',
+    'پاک کردن همه داده‌ها؟': 'Clear all data?',
+    'همه‌ی قرارها، عکس‌ها، هدف‌ها و حال‌وهواها از این مرورگر پاک می‌شود. تنظیمات شما (اسم‌ها، زبان و آدرس سرور) باقی می‌ماند. توجه: داده‌هایی که قبلاً به Google Sheets فرستاده‌اید در شیت باقی می‌مانند.': 'All dates, photos, goals and moods will be deleted from this browser. Your settings (names, language, server URL) stay. Note: data already sent to Google Sheets stays in the sheet.',
+    'همه‌ی داده‌ها پاک شد؛ شروع خالی 🧹': 'All data cleared — fresh start 🧹',
     'داده‌های سرور جایگزین داده‌های فعلی مرورگر می‌شود؛ اگر شیت خالی باشد همه‌ی داده‌های فعلی پاک می‌شوند. ادامه می‌دهید؟': 'Server data will replace the data currently in this browser; if the sheet is empty, current data will be lost. Continue?',
     'حذف قرار؟': 'Delete this date?', 'حذف عکس؟': 'Delete this photo?', 'حذف هدف؟': 'Delete this goal?',
     'برگرداندن داده نمونه؟': 'Restore sample data?',
@@ -1447,6 +1450,14 @@
       closeModal('settingsModal'); renderAll();
       toast('داده‌ها به حالت نمونه برگشتند ↺', 'warning');
     }
+  });
+  $('#btnClearAll').addEventListener('click', async () => {
+    if (!(await confirmDialog('پاک کردن همه داده‌ها؟', 'همه‌ی قرارها، عکس‌ها، هدف‌ها و حال‌وهواها از این مرورگر پاک می‌شود. تنظیمات شما (اسم‌ها، زبان و آدرس سرور) باقی می‌ماند. توجه: داده‌هایی که قبلاً به Google Sheets فرستاده‌اید در شیت باقی می‌مانند.'))) return;
+    if (!(await confirmDialog('مطمئنید؟', 'این عمل قابل بازگشت نیست.'))) return;
+    state.dates = []; state.photos = []; state.goals = []; state.moods = {}; state.spins = [];
+    saveState(false);
+    closeModal('settingsModal'); renderAll();
+    toast('همه‌ی داده‌ها پاک شد؛ شروع خالی 🧹');
   });
   $('#btnSettings').addEventListener('click', openSettings);
   $('#avatarBtn').addEventListener('click', openSettings);
