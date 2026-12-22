@@ -366,6 +366,9 @@
   /* ---------- modals ---------- */
   function openModal(id) {
     const m = document.getElementById(id); if (!m) return;
+    /* Cancel any pending close: a reopened modal (e.g. the second confirm
+       dialog right after the first) must not be hidden by the old timer. */
+    if (m._closeTimer) { clearTimeout(m._closeTimer); m._closeTimer = null; }
     m.classList.remove('hidden'); m.classList.remove('modal-closing');
     document.body.style.overflow = 'hidden';
     const first = m.querySelector('input,select,textarea,button:not([data-close])');
@@ -374,7 +377,10 @@
   function closeModalEl(m) {
     if (!m || m.classList.contains('hidden')) return;
     m.classList.add('modal-closing');
-    setTimeout(() => {
+    if (m._closeTimer) clearTimeout(m._closeTimer);
+    m._closeTimer = setTimeout(() => {
+      m._closeTimer = null;
+      if (!m.classList.contains('modal-closing')) return; /* reopened meanwhile */
       m.classList.add('hidden'); m.classList.remove('modal-closing');
       if (!document.querySelector('.modal:not(.hidden)')) document.body.style.overflow = '';
     }, 190);
