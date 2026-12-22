@@ -85,17 +85,17 @@
 - Full add/edit/delete flows on mobile and desktop
 
 ## Slide 4 — Polaroid Gallery 📸
-![Gallery](screenshots/gallery-fa.png)
+![Gallery](screenshots/gallery-en.png)
 - Slightly rotated polaroids that straighten on hover — real nostalgia
 - Drag & drop upload (anywhere on the page), automatic image compression, photo ↔ date linking, lightbox
 
 ## Slide 5 — Spin the Wheel 🎡
-![Wheel](screenshots/wheel-fa.png)
+![Wheel](screenshots/wheel-en.png)
 - “Can’t decide where to go?” — a 5-second spin among past or planned dates
 - Confetti, result card with ratings and map/photo/edit actions, spin history
 
 ## Slide 6 — Memory Map 🗺️
-![Map](screenshots/map-fa.png)
+![Map](screenshots/map-en.png)
 - Every date pinned on OpenStreetMap with its category emoji
 - Coordinates are found automatically from the place name (Iran/Tehran-biased); if not found, you tap the map yourself
 - Popup: date details + Directions and Edit actions

@@ -1,55 +1,56 @@
-# 💑 TwoSheet — دفتر دیجیتالی یک رابطه
+# 💑 TwoSheet — A digital journal for two
 
-یک Web App فارسی و راست‌چین برای دو نفر: قرارها و خاطره‌ها، گالری پولارویدی، گردونه‌ی
-انتخاب تصادفی، تقویم جلالی، تایم‌لاین، نقشه‌ی خاطره‌ها، حال‌وهوای امروز دونفره و صندوقچه‌ی هدف‌ها.
-رابط کاربری **دوزبانه** است: از ⚙️ تنظیمات یک‌کلیک بین فارسی (RTL) و English (LTR) جابه‌جا می‌شود.
+**English** | [فارسی](README.fa.md)
 
-📸 اسکرین‌شات‌ها: [`docs/screenshots/`](docs/screenshots/) · 🎤 متن پرزنت دوزبانه: [`docs/PRESENTATION.md`](docs/PRESENTATION.md)
+A Persian-first web app for couples: dates & memories, a polaroid gallery, a
+spin-the-wheel picker, a Jalali calendar & timeline, a memory map, daily
+two-person moods and a goals treasure box. The UI is **bilingual** — one click in
+Settings switches the whole interface between Persian (RTL) and English (LTR).
 
-## 📸 نماها / Screenshots
+📸 Screenshots in [`docs/screenshots/`](docs/screenshots/) · 🎤 Bilingual deck: [`docs/PRESENTATION.md`](docs/PRESENTATION.md)
 
-| داشبورد فارسی 🇮🇷 | English Dashboard 🇬🇧 |
-|:---:|:---:|
-| ![داشبورد فارسی](docs/screenshots/dashboard-fa.png) | ![English dashboard](docs/screenshots/dashboard-en.png) |
+## 📸 Screenshots
 
-| گالری پولارویدی 📸 | نقشه‌ی خاطره‌ها 🗺️ |
-|:---:|:---:|
-| ![گالری پولارویدی](docs/screenshots/gallery-fa.png) | ![نقشه‌ی خاطره‌ها](docs/screenshots/map-fa.png) |
-
-| گردونه‌ی شانس 🎡 |
+| Dashboard |
 |:---:|
-| ![گردونه‌ی شانس](docs/screenshots/wheel-fa.png) |
+| ![English dashboard](docs/screenshots/dashboard-en.png) |
 
-**اولویت:** طراحی و حس‌وحال 🎨 ← قابلیت 🎯 ← کارایی ⚡
-**هزینه:** صفر — در حالت پیش‌فرض همه‌چیز در مرورگر (localStorage) ذخیره می‌شود و
-در صورت تمایل داده‌ها در Google Sheets ذخیره می‌شوند.
+| Polaroid Gallery 📸 | Memory Map 🗺️ |
+|:---:|:---:|
+| ![Polaroid gallery](docs/screenshots/gallery-en.png) | ![Memory map](docs/screenshots/map-en.png) |
+
+| Spin the Wheel 🎡 |
+|:---:|
+| ![Spin the wheel](docs/screenshots/wheel-en.png) |
+
+**Priority:** design & feeling 🎨 → features 🎯 → performance ⚡
+**Cost:** $0 — by default everything is stored in your browser (localStorage); optionally syncs to Google Sheets.
 
 ---
 
-## 🚀 اجرای محلی (بدون هیچ نصب)
+## 🚀 Run locally (nothing to install)
 
 ```powershell
-# از داخل پوشه twosheet:
+# from inside the twosheet folder:
 python -m http.server 8000
-# بعد در مرورگر: http://localhost:8000
+# then open http://localhost:8000
 ```
 
-یا کافی است `index.html` را مستقیم در مرورگر باز کنید (برای Google Fonts و Tailwind
-CDN به اینترنت نیاز است).
+Or just open `index.html` in a browser (needs internet for Google Fonts / Tailwind CDN).
 
-> اولین اجرا با داده‌ی نمونه پر می‌شود تا همه‌ی صفحه‌ها زنده دیده شوند.
-> از ⚙️ تنظیمات می‌توانید اسم‌ها، تاریخ شروع رابطه و داده‌ها را تغییر دهید،
-> JSON پشتیبان بگیرید/وارد کنید یا به داده‌ی نمونه برگردید.
+> The first run is filled with sample data so every page feels alive immediately.
+> From ⚙️ Settings you can change names, the relationship start date, export/import
+> JSON backups, or reset to the sample data.
 
 ---
 
-## ☁️ اتصال به Google Sheets (اختیاری، رایگان)
+## ☁️ Connect Google Sheets (optional, free)
 
-1. یک فایل Google Sheets جدید بسازید (یا بگذارید اسکریپت خودش بسازد).
-2. از منوی **Extensions ← Apps Script** کد `js/apps-script/Code.gs` را کامل جایگزین کنید.
-3. تابع `setup` را یک‌بار اجرا کنید تا تب‌های زیر ساخته شوند:
+1. Create a new Google Sheet (or let the script create one).
+2. **Extensions → Apps Script** and replace the code with `js/apps-script/Code.gs`.
+3. Run the `setup` function once to create these tabs:
 
-   | تب | ستون‌ها |
+   | Tab | Columns |
    |---|---|
    | `Dates` | id, title, category, status, date, location, locationUrl, note, myRating, partnerRating, image, createdAt, lat, lng |
    | `Photos` | id, caption, dateId, image, createdAt |
@@ -58,80 +59,64 @@ CDN به اینترنت نیاز است).
    | `Settings` | key, value |
    | `Spins` | dateId, title, at |
 
-4. **Deploy ← New deployment ← Web app**
+4. **Deploy → New deployment → Web app**
    - Execute as: **Me**
-   - Who has access: **Anyone** (برای استفاده‌ی دونفره؛ لینک را فقط با همسرتان به اشتراک بگذارید)
-5. آدرس `.../exec` را در TwoSheet ← ⚙️ تنظیمات ← «آدرس Google Apps Script» بگذارید و ذخیره کنید.
-   از این به بعد هر تغییری به Sheets فرستاده می‌شود و با دکمه‌ی **☁️ دریافت از سرور**
-   می‌توانید روی دستگاه دیگر همگام کنید. عکس‌های آپلودشده (data URL) به‌صورت خودکار
-   در پوشه‌ی `TwoSheet Photos` در Google Drive ذخیره و لینکشان در Sheet ثبت می‌شود.
+   - Who has access: **Anyone** (for two-person use; only share the link with your partner)
+5. Paste the `.../exec` URL into TwoSheet → ⚙️ Settings → “Google Apps Script URL” and save.
+   Changes then sync to Sheets automatically, and **Fetch from server** syncs other devices.
+   Uploaded photos (data URLs) are saved to a `TwoSheet Photos` folder in Google Drive.
 
-> 💡 داخل خود برنامه (⚙️ تنظیمات ← «راهنمای فعال‌سازی Google Sheets») همین مراحل
-> قدم‌به‌قدم نوشته شده و دکمه‌ی **📋 کپی کد Apps Script** هم هست، پس نیازی به بازکردن فایل‌ها نیست.
-> اگر شیت قبلاً ساخته شده، فقط یک‌بار تابع `setup` را دوباره اجرا کنید تا ستون‌های جدید (lat/lng) اضافه شوند.
-> فنی: چون Apps Script محدودیت CORS دارد، ارسال تغییرات با `no-cors` و دریافت با JSONP انجام می‌شود.
+> 💡 The in-app guide (⚙️ Settings → “Google Sheets setup guide”) walks through the same
+> steps with a **Copy Apps Script code** button — no need to open files.
+> If your sheet already exists, run `setup` again to add the newer columns (lat/lng).
+> Tech note: Apps Script has CORS limits, so writes go via `no-cors` and reads via JSONP.
 
 ---
 
-## 📁 ساختار پروژه
+## 📁 Project structure
 
 ```
 twosheet/
-├── index.html              # رابط کاربری (هر ۵ نما + مودال‌ها) — RTL، Vazirmatn
+├── index.html              # UI (all views + modals) — RTL, Vazirmatn
 ├── css/
-│   └── styles.css          # توکن‌های دقیق طراحی: رنگ، سایه، انیمیشن، موشنِ کاهش‌یافته
+│   └── styles.css          # exact design tokens: colors, shadows, animations, reduced-motion
 ├── js/
-│   ├── data.js             # دسته‌ها/وضعیت‌ها/حال‌وهواها + داده‌ی نمونه (seed)
-│   ├── app.js              # منطق برنامه: روتینگ، داشبورد، فیلتر، گالری، گردونه، تقویم جلالی، تایم‌لاین، همگام‌سازی
+│   ├── data.js             # categories/statuses/moods + sample (seed) data
+│   ├── app.js              # app logic: routing, dashboard, filters, gallery, wheel, Jalali calendar, timeline, map, sync
 │   └── apps-script/
-│       └── Code.gs         # بک‌اند Google Apps Script (Sheets + Drive)
+│       └── Code.gs         # Google Apps Script backend (Sheets + Drive)
 ├── manifest.webmanifest    # PWA
-└── sw.js                   # Service Worker (کش app-shell برای آفلاین)
+└── sw.js                   # service worker (app-shell cache for offline)
 ```
 
-## ✨ قابلیت‌ها
+## ✨ Features
 
-- **داشبورد:** کارت‌های آمار با شمارش متحرک، حال‌وهوای امروز دونفره + تحلیل ۷ روزه،
-  هدف‌ها با نوار پیشرفت قابل ویرایش، پیشنهاد هوشمند بر اساس حال‌وهوا و فاصله از آخرین قرار،
-  نمودار روند ماهانه (Chart.js)، خاطره‌های اخیر
-- **قرارها:** جستجوی لحظه‌ای، فیلتر دسته/وضعیت/امتیاز/بازه‌ی تاریخ، مرتب‌سازی،
-  کارت خاطره با امتیاز دونفره، افزودن/ویرایش/حذف (با تأیید)، حالت خالی و اسکلت بارگذاری
-- **گالری:** پولاروید چرخیده با هاور «صاف‌شدن»، جستجو و مرتب‌سازی، لایت‌باکس،
-  آپلود با درگ‌ودراپ (روی صفحه یا روی مودال) با فشرده‌سازی خودکار عکس
-- **گردونه:** قرعه‌کشی از قرارهای رفته/برنامه‌ریزی‌شده/همه، انیمیشن ۵ ثانیه‌ای،
-  افکت کانفتی، سابقه‌ی چرخش‌ها
-- **تقویم و تایم‌لاین:** تقویم جلالی واقعی با نقطه‌ی وضعیت هر قرار، کلیک روی روز،
-  و تایم‌لاین عمودی گروه‌بندی‌شده بر اساس ماه
-- **نقشه‌ی خاطره‌ها:** نقشه‌ی OpenStreetMap (Leaflet) با پین ایموجی هر دسته و پاپ‌آپ
-  جزئیات + مسیریابی؛ مختصات از نام مکان به‌صورت خودکار پیدا می‌شود (Nominatim) و
-  برای مکان‌های ناموجود می‌توان دستی روی نقشه کلیک کرد. مختصات در همان Sheet ذخیره می‌شوند (`lat`/`lng`)
-- **تنظیمات:** زبان رابط (فارسی ⇄ English با چرخش کامل RTL/LTR)، اسم‌ها، تاریخ شروع رابطه،
-  اتصال Apps Script (با راهنمای قدم‌به‌قدم و دکمه‌ی کپی کد)، خروجی/ورودی JSON، ریست
+- **Dashboard:** animated stat counters, today’s two-person mood + 7-day trend,
+  editable goals, smart suggestions (tired → calm date; 21 days without one → new place;
+  near day 100 → celebration ideas), monthly trend chart (Chart.js), recent memories
+- **Dates:** instant search, filters (category/status/rating/date range), sorting,
+  dual star ratings, add/edit/delete with validation, skeleton & empty states
+- **Gallery:** rotated polaroids that straighten on hover, search & sort, lightbox,
+  drag-&-drop upload with automatic compression
+- **Wheel:** spin among past/planned/all dates, 5-second ease-out animation, confetti,
+  result card, spin history
+- **Calendar & Timeline:** a real Jalali calendar with per-event status dots and a
+  month-grouped vertical timeline
+- **Memory Map:** OpenStreetMap (Leaflet) with emoji pins and rich popups (details,
+  directions, edit); coordinates are auto-found from the place name (Iran-biased
+  Nominatim) or placed manually by tapping the map; stored in Sheets as `lat`/`lng`
+- **Settings:** UI language (Persian ⇄ English, full RTL/LTR flip; your content stays
+  untouched), names, relationship start date, Apps Script connection with a step-by-step
+  guide, JSON export/import, reset
 
-## 🎨 سیستم طراحی
+## 🎨 Design system
 
-رنگ‌های دقیق سند: رز `#FF6B9D` به‌عنوان اصلی، آبی آسمانی `#0EA5E9` ثانویه،
-پس‌زمینه‌های گرم `#FFF8F0`؛ فونت Vazirmatn (فارسی) + Inter؛ فاصله‌گذاری با واحد
-۴px؛ انیمیشن‌ها ۱۵۰–۵۰۰ms با `ease-out`؛ همه‌ی حالت‌های هاور/فوکوس/فعال/غیرفعال؛
-واکنش‌گرا (موبایل ← دسکتاپ) با ناوبری پایین در موبایل.
+Exact spec tokens: rose `#FF6B9D` primary, sky `#0EA5E9` secondary, warm backgrounds
+`#FFF8F0`; Vazirmatn (Persian) + Inter; 4px spacing unit; 150–500ms `ease-out`
+animations; complete hover/focus/active/disabled states; responsive (mobile bottom
+nav → desktop); WCAG-conscious contrast and focus rings.
 
-## 🌐 English (summary)
+## 🗺️ Roadmap
 
-**TwoSheet** is a bilingual (Persian ⇄ English) digital journal web app for couples:
-dates & memories with dual star ratings, a polaroid gallery, a spin-the-wheel picker,
-a Jalali calendar + timeline, a Leaflet memory map, daily two-person moods with a
-7-day trend, editable goals, and smart date suggestions. It runs entirely in the
-browser (`localStorage`) and can optionally sync to **Google Sheets + Drive** via the
-included Apps Script backend (`js/apps-script/Code.gs`) — completely free.
-
-Quick start: open `index.html` (or `python -m http.server 8000`). Sheets setup:
-in the app → ⚙️ Settings → “Google Sheets setup guide” → copy code → paste into
-Apps Script → run `setup()` → deploy as Web App → paste the `/exec` URL back.
-Switch language anytime in Settings → UI language (full RTL ⇄ LTR flip; your own
-content stays untouched). See [`docs/PRESENTATION.md`](docs/PRESENTATION.md) for the
-bilingual slide deck and screenshots.
-
-## 🗺️ نقشه‌ی راه (نسخه‌های بعد)
-
-یادداشت صوتی، حالت تعطیلات/سفر، «بازپخش خاطره» (امروزِ سال گذشته)،
-و همگام‌سازی بلادرنگ کامل (الان: ارسال تغییرات + دریافت دستی با یک دکمه).
+Voice notes, trip mode, “on this day last year” memory replay, and full realtime sync
+(today: push changes + one-tap fetch).
