@@ -27,9 +27,18 @@ const SS_NAME = 'TwoSheet DB';
 const DRIVE_FOLDER_NAME = 'TwoSheet Photos';
 
 function getSS_() {
-  // SpreadsheetApp has no getFileByName — look the file up via DriveApp.
-  const files = DriveApp.getFileByName(SS_NAME);
-  if (files.hasNext()) return SpreadsheetApp.openById(files.next().getId());
+  // Look the spreadsheet up by name via DriveApp.
+  // NB: the API is getFilesByName (plural) — getFileByName does not exist
+  // on either SpreadsheetApp or DriveApp and throws a TypeError.
+  try {
+    const files = DriveApp.getFilesByName(SS_NAME);
+    while (files.hasNext()) {
+      const f = files.next();
+      if (f.getMimeType() === MimeType.GOOGLE_SHEETS) return SpreadsheetApp.openById(f.getId());
+    }
+  } catch (e) {
+    Logger.log('Drive lookup failed, falling back: ' + e);
+  }
   // Fallback: active spreadsheet when bound, otherwise create a new one.
   const bound = SpreadsheetApp.getActiveSpreadsheet();
   if (bound) return bound;
