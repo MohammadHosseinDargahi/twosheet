@@ -41,17 +41,17 @@
     'TwoSheet 💑 دفتر دیجیتالی ما': 'TwoSheet 💑 Our Digital Journal',
     '🏠 خانه': '🏠 Home', '📍 قرارها': '📍 Dates', '📸 گالری': '📸 Gallery', '🎡 گردونه': '🎡 Wheel',
     '🗓️ تقویم': '🗓️ Calendar', '🗺️ نقشه': '🗺️ Map', 'ما': 'Us', 'درود! 👋': 'Hello! 👋',
-    'امروز': 'Today', 'است؛ یه روز خوب برای ساختن یه خاطره‌ی جدید.': 'is a great day to make a new memory.',
+    'امروز': 'Today', 'است؛ وقتشه یه خاطره‌ی تازه بسازیم.': 'is a great time to make a new memory.',
     '➕ قرار جدید': '➕ New Date', '📸 آپلود عکس': '📸 Upload Photo', 'از اول رابطه': 'Since day one',
-    'روز با هم 💞': 'days together 💞', 'ثبت‌شده': 'saved', 'قرار و خاطره': 'Dates & Memories',
+    'روز با هم': 'days together', 'قرار و خاطره': 'Dates & Memories',
     'دسته فیلم': 'Movie category', 'فیلم و تفریح': 'Movies & Fun', 'سینما، تئاتر و…': 'Cinema, theatre & more',
-    'این ماه': 'This month', 'قرار این ماه': 'dates this month', 'حال‌وهوای امروز 💭': 'Today’s mood 💭',
+    'این ماه': 'This month', 'قرار این ماه': 'dates this month', 'حال‌وهوای امروز': 'Today’s mood',
     'روی ایموجی بزن تا ثبت بشه': 'Tap an emoji to save it', 'م': 'M', 'من': 'Me', 'ت': 'Y', 'تو': 'You',
-    '📈 ترند احساسات — ۷ روز گذشته': '📈 Mood trend — last 7 days', '🎁 صندوقچه‌ی هدف‌ها': '🎁 Goals treasure box',
+    'ترند احساسات — ۷ روز گذشته': 'Mood trend — last 7 days', 'صندوقچه‌ی هدف‌ها': 'Goals treasure box',
     '➕ هدف جدید': '➕ New goal', '📊 آمار سریع': '📊 Quick stats', 'میانگین امتیاز ⭐': 'Average rating ⭐',
     'عکس گالری 📸': 'Gallery photos 📸', 'پیشنهاد امروز برای ما': 'Today’s suggestion for us',
-    'در حال آماده‌سازی پیشنهاد…': 'Preparing a suggestion…', 'خاطره‌های اخیر ✨': 'Recent memories ✨',
-    'همه‌ی قرارها ←': 'All dates →', '📈 قرارها در ماه‌های اخیر': '📈 Dates in recent months',
+    'در حال آماده‌سازی پیشنهاد…': 'Preparing a suggestion…', 'خاطره‌های اخیر': 'Recent memories',
+    'همه‌ی قرارها ←': 'All dates →', 'قرارها در ماه‌های اخیر': 'Dates in recent months',
     'گردونه': 'Wheel', 'گالری': 'Gallery', 'قرار جدید': 'New date', 'تقویم': 'Calendar',
     '📍 قرارها و خاطره‌ها': '📍 Dates & Memories', '📊 فیلترها': '📊 Filters', 'جدیدترین اول': 'Newest first',
     'قدیمی‌ترین اول': 'Oldest first', 'بالاترین امتیاز': 'Highest rated', 'نام (الفبا)': 'Name (A–Z)',
@@ -74,11 +74,14 @@
     'چهارشنبه': 'Wednesday', 'پنجشنبه': 'Thursday', 'جمعه': 'Friday',
     'رفتیم ✅': 'Done ✅', 'بریم 🎯': 'Upcoming 🎯', 'در حال 🔄': 'In progress 🔄', 'فعلاً نه ⏸️': 'Paused ⏸️',
     'رویدادهای روز': 'Day events', '🗺️ نقشه‌ی خاطره‌ها': '🗺️ Memory Map', '📍 پیدا کردن مکان‌ها': '📍 Find locations',
-    'مکان‌ها بر اساس نام مکانِ هر قرار روی نقشه نشان داده می‌شن. اگه جایی پیدا نشد، از لیست پایین روی «انتخاب روی نقشه» بزن و خودت دقیقاً همون‌جا رو نشون کن 📌': 'Places come from each date’s location name. If a place isn’t found, tap “Pick on map” below and point at it yourself 📌',
+    'مکان هر قرار روی نقشه نشان داده می‌شود؛ اگر جایی پیدا نشد، خودت روی نقشه انتخابش کن 📌': 'Each date’s place is shown on the map; if a place isn’t found, pick it yourself 📌',
     'کتابخانه‌ی نقشه لود نشد': 'Map library failed to load', 'اتصال اینترنت رو چک کنید و دوباره تلاش کنید.': 'Check your internet connection and try again.',
     '🔄 تلاش دوباره': '🔄 Retry', '📌 حالا روی نقشه، محل قرار رو کلیک کن…': '📌 Click the date’s place on the map…',
     '📍 قرارهای روی نقشه': '📍 Dates on the map', '🧭 هنوز روی نقشه نیستن': '🧭 Not on the map yet',
-    'ساخته‌شده با ❤️ برای دو نفر — داده‌ها در مرورگر شما ذخیره می‌شن و می‌تونن به Google Sheets وصل بشن (⚙️ تنظیمات)': 'Made with ❤️ for two — data is stored in your browser and can sync to Google Sheets (⚙️ Settings)',
+    'ساخته‌شده با ❤️ برای دو نفر': 'Made with ❤️ for two',
+    'بعد از رفتن به قرار، اینجا امتیاز می‌دهیم ⭐': 'You’ll rate it here after the date ⭐',
+    'جزئیات بیشتر (اختیاری)': 'More details (optional)', 'تاریخ را انتخاب کنید.': 'Please pick a date.',
+    'ناحیه‌ی خطر': 'Danger zone', '＋ اولین قرار را اضافه کن': '＋ Add your first date',
     'نام قرار *': 'Date title *', 'نام قرار رو بنویسید.': 'Please enter a title.',
     '🎯 بریم': '🎯 Upcoming', '✅ رفتیم': '✅ Done', '🔄 در حال انجام': '🔄 In progress', '⏸️ فعلاً نه': '⏸️ Paused',
     'تاریخ *': 'Date *', 'مکان': 'Location', 'لینک نقشه (اختیاری)': 'Map link (optional)', 'امتیاز': 'Rating',
@@ -92,7 +95,7 @@
     'اگه آدرس رو وارد کنید، تغییرات به Google Sheets شما هم فرستاده می‌شه. راهنما در README پروژه.': 'If set, changes are also sent to your Google Sheet. See the guide below.',
     '💾 ذخیره تنظیمات': '💾 Save settings', 'زبان رابط کاربری': 'UI language',
     'بلافاصله بعد از ذخیره، کل رابط به زبان انتخاب‌شده تغییر می‌کنه.': 'After saving, the whole UI switches to the selected language.',
-    '🇮🇷 فارسی': '🇮🇷 Persian',
+    'فارسی': 'Persian',
     '☁️ راهنمای فعال‌سازی Google Sheets (رایگان، ~۵ دقیقه)': '☁️ Google Sheets setup guide (free, ~5 min)',
     'دکمه‌ی «کپی کد Apps Script» رو بزنید.': 'Tap “Copy Apps Script code”.', 'یه فایل جدید در': 'Create a new file at',
     'بسازید ← منوی': '← Extensions menu:', '، کد نمونه رو پاک کنید و کد کپی‌شده رو بچسبونید.': ', delete the sample code and paste yours.',
@@ -124,6 +127,7 @@
   const DYN_EN = {
     'مطمئنید؟': 'Are you sure?', 'این عمل قابل بازگشت نیست.': 'This cannot be undone.',
     'دریافت از سرور؟': 'Fetch from server?',
+    'بسته شود؟': 'Close without saving?', 'تغییرات ذخیره نشده دور ریخته شود؟': 'Discard unsaved changes?', 'دور بریز': 'Discard',
     'پاک کردن همه داده‌ها؟': 'Clear all data?',
     'همه‌ی قرارها، عکس‌ها، هدف‌ها و حال‌وهواها از این مرورگر پاک می‌شود. تنظیمات شما (اسم‌ها، زبان و آدرس سرور) باقی می‌ماند. توجه: داده‌هایی که قبلاً به Google Sheets فرستاده‌اید در شیت باقی می‌مانند.': 'All dates, photos, goals and moods will be deleted from this browser. Your settings (names, language, server URL) stay. Note: data already sent to Google Sheets stays in the sheet.',
     'همه‌ی داده‌ها پاک شد؛ شروع خالی 🧹': 'All data cleared — fresh start 🧹',
@@ -327,7 +331,7 @@
   async function pullRemote() {
     const url = (state.settings.apiUrl || '').trim();
     if (!url) { toast('اول آدرس Apps Script رو در تنظیمات وارد کنید ⚙️', 'warning'); return; }
-    if (!(await confirmDialog('دریافت از سرور؟', 'داده‌های سرور جایگزین داده‌های فعلی مرورگر می‌شود؛ اگر شیت خالی باشد همه‌ی داده‌های فعلی پاک می‌شوند. ادامه می‌دهید؟'))) return;
+    if (!(await confirmDialog('دریافت از سرور؟', 'داده‌های سرور جایگزین داده‌های فعلی مرورگر می‌شود؛ اگر شیت خالی باشد همه‌ی داده‌های فعلی پاک می‌شوند. ادامه می‌دهید؟', 'دریافت کن', 'primary'))) return;
     toast('در حال دریافت از سرور… ☁️', 'info');
     try {
       const data = await jsonpGet(url, { action: 'getAll' });
@@ -372,8 +376,12 @@
     if (m._closeTimer) { clearTimeout(m._closeTimer); m._closeTimer = null; }
     m.classList.remove('hidden'); m.classList.remove('modal-closing');
     document.body.style.overflow = 'hidden';
-    const first = m.querySelector('input,select,textarea,button:not([data-close])');
-    setTimeout(() => { if (first) first.focus({ preventScroll: true }); }, 60);
+    const candidates = m.querySelectorAll('input,select,textarea,button:not([data-close])');
+    const first = Array.from(candidates).find((el) => el.offsetParent !== null) || candidates[0];
+    /* No autofocus on small screens: the mobile keyboard would cover the form. */
+    if (window.innerWidth >= 640) {
+      setTimeout(() => { if (first) first.focus({ preventScroll: true }); }, 60);
+    }
   }
   function closeModalEl(m) {
     if (!m || m.classList.contains('hidden')) return;
@@ -391,16 +399,24 @@
     closeModalEl(m);
   }
   /* All ✕ buttons, backdrops and Cancel buttons carry data-close */
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', async (e) => {
     const closer = e.target.closest('[data-close]');
     if (!closer) return;
     const m = closer.closest('.modal');
-    if (m) closeModalEl(m);
+    if (!m) return;
+    if (m.id === 'dateModal' && typeof isDateFormDirty === 'function' && isDateFormDirty()) {
+      const ok = await confirmDialog('بسته شود؟', 'تغییرات ذخیره نشده دور ریخته شود؟', 'دور بریز', 'primary');
+      if (!ok) return;
+    }
+    closeModalEl(m);
   });
   let confirmResolver = null;
-  function confirmDialog(title, text) {
+  function confirmDialog(title, text, yesLabel, tone) {
     $('#confirmTitle').textContent = translateDynamic(title);
     $('#confirmText').textContent = translateDynamic(text);
+    const yesBtn = $('#confirmYes');
+    yesBtn.textContent = translateDynamic(yesLabel || 'بله، حذف کن');
+    yesBtn.className = 'btn flex-1 h-11 text-sm text-white shadow-small ' + (tone === 'primary' ? 'bg-brand-500 hover:bg-brand-600' : 'bg-red-500 hover:bg-red-600');
     openModal('confirmModal');
     return new Promise((resolve) => { confirmResolver = resolve; });
   }
@@ -481,9 +497,16 @@
     const s = STATUSES[status] || STATUSES.planned;
     return '<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ' + s.classes + '">' + s.emoji + ' ' + s.label + '</span>';
   }
+  const SVG_ICONS = {
+    link: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>',
+    camera: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/><path d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/></svg>',
+    pin: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>',
+    edit: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.862 3.487a2.25 2.25 0 113.182 3.182L7.5 19.213l-4.157 1.107 1.107-4.157L16.862 3.487z"/></svg>',
+    trash: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>',
+  };
   function memoryCardHTML(d) {
     const [me, partner] = [personName(state.settings.myName, 'من', 'Me'), personName(state.settings.partnerName, 'تو', 'You')];
-    return '<article class="group bg-white rounded-card border border-warm-200 shadow-small card-hover overflow-hidden flex flex-col" data-card-id="' + esc(d.id) + '">' +
+    return '<article class="group bg-warm-100 rounded-card border border-warm-200 shadow-small card-hover overflow-hidden flex flex-col" data-card-id="' + esc(d.id) + '">' +
       coverHTML(d) +
       '<div class="p-4 flex flex-col flex-1">' +
         '<div class="flex items-start justify-between gap-2"><h3 class="font-bold text-warm-800 leading-6">' + esc(d.title) + '</h3>' + statusBadge(d.status) + '</div>' +
@@ -494,12 +517,12 @@
         '</div>' +
         (d.note ? '<p class="text-[13px] text-warm-600 leading-6 mt-2 clamp-2 flex-1">“' + esc(d.note) + '”</p>' : '<div class="flex-1"></div>') +
         '<div class="flex items-center gap-1.5 mt-3 pt-3 border-t border-warm-200">' +
-          (d.locationUrl ? '<a href="' + esc(d.locationUrl) + '" target="_blank" rel="noopener" class="w-8 h-8 grid place-items-center rounded-lg text-sm nav-item" aria-label="مشاهده روی نقشه" title="نقشه">🔗</a>' : '') +
-          '<button type="button" data-act="photo" data-id="' + esc(d.id) + '" class="w-8 h-8 grid place-items-center rounded-lg text-sm nav-item" aria-label="افزودن عکس" title="افزودن عکس">📸</button>' +
-          '<button type="button" data-act="map" data-id="' + esc(d.id) + '" class="w-8 h-8 grid place-items-center rounded-lg text-sm nav-item" aria-label="مشاهده روی نقشه" title="نقشه">🗺️</button>' +
+          (d.locationUrl ? '<a href="' + esc(d.locationUrl) + '" target="_blank" rel="noopener" class="w-10 h-10 grid place-items-center rounded-lg nav-item" aria-label="مشاهده روی نقشه" title="نقشه">' + SVG_ICONS.link + '</a>' : '') +
+          '<button type="button" data-act="photo" data-id="' + esc(d.id) + '" class="w-10 h-10 grid place-items-center rounded-lg nav-item" aria-label="افزودن عکس" title="افزودن عکس">' + SVG_ICONS.camera + '</button>' +
+          '<button type="button" data-act="map" data-id="' + esc(d.id) + '" class="w-10 h-10 grid place-items-center rounded-lg nav-item" aria-label="مشاهده روی نقشه" title="نقشه">' + SVG_ICONS.pin + '</button>' +
           '<span class="flex-1"></span>' +
-          '<button type="button" data-act="edit" data-id="' + esc(d.id) + '" class="w-8 h-8 grid place-items-center rounded-lg text-sm nav-item" aria-label="ویرایش" title="ویرایش">✏️</button>' +
-          '<button type="button" data-act="del" data-id="' + esc(d.id) + '" class="w-8 h-8 grid place-items-center rounded-lg text-sm nav-item hover:!bg-red-50" aria-label="حذف" title="حذف">🗑️</button>' +
+          '<button type="button" data-act="edit" data-id="' + esc(d.id) + '" class="w-10 h-10 grid place-items-center rounded-lg nav-item" aria-label="ویرایش" title="ویرایش">' + SVG_ICONS.edit + '</button>' +
+          '<button type="button" data-act="del" data-id="' + esc(d.id) + '" class="w-10 h-10 grid place-items-center rounded-lg nav-item hover:!bg-red-50" aria-label="حذف" title="حذف">' + SVG_ICONS.trash + '</button>' +
         '</div>' +
       '</div></article>';
   }
@@ -520,8 +543,18 @@
   }
   function moodMeta(key) { return MOODS.find((m) => m.key === key) || MOODS[2]; }
 
+  const MOOD_COLORS = { happy: '#B4654F', good: '#C19A5B', calm: '#93A87D', excited: '#9E5642', tired: '#9C8A79', sad: '#8A6D7B' };
   function renderMoods() {
     const today = todayISO();
+    const hintEl = document.getElementById('moodHint');
+    if (hintEl) {
+      const mSet = !!moodOf(today, 'me'), pSet = !!moodOf(today, 'partner');
+      hintEl.textContent = (mSet && pSet)
+        ? t('امروز هر دو ثبت شد ✓ — لمس دوباره یعنی برداشتن', 'Both set for today ✓ — tap again to undo')
+        : (mSet || pSet)
+          ? t('یکی ثبت شد؛ حالا نوبت آن یکی 💭', 'One is set — now the other 💭')
+          : t('روی ایموجی بزن تا ثبت بشه', 'Tap an emoji to save it');
+    }
     const me = personName(state.settings.myName, 'من', 'Me'), partner = personName(state.settings.partnerName, 'تو', 'You');
     $('#moodMeLabel').textContent = me; $('#moodPartnerLabel').textContent = partner;
     $('#moodMeAvatar').textContent = (me.trim()[0] || 'م');
@@ -551,7 +584,7 @@
       : sorted.map(function ([k, c]) {
           const m = moodMeta(k), pct = Math.round((c / total) * 100);
           return '<div class="flex items-center gap-2 text-xs"><span class="w-16 shrink-0">' + m.emoji + ' ' + m.label + '</span>' +
-            '<div class="flex-1 h-2.5 bg-warm-200 rounded-full overflow-hidden"><div class="h-full rounded-full transition-all duration-500" style="width:' + pct + '%;background:linear-gradient(90deg,#FF6B9D,#FFB3D9)"></div></div>' +
+            '<div class="flex-1 h-2.5 bg-warm-200 rounded-full overflow-hidden"><div class="h-full rounded-full transition-all duration-500" style="width:' + pct + '%;background:' + (MOOD_COLORS[k] || '#B4654F') + '"></div></div>' +
             '<span class="w-10 text-warm-500 en">' + faNum(pct) + t('٪', '%') + '</span></div>';
         }).join('');
   }
@@ -574,9 +607,9 @@
       '<div class="bg-warm-50 border border-warm-200 rounded-xl p-3.5">' +
         '<div class="flex items-center gap-2">' +
           '<span class="text-xl" aria-hidden="true">' + esc(g.emoji || '🎯') + '</span>' +
-          '<input type="text" class="goal-title flex-1 bg-transparent font-semibold text-sm text-warm-800 outline-none border-b border-transparent focus:border-brand-300" value="' + esc(g.title) + '" data-goal-title="' + esc(g.id) + '" aria-label="عنوان هدف">' +
+          '<input type="text" class="goal-title flex-1 bg-transparent font-semibold text-sm text-warm-800 outline-none border-b border-dashed border-warm-300 focus:border-brand-400 py-0.5" value="' + esc(g.title) + '" data-goal-title="' + esc(g.id) + '" aria-label="عنوان هدف">' +
           '<span class="text-sm font-bold text-brand-600 en shrink-0" data-goal-pct="' + esc(g.id) + '">' + faNum(g.percent) + t('٪', '%') + '</span>' +
-          '<button type="button" data-goal-del="' + esc(g.id) + '" class="text-sm text-warm-400 hover:text-red-500 px-1" aria-label="حذف هدف">🗑️</button>' +
+          '<button type="button" data-goal-del="' + esc(g.id) + '" class="w-10 h-10 grid place-items-center shrink-0 text-warm-400 hover:text-red-500" aria-label="حذف هدف">' + SVG_ICONS.trash + '</button>' +
         '</div>' +
         '<input type="range" min="0" max="100" step="1" value="' + Number(g.percent || 0) + '" data-goal-range="' + esc(g.id) + '" class="w-full mt-2.5" aria-label="میزان پیشرفت هدف">' +
       '</div>'
@@ -592,7 +625,8 @@
     if (r) {
       const g = state.goals.find((x) => x.id === r.dataset.goalRange); if (!g) return;
       g.percent = Number(r.value); saveState('updateGoal', { goal: g });
-      toast('پیشرفت هدف «' + g.title + '» به‌روز شد 🎯'); renderStats();
+      if (g.percent >= 100) toast(isEn() ? '🎉 Goal “' + g.title + '” complete!' : '🎉 هدف «' + g.title + '» کامل شد');
+      renderStats();
     } else if (t) {
       const g = state.goals.find((x) => x.id === t.dataset.goalTitle); if (!g) return;
       g.title = t.value.trim() || g.title; saveState('updateGoal', { goal: g });
@@ -614,21 +648,26 @@
     if (inp) { inp.focus(); inp.select(); }
   });
 
+  let statsAnimated = false;
+  function setStat(selector, value) {
+    const el = $(selector); if (!el) return;
+    if (statsAnimated) el.textContent = faNum(value); else animateCount(el, value);
+  }
   function renderStats() {
     const days = Math.max(0, daysBetween(state.settings.startDate || todayISO(), todayISO()));
-    animateCount($('#statDays'), days);
+    setStat('#statDays', days);
     $('#statDaysMeta').textContent = state.settings.startDate ? t('از ', 'Since ') + fmtJalaliShort(state.settings.startDate) : '—';
     $('#daysTogetherPill').textContent = days === 0 ? t('امروز روز اول ماست 💞', 'Today is our day one 💞') : faNum(days) + t(' روز با هم 💞', ' days together 💞');
 
     const done = state.dates.filter((d) => d.status === 'done');
-    animateCount($('#statDates'), state.dates.length);
+    setStat('#statDates', state.dates.length);
     $('#statDatesMeta').textContent = faNum(done.length) + t(' قرار رفته ✅', ' past dates ✅');
-    animateCount($('#statFilms'), state.dates.filter((d) => d.category === 'movie').length);
+    setStat('#statFilms', state.dates.filter((d) => d.category === 'movie').length);
 
     const ck = currentMonthKey(0).key, pk = currentMonthKey(-1).key;
     const thisMonth = state.dates.filter((d) => monthKeyOf(d.date) === ck).length;
     const prevMonth = state.dates.filter((d) => monthKeyOf(d.date) === pk).length;
-    animateCount($('#statHappy'), thisMonth);
+    setStat('#statHappy', thisMonth);
     const pctChange = prevMonth ? Math.round(((thisMonth - prevMonth) / prevMonth) * 100) : 0;
     $('#statHappyMeta').textContent = prevMonth === 0 ? t('ماه قبل: —', 'Last month: —') :
       (thisMonth >= prevMonth ? '📈 ' + faNum(pctChange) + t('٪ بیشتر از ماه قبل', '% more than last month') : t('📉 کمتر از ماه قبل', '📉 Less than last month'));
@@ -650,6 +689,7 @@
         '<div class="flex-1 h-2.5 bg-warm-200 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:' + Math.round((c / max) * 100) + '%;background:' + cat.color + '"></div></div>' +
         '<span class="text-warm-500 en">' + faNum(c) + '</span></div>';
     }).join('') : '<p class="text-xs text-warm-400">' + t('داده‌ای نیست.', 'No data yet.') + '</p>';
+    statsAnimated = true;
   }
 
   function renderRecommendation() {
@@ -707,7 +747,7 @@
     if (trendChart) trendChart.destroy();
     const ctx = canvas.getContext('2d');
     const grad = ctx.createLinearGradient(0, 0, 0, 260);
-    grad.addColorStop(0, '#FF6B9D'); grad.addColorStop(1, '#FFB3D9');
+    grad.addColorStop(0, '#B4654F'); grad.addColorStop(1, '#DDA68E');
     trendChart = new Chart(ctx, {
       type: 'bar',
       data: { labels, datasets: [{ label: t('قرار در ماه', 'Dates per month'), data, backgroundColor: grad, borderRadius: 10, maxBarThickness: 46 }] },
@@ -725,7 +765,7 @@
   function renderDashboard() {
     const [me, partner] = [personName(state.settings.myName, 'من', 'Me'), personName(state.settings.partnerName, 'تو', 'You')];
     const realNames = [me, partner].filter((n) => n !== 'من' && n !== 'تو' && n !== 'Me' && n !== 'You');
-    $('#greetingName').textContent = realNames.length ? realNames.join(isEn() ? ' & ' : ' و ') : t('ما', 'Us');
+    $('#greetingName').textContent = realNames.length ? realNames.join(isEn() ? ' & ' : ' و ') : t('دونفره‌مون!', 'you two!');
     $('#todayLabel').textContent = fmtJalali(todayISO(), true);
     renderStats(); renderMoods(); renderGoals(); renderRecommendation();
     const recent = datesSortedDesc().filter((d) => d.status === 'done').slice(0, 3);
@@ -768,15 +808,60 @@
       return a.date < b.date ? 1 : -1; /* newest */
     });
   }
+  function activeFilterItems() {
+    const items = [];
+    if (filters.cat !== 'all' && CATEGORIES[filters.cat]) items.push({ key: 'cat', label: CATEGORIES[filters.cat].emoji + ' ' + CATEGORIES[filters.cat].label });
+    if (filters.status !== 'all' && STATUSES[filters.status]) items.push({ key: 'status', label: STATUSES[filters.status].emoji + ' ' + STATUSES[filters.status].label });
+    if (filters.minRate) items.push({ key: 'minRate', label: '⭐ ' + faNum(filters.minRate) + '↑' });
+    if (filters.from) items.push({ key: 'from', label: t('از ', 'From ') + fmtJalaliShort(filters.from) });
+    if (filters.to) items.push({ key: 'to', label: t('تا ', 'To ') + fmtJalaliShort(filters.to) });
+    if (filters.q.trim()) items.push({ key: 'q', label: '🔍 ' + filters.q.trim() });
+    return items;
+  }
+  function renderActiveFilters() {
+    const box = $('#activeFilters'), badge = $('#filterBadge');
+    if (!box) return;
+    const items = activeFilterItems();
+    box.classList.toggle('hidden', items.length === 0);
+    box.classList.toggle('flex', items.length > 0);
+    box.innerHTML = items.map((it) =>
+      '<button type="button" data-clear-filter="' + it.key + '" class="chip inline-flex items-center gap-1.5 bg-brand-100 text-brand-700 border border-brand-200 px-3 py-1.5 rounded-full text-xs font-semibold shadow-subtle" aria-label="' + esc(it.label) + '">' + esc(it.label) + ' <span aria-hidden="true">✕</span></button>'
+    ).join('');
+    if (badge) { badge.classList.toggle('hidden', items.length === 0); badge.textContent = faNum(items.length); }
+  }
+  document.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-clear-filter]'); if (!c) return;
+    const k = c.dataset.clearFilter;
+    if (k === 'cat') filters.cat = 'all';
+    else if (k === 'status') filters.status = 'all';
+    else if (k === 'minRate') { filters.minRate = 0; const r = $('#filterRating'); if (r) r.value = '0'; }
+    else if (k === 'from') { filters.from = ''; const f = $('#filterFrom'); if (f) f.value = ''; }
+    else if (k === 'to') { filters.to = ''; const f = $('#filterTo'); if (f) f.value = ''; }
+    else if (k === 'q') { filters.q = ''; const s = $('#searchInputDates'); if (s) s.value = ''; }
+    syncFilterChips(); renderDates();
+  });
   function renderDates() {
     const skeleton = $('#datesSkeleton');
     if (skeleton) skeleton.classList.add('hidden');
     const list = applyFilters(state.dates);
     $('#datesCount').textContent = faNum(list.length) + t(' قرار', ' dates');
     $('#datesGrid').innerHTML = list.map(memoryCardHTML).join('');
+    const hasData = state.dates.length > 0;
+    const activeItems = activeFilterItems();
+    if (!list.length) {
+      const titleEl = $('#datesEmptyTitle'), descEl = $('#datesEmptyDesc');
+      if (titleEl) titleEl.textContent = hasData ? t('چیزی با این جستجو پیدا نشد', 'No matches for this search') : t('هنوز هیچ قراری اینجا نیست', 'No dates yet');
+      if (descEl) descEl.textContent = hasData ? t('فیلترها یا جستجو را عوض کن تا قرارهایت را پیدا کنی.', 'Try different filters or search to find your dates.') : t('برویم اولین قرارمان را ثبت کنیم!', 'Let’s add our first date!');
+      const addBtn = $('#datesEmptyAdd'), resetBtn = $('#datesEmptyReset');
+      if (addBtn) addBtn.classList.toggle('hidden', hasData);
+      if (resetBtn) resetBtn.classList.toggle('hidden', activeItems.length === 0);
+    }
+    renderActiveFilters();
     $('#datesEmpty').classList.toggle('hidden', list.length > 0);
     $('#datesGrid').classList.toggle('hidden', list.length === 0);
   }
+  const datesEmptyResetBtn = document.getElementById('datesEmptyReset');
+  if (datesEmptyResetBtn) datesEmptyResetBtn.addEventListener('click', () => { const r = document.getElementById('btnResetFilters'); if (r) r.click(); });
   $('#searchInputDates').addEventListener('input', (e) => { filters.q = e.target.value; renderDates(); });
   $('#sortSelect').addEventListener('change', (e) => { filters.sort = e.target.value; renderDates(); });
   $('#filterRating').addEventListener('change', (e) => { filters.minRate = Number(e.target.value); renderDates(); });
@@ -825,6 +910,24 @@
 
   /* ---------- date form ---------- */
   let formImage = '';
+  function dateFormSnapshot() {
+    return JSON.stringify({
+      t: $('#fTitle').value, c: $('#fCategory').value, s: $('#fStatus').value, d: $('#fDate').value,
+      l: $('#fLocation').value, u: $('#fLocationUrl').value, n: $('#fNote').value,
+      my: getStarsValue($('#myStars')), pa: getStarsValue($('#partnerStars')), img: formImage,
+    });
+  }
+  function isDateFormDirty() {
+    const f = $('#dateForm');
+    return !!(f && f.dataset.snapshot && f.dataset.snapshot !== dateFormSnapshot());
+  }
+  function updateRatingVisibility() {
+    const st = $('#fStatus').value;
+    const show = st === 'done' || st === 'active';
+    const wrap = $('#ratingsWrap'), hint = $('#ratingHint');
+    if (wrap) wrap.classList.toggle('hidden', !show);
+    if (hint) hint.classList.toggle('hidden', show);
+  }
   function buildCategoryOptions() {
     $('#fCategory').innerHTML = Object.entries(CATEGORIES).map(([k, c]) => '<option value="' + k + '">' + c.emoji + ' ' + c.label + '</option>').join('');
   }
@@ -845,6 +948,9 @@
     buildStarsInput($('#partnerStars'), d ? d.partnerRating : 0);
     $('#dateForm').dataset.editingId = d ? d.id : '';
     $('#fTitle').classList.remove('error'); $('#fTitleError').classList.add('hidden');
+    $('#fDate').classList.remove('error'); const dateErr0 = $('#fDateError'); if (dateErr0) dateErr0.classList.add('hidden');
+    updateRatingVisibility();
+    $('#dateForm').dataset.snapshot = dateFormSnapshot();
     openModal('dateModal');
   }
   function updateFormImagePreview() {
@@ -852,6 +958,9 @@
     if (formImage) { img.src = formImage; img.classList.remove('hidden'); $('#fImageClear').classList.remove('hidden'); }
     else { img.classList.add('hidden'); img.removeAttribute('src'); $('#fImageClear').classList.add('hidden'); }
   }
+  $('#fStatus').addEventListener('change', updateRatingVisibility);
+  $('#fTitle').addEventListener('input', () => { $('#fTitle').classList.remove('error'); $('#fTitleError').classList.add('hidden'); });
+  $('#fDate').addEventListener('input', () => { $('#fDate').classList.remove('error'); const el = $('#fDateError'); if (el) el.classList.add('hidden'); });
   $('#fImageFile').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
     try { formImage = await fileToDataURL(f); $('#fImageUrl').value = ''; updateFormImagePreview(); }
@@ -868,7 +977,10 @@
       $('#fTitle').classList.toggle('error', !title);
       $('#fTitleError').classList.toggle('hidden', !!title);
       if (!date) $('#fDate').classList.add('error'); else $('#fDate').classList.remove('error');
-      toast('نام و تاریخ قرار لازمه ⚠️', 'warning'); return;
+      const dateErr = $('#fDateError'); if (dateErr) dateErr.classList.toggle('hidden', !!date);
+      toast('نام و تاریخ قرار لازمه ⚠️', 'warning');
+      (!title ? $('#fTitle') : $('#fDate')).focus();
+      return;
     }
     const location = $('#fLocation').value.trim();
     let locationUrl = $('#fLocationUrl').value.trim();
@@ -920,14 +1032,29 @@
       return '<figure class="polaroid group relative" style="transform:rotate(' + polaroidRotation(p.id) + 'deg)" data-photo-id="' + esc(p.id) + '" tabindex="0" role="button" aria-label="مشاهده عکس: ' + esc(p.caption) + '">' +
         '<img src="' + esc(p.image) + '" alt="' + esc(p.caption) + '" loading="lazy" class="w-full h-64 sm:h-72 object-cover bg-warm-100" onerror="this.parentElement.style.opacity=.5">' +
         '<figcaption class="pt-3">' +
-          '<div class="font-semibold text-warm-800 leading-6 truncate">' + esc(p.caption || t('خاطره‌ی ما 📸', 'Our memory 📸')) + '</div>' +
+          '<div class="font-medium text-warm-800 leading-6 clamp-2 min-h-[3rem]">' + esc(p.caption || t('خاطره‌ی ما 📸', 'Our memory 📸')) + '</div>' +
           '<div class="text-xs text-warm-500 mt-0.5">' + (d ? esc(d.title) + ' · ' : '') + esc(fmtJalaliShort(p.createdAt)) + '</div>' +
         '</figcaption>' +
-        '<button type="button" data-photo-del="' + esc(p.id) + '" class="absolute top-2 left-2 w-8 h-8 grid place-items-center rounded-full bg-black/35 text-white text-xs opacity-0 group-hover:opacity-100 transition-opacity" aria-label="حذف عکس">🗑️</button>' +
+        '<button type="button" data-photo-del="' + esc(p.id) + '" class="absolute top-2 left-2 w-9 h-9 grid place-items-center rounded-full bg-black/40 text-white transition-opacity sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100" aria-label="حذف عکس">' + SVG_ICONS.trash + '</button>' +
         '</figure>';
     }).join('');
+    const searching = !!q;
+    if (!list.length) {
+      const gTitle = $('#galleryEmptyTitle'), gDesc = $('#galleryEmptyDesc');
+      if (gTitle) gTitle.textContent = searching ? t('عکسی با این جستجو پیدا نشد', 'No photos match this search') : t('هنوز عکسی نیست', 'No photos yet');
+      if (gDesc) gDesc.textContent = searching ? t('جستجوی دیگری را امتحان کن یا جستجو را پاک کن.', 'Try another search or clear it.') : t('اولین خاطره‌ی تصویری‌تون رو اینجا ثبت کنید.', 'Add your first visual memory.');
+      const gAdd = $('#galleryEmptyAdd'), gClear = $('#galleryEmptyClear');
+      if (gAdd) gAdd.classList.toggle('hidden', searching);
+      if (gClear) gClear.classList.toggle('hidden', !searching);
+    }
     $('#galleryEmpty').classList.toggle('hidden', list.length > 0);
   }
+  const galleryEmptyClearBtn = document.getElementById('galleryEmptyClear');
+  if (galleryEmptyClearBtn) galleryEmptyClearBtn.addEventListener('click', () => {
+    const s = document.getElementById('searchInputGallery');
+    if (s) s.value = '';
+    renderGallery();
+  });
   $('#searchInputGallery').addEventListener('input', renderGallery);
   $('#sortGallery').addEventListener('change', renderGallery);
 
@@ -956,7 +1083,10 @@
     if (fig) openLightbox(fig.dataset.photoId);
   });
   $('#galleryGrid').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { const fig = e.target.closest('[data-photo-id]'); if (fig) openLightbox(fig.dataset.photoId); }
+    if (e.key === 'Enter' || e.key === ' ') {
+      const fig = e.target.closest('[data-photo-id]');
+      if (fig) { if (e.key === ' ') e.preventDefault(); openLightbox(fig.dataset.photoId); }
+    }
   });
   $('#lbDelete').addEventListener('click', async () => {
     if (!currentPhotoId) return;
@@ -997,13 +1127,17 @@
   $('#pFile').addEventListener('change', (e) => handlePhotoFile(e.target.files[0]));
   ['dragover', 'dragenter'].forEach((ev) => $('#pDropzone').addEventListener(ev, (e) => { e.preventDefault(); $('#pDropzone').classList.add('dragging'); }));
   ['dragleave', 'drop'].forEach((ev) => $('#pDropzone').addEventListener(ev, (e) => { e.preventDefault(); $('#pDropzone').classList.remove('dragging'); }));
-  $('#pDropzone').addEventListener('drop', (e) => handlePhotoFile(e.dataTransfer.files[0]));
+  $('#pDropzone').addEventListener('drop', (e) => {
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 1) toast(t('فعلاً هر بار یک عکس 📸', 'One photo at a time for now 📸'), 'info');
+    handlePhotoFile(e.dataTransfer.files[0]);
+  });
   /* drag & drop anywhere on gallery view */
   document.addEventListener('dragover', (e) => { if (currentView === 'gallery') e.preventDefault(); });
   document.addEventListener('drop', (e) => {
     if (currentView !== 'gallery') return;
     e.preventDefault();
     const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 1) toast(t('فعلاً هر بار یک عکس 📸', 'One photo at a time for now 📸'), 'info');
     if (f) { openPhotoForm(''); handlePhotoFile(f); }
   });
   $('#photoForm').addEventListener('submit', (e) => {
@@ -1039,6 +1173,7 @@
     ctx.clearRect(0, 0, S, S);
     $('#wheelCountLabel').textContent = wheelItems.length ? faNum(wheelItems.length) + t(' قرار در گردونه هست', ' dates on the wheel') : '';
     $('#wheelEmptyMsg').classList.toggle('hidden', wheelItems.length > 0);
+    const emptyCta = $('#wheelEmptyCta'); if (emptyCta) emptyCta.classList.toggle('hidden', wheelItems.length > 0);
     $('#btnSpin').disabled = wheelItems.length === 0;
     if (!wheelItems.length) {
       ctx.beginPath(); ctx.arc(C, C, R, 0, Math.PI * 2); ctx.fillStyle = '#F0E9E2'; ctx.fill();
@@ -1056,7 +1191,7 @@
       ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
       ctx.fillStyle = '#fff'; ctx.font = '700 ' + (n > 10 ? 26 : 32) + 'px Vazirmatn';
-      ctx.fillText(truncate((CATEGORIES[d.category] || {}).emoji + ' ' + d.title, 16), R - 26, 0);
+      ctx.fillText(truncate(d.title, 12), R - 26, 0);
       ctx.restore();
     });
     ctx.beginPath(); ctx.arc(C, C, 88, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
@@ -1088,28 +1223,36 @@
     if (d.locationUrl) { loc.href = d.locationUrl; loc.classList.remove('hidden'); } else loc.classList.add('hidden');
     $('#wheelResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
+  let spinTimer = null, spinWinnerIdx = 0, spinFinished = true;
+  function completeSpin() {
+    if (spinFinished) return;
+    spinFinished = true;
+    if (spinTimer) { clearTimeout(spinTimer); spinTimer = null; }
+    wheelSpinning = false;
+    const btn = $('#btnSpin'); btn.disabled = false; btn.classList.remove('opacity-60');
+    const winner = wheelItems[spinWinnerIdx];
+    if (!winner) return;
+    confettiBurst($('#wheelWrap'));
+    showWheelResult(winner);
+    state.spins = [{ dateId: winner.id, title: winner.title, at: new Date().toISOString() }].concat(state.spins || []).slice(0, 10);
+    saveState(false); renderSpinHistory();
+    toast('گردونه انتخاب کرد: «' + winner.title + '» 🎲', 'success');
+  }
   function spinWheel() {
-    if (wheelSpinning || !wheelItems.length) return;
-    wheelSpinning = true;
+    if (!wheelItems.length) return;
+    if (wheelSpinning) { completeSpin(); return; } /* second tap skips to the result */
+    wheelSpinning = true; spinFinished = false;
     $('#wheelResult').classList.add('hidden');
-    const btn = $('#btnSpin'); btn.disabled = true;
+    const btn = $('#btnSpin'); btn.classList.add('opacity-60');
     const n = wheelItems.length, segDeg = 360 / n;
-    const winnerIdx = Math.floor(Math.random() * n);
+    spinWinnerIdx = Math.floor(Math.random() * n);
     const jitter = (Math.random() - 0.5) * segDeg * 0.6;
-    const desiredMod = ((360 - (winnerIdx * segDeg + segDeg / 2 + jitter)) % 360 + 360) % 360;
+    const desiredMod = ((360 - (spinWinnerIdx * segDeg + segDeg / 2 + jitter)) % 360 + 360) % 360;
     const currentMod = ((wheelRotation % 360) + 360) % 360;
     const delta = ((desiredMod - currentMod) + 360) % 360;
     wheelRotation += 360 * 5 + delta;
     $('#wheelRotor').style.transform = 'rotate(' + wheelRotation + 'deg)';
-    setTimeout(() => {
-      wheelSpinning = false; btn.disabled = false;
-      const winner = wheelItems[winnerIdx];
-      confettiBurst($('#wheelWrap'));
-      showWheelResult(winner);
-      state.spins = [{ dateId: winner.id, title: winner.title, at: new Date().toISOString() }].concat(state.spins || []).slice(0, 10);
-      saveState(false); renderSpinHistory();
-      toast('گردونه انتخاب کرد: «' + winner.title + '» 🎲', 'success');
-    }, 5450);
+    spinTimer = setTimeout(completeSpin, 5450);
   }
   $('#btnSpin').addEventListener('click', spinWheel);
   $('#btnSpinAgain').addEventListener('click', spinWheel);
@@ -1176,7 +1319,12 @@
   }
   document.addEventListener('click', (e) => {
     const day = e.target.closest('[data-cal-day]');
-    if (day) { calSelectedISO = day.dataset.calDay; renderCalendar(); return; }
+    if (day) {
+      calSelectedISO = day.dataset.calDay; renderCalendar();
+      const panel = $('#calEventsList');
+      if (panel && window.innerWidth < 1024) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
     const add = e.target.closest('[data-add-on-date]');
     if (add) openDateForm(null, add.dataset.addOnDate);
   });
@@ -1185,6 +1333,11 @@
   });
   $('#btnCalNext').addEventListener('click', () => {
     calCursor.jm++; if (calCursor.jm > 12) { calCursor.jm = 1; calCursor.jy++; } renderCalendar();
+  });
+  $('#btnCalToday').addEventListener('click', () => {
+    calCursor = { jy: todayParts.jy, jm: todayParts.jm };
+    calSelectedISO = todayISO();
+    renderCalendar();
   });
   function setCalMode(mode) {
     calMode = mode;
@@ -1242,10 +1395,11 @@
     }
     $('#mapError').classList.add('hidden');
     $('#mapEl').classList.remove('hidden');
-    mapInstance = L.map('mapEl').setView([35.6892, 51.3890], 11);
+    mapInstance = L.map('mapEl', { zoomControl: false }).setView([35.6892, 51.3890], 11);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '© OpenStreetMap contributors',
     }).addTo(mapInstance);
+    L.control.zoom({ position: 'bottomright' }).addTo(mapInstance);
     mapMarkersLayer = L.layerGroup().addTo(mapInstance);
     mapInstance.on('click', function (e) {
       if (!mapPickId) return;
@@ -1297,8 +1451,8 @@
       const cat = CATEGORIES[d.category] || CATEGORIES.other;
       const icon = L.divIcon({
         className: '',
-        html: '<div class="map-pin" style="background:' + cat.color + '"><span>' + cat.emoji + '</span></div>',
-        iconSize: [38, 38], iconAnchor: [19, 36], popupAnchor: [0, -34],
+        html: '<div class="map-pin2" style="border-top-color:' + cat.color + '"><span style="background:' + cat.color + '"></span></div>',
+        iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14],
       });
       const marker = L.marker([Number(d.lat), Number(d.lng)], { icon, title: d.title }).bindPopup(popupHTML(d));
       marker._dateId = d.id;
@@ -1341,14 +1495,19 @@
     if (geocoding || !mapInstance) return;
     const targets = state.dates.filter((d) => (d.location || '').trim() && !hasCoords(d) && (force || !d.geoFail));
     const status = $('#mapStatus');
+    const geoBtn = $('#btnGeocodeAll');
     if (!targets.length) {
       status.textContent = force ? 'همه‌ی مکان‌های دارای آدرس پیدا شدن ✅' : '';
       return;
     }
     geocoding = true;
-    let okCount = 0;
+    if (geoBtn) geoBtn.disabled = true;
+    let okCount = 0, doneCount = 0;
     for (const d of targets) {
-      status.textContent = t('🔎 در حال پیدا کردن «', '🔎 Finding “') + d.location + t('»…', '”…');
+      doneCount++;
+      status.textContent = isEn()
+        ? '🔎 Finding ' + faNum(doneCount) + ' of ' + faNum(targets.length) + ' — ' + d.location + '…'
+        : '🔎 ' + faNum(doneCount) + ' از ' + faNum(targets.length) + ' مکان — ' + d.location + '…';
       try {
         const hit = await geocodeLocation(d.location.trim());
         if (hit) { d.lat = hit.lat; d.lng = hit.lng; d.geoFail = false; okCount++; }
@@ -1358,6 +1517,7 @@
       await new Promise((r) => setTimeout(r, 450)); /* Nominatim usage policy: ≤1 req/s */
     }
     geocoding = false;
+    if (geoBtn) geoBtn.disabled = false;
     status.textContent = '';
     renderMap();
     if (okCount) toast(faNum(okCount) + ' مکان روی نقشه پیدا شد 🗺️');
@@ -1373,6 +1533,10 @@
       $('#mapEl').scrollIntoView({ behavior: 'smooth', block: 'center' });
       toast('حالا روی نقشه کلیک کنید تا مکان ثبت بشه 📌', 'info');
     }
+  });
+  $('#btnCancelPick').addEventListener('click', () => {
+    mapPickId = null;
+    $('#mapPickBanner').classList.add('hidden');
   });
   $('#btnGeocodeAll').addEventListener('click', () => geocodeMissing(true));
   $('#btnMapRetry').addEventListener('click', () => location.reload());
@@ -1415,6 +1579,10 @@
     try {
       const parsed = JSON.parse(await f.text());
       if (!parsed || !Array.isArray(parsed.dates) || !parsed.settings) throw new Error('format');
+      const importText = isEn()
+        ? 'This file contains ' + faNum(parsed.dates.length) + ' dates and ' + faNum((parsed.photos || []).length) + ' photos. Current data in this browser will be replaced. Continue?'
+        : 'این فایل ' + faNum(parsed.dates.length) + ' قرار و ' + faNum((parsed.photos || []).length) + ' عکس دارد. داده‌های فعلی این مرورگر جایگزین می‌شوند. ادامه می‌دهید؟';
+      if (!(await confirmDialog(t('وارد کردن داده‌ها؟', 'Import data?'), importText, t('جایگزین کن', 'Replace'), 'primary'))) { e.target.value = ''; return; }
       state = parsed; saveState(false);
       applyLanguage(state.settings.lang || 'fa');
       $('#myStarLabel').textContent = personName(state.settings.myName, 'من', 'Me');
@@ -1430,7 +1598,8 @@
     if (!url) { toast('اول آدرس Apps Script رو در تنظیمات وارد کنید ⚙️', 'warning'); return; }
     const ok = await confirmDialog(
       t('ارسال همه به سرور؟', 'Send everything to the server?'),
-      t('همه‌ی قرارها، عکس‌ها، هدف‌ها و حال‌وهواها از مرورگر به Google Sheets شما فرستاده می‌شود (با همان شناسه‌ها، پس چیزی تکراری نمی‌شود). ادامه بدهید؟', 'All dates, photos, goals and moods will be sent from your browser to Google Sheets (same IDs, so nothing duplicates). Continue?')
+      t('همه‌ی قرارها، عکس‌ها، هدف‌ها و حال‌وهواها از مرورگر به Google Sheets شما فرستاده می‌شود (با همان شناسه‌ها، پس چیزی تکراری نمی‌شود). ادامه بدهید؟', 'All dates, photos, goals and moods will be sent from your browser to Google Sheets (same IDs, so nothing duplicates). Continue?'),
+      t('ارسال کن', 'Send'), 'primary'
     );
     if (!ok) return;
     toast(t('در حال ارسال داده‌ها به سرور… ☁️', 'Sending your data to the server… ☁️'), 'info');
@@ -1475,7 +1644,8 @@
     toast('همه‌ی داده‌ها پاک شد؛ شروع خالی 🧹');
   });
   $('#btnSettings').addEventListener('click', openSettings);
-  $('#avatarBtn').addEventListener('click', openSettings);
+  const avatarBtnEl = document.getElementById('avatarBtn');
+  if (avatarBtnEl) avatarBtnEl.addEventListener('click', openSettings);
 
   /* ---------- routing ---------- */
   const VIEWS = ['dashboard', 'dates', 'gallery', 'wheel', 'calendar', 'map'];

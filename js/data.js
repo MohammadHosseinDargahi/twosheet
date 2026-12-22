@@ -5,14 +5,14 @@
   'use strict';
 
   const CATEGORIES = {
-    cafe:       { label: 'کافه',     emoji: '☕', gradient: 'linear-gradient(135deg,#FFB3D9,#FFD700)', color: '#FF6B9D' },
-    restaurant: { label: 'رستوران',  emoji: '🍽️', gradient: 'linear-gradient(135deg,#FF99D1,#FF6B9D)', color: '#E63385' },
-    movie:      { label: 'فیلم و تفریح', emoji: '🎬', gradient: 'linear-gradient(135deg,#C4B5FD,#A855F7)', color: '#A855F7' },
-    shopping:   { label: 'خریدی',    emoji: '🛍️', gradient: 'linear-gradient(135deg,#7DD3FC,#0EA5E9)', color: '#0EA5E9' },
-    nature:     { label: 'طبیعت',    emoji: '🏕️', gradient: 'linear-gradient(135deg,#6EE7B7,#10B981)', color: '#10B981' },
-    home:       { label: 'در خانه',  emoji: '🏠', gradient: 'linear-gradient(135deg,#FFCCE1,#FFB3D9)', color: '#FF99D1' },
-    study:      { label: 'کتاب و یادگیری', emoji: '📚', gradient: 'linear-gradient(135deg,#BAE6FD,#38BDF8)', color: '#38BDF8' },
-    other:      { label: 'دیگری',    emoji: '🎁', gradient: 'linear-gradient(135deg,#FCD34D,#F59E0B)', color: '#F59E0B' },
+    cafe:       { label: 'کافه',     emoji: '☕', gradient: 'linear-gradient(135deg,#EAC9B4,#DDA68E)', color: '#B4654F' },
+    restaurant: { label: 'رستوران',  emoji: '🍽️', gradient: 'linear-gradient(135deg,#DDA68E,#BC6A54)', color: '#9E5642' },
+    movie:      { label: 'فیلم و تفریح', emoji: '🎬', gradient: 'linear-gradient(135deg,#CBB3BE,#8A6D7B)', color: '#8A6D7B' },
+    shopping:   { label: 'خریدی',    emoji: '🛍️', gradient: 'linear-gradient(135deg,#B3C49C,#758C62)', color: '#758C62' },
+    nature:     { label: 'طبیعت',    emoji: '🏕️', gradient: 'linear-gradient(135deg,#A9BC96,#7D8C74)', color: '#7D8C74' },
+    home:       { label: 'در خانه',  emoji: '🏠', gradient: 'linear-gradient(135deg,#EBD9B8,#C19A5B)', color: '#A98548' },
+    study:      { label: 'کتاب و یادگیری', emoji: '📚', gradient: 'linear-gradient(135deg,#D8C3A5,#97755A)', color: '#97755A' },
+    other:      { label: 'دیگری',    emoji: '🎁', gradient: 'linear-gradient(135deg,#E3CDB2,#B08668)', color: '#B08668' },
   };
 
   const STATUSES = {
@@ -31,7 +31,7 @@
     { key: 'sad',     emoji: '😔', label: 'ناراحت' },
   ];
 
-  const WHEEL_COLORS = ['#FF6B9D', '#0EA5E9', '#A855F7', '#F59E0B', '#10B981', '#FF99D1', '#38BDF8', '#EF4444'];
+  const WHEEL_COLORS = ['#B4654F', '#758C62', '#C19A5B', '#8A6D7B'];
 
   function uid(p) {
     return (p || 'id') + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
@@ -44,6 +44,33 @@
     return y + '-' + m + '-' + dd;
   }
   function isoDaysFromNow(n) { return isoDaysAgo(-n); }
+
+  /* Thematic demo photos (Unsplash) so seed memories match their captions. */
+  const SEED_IMG = {
+    'royal-cafe': 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=800&auto=format&fit=crop',
+    'movie-night': 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=800&auto=format&fit=crop',
+    'italian': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=800&auto=format&fit=crop',
+    'park-walk': 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=800&auto=format&fit=crop',
+    'bookshop': 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?q=80&w=800&auto=format&fit=crop',
+    'picnic': 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=800&auto=format&fit=crop',
+    'cinema-pizza': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=800&auto=format&fit=crop',
+    'book-cafe': 'https://images.unsplash.com/photo-1453614512568-c4024d13c247?q=80&w=800&auto=format&fit=crop',
+    'bazaar': 'https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=800&auto=format&fit=crop',
+    'home-dinner': 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=800&auto=format&fit=crop',
+    'north-trip': 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?q=80&w=800&auto=format&fit=crop',
+    'first-date': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=800&auto=format&fit=crop',
+    'polar-cafe': 'https://images.unsplash.com/photo-1442512595331-e89e73853f31?q=80&w=800&auto=format&fit=crop',
+    'polar-north': 'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?q=80&w=800&auto=format&fit=crop',
+    'polar-picnic': 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?q=80&w=800&auto=format&fit=crop',
+    'polar-book': 'https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=800&auto=format&fit=crop',
+    'polar-home': 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?q=80&w=800&auto=format&fit=crop',
+    'polar-first': 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?q=80&w=800&auto=format&fit=crop',
+    'polar-park': 'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?q=80&w=800&auto=format&fit=crop',
+    'polar-dinner': 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=800&auto=format&fit=crop',
+  };
+  function seedImage(key, w, h) {
+    return SEED_IMG[key] || ('https://picsum.photos/seed/twosheet-' + key + '/' + w + '/' + h);
+  }
 
   /* Deterministic-ish seed so the first run already feels alive. */
   function seedState() {
@@ -74,13 +101,13 @@
         date: n >= 0 ? isoDaysAgo(n) : isoDaysFromNow(-n),
         location: r[4], locationUrl: r[4] ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r[4]) : '',
         note: r[5], myRating: r[6], partnerRating: r[7],
-        image: r[8] ? 'https://picsum.photos/seed/twosheet-' + r[8] + '/700/420' : '',
+        image: r[8] ? seedImage(r[8], 700, 420) : '',
         createdAt: isoDaysAgo(Math.max(n, 0) + 1),
       };
     });
 
     const pic = function (seed, cap, dateId, days) {
-      return { id: uid('photo'), caption: cap, dateId: dateId, image: 'https://picsum.photos/seed/twosheet-' + seed + '/700/700', createdAt: isoDaysAgo(days) };
+      return { id: uid('photo'), caption: cap, dateId: dateId, image: seedImage(seed, 700, 700), createdAt: isoDaysAgo(days) };
     };
     const photos = [
       pic('polar-cafe', 'اولین قهوه‌ی دونفره‌مون ☕', 'seed-date-1', 2),
