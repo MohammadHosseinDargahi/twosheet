@@ -75,10 +75,20 @@ function rowsAsObjects_(sh) {
     });
 }
 
+/** Sheets auto-converts 'yyyy-MM-dd' strings into real Date cells, so a
+ *  plain String(cell) comparison never matches. Always normalize first. */
+function cellDateString_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  return v == null ? '' : String(v);
+}
+function normalizeKey_(v) {
+  return v instanceof Date ? cellDateString_(v) : String(v);
+}
+
 function findRowById_(sh, id) {
   const values = sh.getDataRange().getValues();
   for (let i = 1; i < values.length; i++) {
-    if (String(values[i][0]) === String(id)) return i + 1; // 1-based sheet row
+    if (normalizeKey_(values[i][0]) === normalizeKey_(id)) return i + 1; // 1-based sheet row
   }
   return -1;
 }
@@ -129,7 +139,7 @@ function getAll_() {
     date: d.date instanceof Date ? Utilities.formatDate(d.date, Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(d.date || ''),
     location: d.location || '', locationUrl: d.locationUrl || '', note: d.note || '',
     myRating: Number(d.myRating || 0), partnerRating: Number(d.partnerRating || 0),
-    image: d.image || '', createdAt: String(d.createdAt || ''),
+    image: d.image || '', createdAt: cellDateString_(d.createdAt),
     lat: (d.lat === '' || d.lat == null) ? '' : Number(d.lat),
     lng: (d.lng === '' || d.lng == null) ? '' : Number(d.lng),
   }));
@@ -143,8 +153,12 @@ function getAll_() {
   }));
   const moods = {};
   rowsAsObjects_(sheet_('Moods', HEADERS.Moods)).forEach((r) => {
-    const key = r.date instanceof Date ? Utilities.formatDate(r.date, Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(r.date || '');
-    if (key) moods[key] = { me: r.me || null, partner: r.partner || null };
+    const key = cellDateString_(r.date);
+    if (!key) return;
+    /* Merge duplicates (older sheets may contain several rows per date):
+       later non-empty values win per-field instead of whole-day overwrite. */
+    const prev = moods[key] || { me: null, partner: null };
+    moods[key] = { me: r.me || prev.me, partner: r.partner || prev.partner };
   });
   const settings = {};
   rowsAsObjects_(sheet_('Settings', HEADERS.Settings)).forEach((r) => { settings[String(r.key)] = r.value; });
@@ -198,11 +212,24 @@ function handle_(payload) {
 
     case 'setMood': {
       const sh = sheet_('Moods', HEADERS.Moods);
-      const rowIdx = findRowById_(sh, payload.date);
-      if (!payload.moods) { if (rowIdx > 0) sh.deleteRow(rowIdx); return { ok: true }; }
+      /* Collect ALL rows for this date (legacy duplicates included), keep
+         the first, update it, then delete the rest bottom-up. */
+      const values = sh.getDataRange().getValues();
+      const rows = [];
+      for (let i = 1; i < values.length; i++) {
+        if (normalizeKey_(values[i][0]) === String(payload.date)) rows.push(i + 1);
+      }
+      if (!payload.moods) {
+        for (let i = rows.length - 1; i >= 0; i--) sh.deleteRow(rows[i]);
+        return { ok: true };
+      }
       const row = [payload.date, payload.moods.me || '', payload.moods.partner || ''];
-      if (rowIdx > 0) sh.getRange(rowIdx, 1, 1, 3).setValues([row]);
-      else sh.appendRow(row);
+      if (rows.length) {
+        sh.getRange(rows[0], 1, 1, 3).setValues([row]);
+        for (let i = rows.length - 1; i >= 1; i--) sh.deleteRow(rows[i]);
+      } else {
+        sh.appendRow(row);
+      }
       return { ok: true };
     }
 
@@ -256,8 +283,36 @@ function doPost(e) {
   }
 }
 
-/** Run once from the Apps Script editor to create the tabs up-front. */
+/** Collapse duplicate Moods rows (same date) into one merged row. */
+function dedupeMoods_() {
+  const sh = sheet_('Moods', HEADERS.Moods);
+  const values = sh.getDataRange().getValues();
+  const firstRowByDate = {};
+  const merged = {};
+  const duplicateRows = [];
+  for (let i = 1; i < values.length; i++) {
+    const key = cellDateString_(values[i][0]);
+    if (!key) continue;
+    if (firstRowByDate[key] === undefined) {
+      firstRowByDate[key] = i + 1;
+      merged[key] = { me: values[i][1] || '', partner: values[i][2] || '' };
+    } else {
+      duplicateRows.push(i + 1);
+      if (values[i][1]) merged[key].me = values[i][1];
+      if (values[i][2]) merged[key].partner = values[i][2];
+    }
+  }
+  Object.keys(merged).forEach(function (key) {
+    sh.getRange(firstRowByDate[key], 1, 1, 3).setValues([[key, merged[key].me, merged[key].partner]]);
+  });
+  for (let i = duplicateRows.length - 1; i >= 0; i--) sh.deleteRow(duplicateRows[i]);
+  return Object.keys(merged).length;
+}
+
+/** Run once from the Apps Script editor to create the tabs up-front
+ *  (and merge any duplicate Moods rows from older versions). */
 function setup() {
   initSheets_();
-  Logger.log('TwoSheet tabs are ready.');
+  const days = dedupeMoods_();
+  Logger.log('TwoSheet tabs are ready. Mood days after dedupe: ' + days);
 }
