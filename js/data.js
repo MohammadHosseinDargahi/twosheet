@@ -135,6 +135,7 @@
         startDate: isoDaysAgo(400),
         apiUrl: '',
         lang: 'fa',
+        theme: 'paper',
       },
       dates: dates,
       photos: photos,

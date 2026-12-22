@@ -96,6 +96,8 @@
     '💾 ذخیره تنظیمات': '💾 Save settings', 'زبان رابط کاربری': 'UI language',
     'بلافاصله بعد از ذخیره، کل رابط به زبان انتخاب‌شده تغییر می‌کنه.': 'After saving, the whole UI switches to the selected language.',
     'فارسی': 'Persian',
+    'تم ظاهری': 'Appearance theme', 'گرم و کاغذی': 'Warm & paper', 'زنده و رنگی': 'Vivid & colorful',
+    'تم «زنده و رنگی» همان ظاهر قبلی برنامه است؛ هر وقت خواستید برگردید.': '“Vivid & colorful” is the app’s previous look — switch back anytime.',
     '☁️ راهنمای فعال‌سازی Google Sheets (رایگان، ~۵ دقیقه)': '☁️ Google Sheets setup guide (free, ~5 min)',
     'دکمه‌ی «کپی کد Apps Script» رو بزنید.': 'Tap “Copy Apps Script code”.', 'یه فایل جدید در': 'Create a new file at',
     'بسازید ← منوی': '← Extensions menu:', '، کد نمونه رو پاک کنید و کد کپی‌شده رو بچسبونید.': ', delete the sample code and paste yours.',
@@ -212,6 +214,33 @@
       });
     });
   }
+  /* ---------- theme (paper = current muted look, vivid = previous look) ---------- */
+  let THEME = 'paper';
+  function isVivid() { return THEME === 'vivid'; }
+  const PAPER_CAT_SNAPSHOT = {};
+  Object.entries(CATEGORIES).forEach(([k, c]) => { PAPER_CAT_SNAPSHOT[k] = { gradient: c.gradient, color: c.color }; });
+  const PAPER_WHEEL = WHEEL_COLORS.slice();
+  const VIVID_CAT = {
+    cafe: { gradient: 'linear-gradient(135deg,#FFB3D9,#FFD700)', color: '#FF6B9D' },
+    restaurant: { gradient: 'linear-gradient(135deg,#FF99D1,#FF6B9D)', color: '#E63385' },
+    movie: { gradient: 'linear-gradient(135deg,#C4B5FD,#A855F7)', color: '#A855F7' },
+    shopping: { gradient: 'linear-gradient(135deg,#7DD3FC,#0EA5E9)', color: '#0EA5E9' },
+    nature: { gradient: 'linear-gradient(135deg,#6EE7B7,#10B981)', color: '#10B981' },
+    home: { gradient: 'linear-gradient(135deg,#FFCCE1,#FFB3D9)', color: '#FF99D1' },
+    study: { gradient: 'linear-gradient(135deg,#BAE6FD,#38BDF8)', color: '#38BDF8' },
+    other: { gradient: 'linear-gradient(135deg,#FCD34D,#F59E0B)', color: '#F59E0B' },
+  };
+  const VIVID_WHEEL = ['#FF6B9D', '#0EA5E9', '#A855F7', '#F59E0B', '#10B981', '#FF99D1', '#38BDF8', '#EF4444'];
+  function applyTheme(th) {
+    THEME = th === 'vivid' ? 'vivid' : 'paper';
+    document.documentElement.dataset.theme = THEME;
+    Object.entries(CATEGORIES).forEach(([k, c]) => {
+      const src = isVivid() ? VIVID_CAT[k] : PAPER_CAT_SNAPSHOT[k];
+      if (src) { c.gradient = src.gradient; c.color = src.color; }
+    });
+    WHEEL_COLORS.splice(0, WHEEL_COLORS.length, ...(isVivid() ? VIVID_WHEEL : PAPER_WHEEL));
+  }
+
   function applyLanguage(lang) {
     LANG = lang === 'en' ? 'en' : 'fa';
     document.documentElement.lang = LANG;
@@ -349,13 +378,17 @@
 
   /* ---------- toast ---------- */
   const TOAST_STYLE = {
+    success: { bg: '#7D8C74', icon: '✅' }, error: { bg: '#B14A3F', icon: '⛔' },
+    warning: { bg: '#C19A5B', icon: '⚠️' }, info: { bg: '#758C62', icon: 'ℹ️' },
+  };
+  const TOAST_STYLE_VIVID = {
     success: { bg: '#10B981', icon: '✅' }, error: { bg: '#EF4444', icon: '⛔' },
     warning: { bg: '#F59E0B', icon: '⚠️' }, info: { bg: '#0EA5E9', icon: 'ℹ️' },
   };
   function toast(msg, type) {
     msg = translateDynamic(msg);
     type = type || 'success';
-    const s = TOAST_STYLE[type] || TOAST_STYLE.success;
+    const s = (isVivid() ? TOAST_STYLE_VIVID : TOAST_STYLE)[type] || TOAST_STYLE.success;
     const el = document.createElement('div');
     el.className = 'toast flex items-center gap-3 text-white px-4 py-3.5 rounded-xl text-sm font-medium';
     el.style.background = s.bg;
@@ -747,7 +780,8 @@
     if (trendChart) trendChart.destroy();
     const ctx = canvas.getContext('2d');
     const grad = ctx.createLinearGradient(0, 0, 0, 260);
-    grad.addColorStop(0, '#B4654F'); grad.addColorStop(1, '#DDA68E');
+    if (isVivid()) { grad.addColorStop(0, '#FF6B9D'); grad.addColorStop(1, '#FFB3D9'); }
+    else { grad.addColorStop(0, '#B4654F'); grad.addColorStop(1, '#DDA68E'); }
     trendChart = new Chart(ctx, {
       type: 'bar',
       data: { labels, datasets: [{ label: t('قرار در ماه', 'Dates per month'), data, backgroundColor: grad, borderRadius: 10, maxBarThickness: 46 }] },
@@ -1548,6 +1582,7 @@
     $('#sStartDate').value = state.settings.startDate || '';
     $('#sApiUrl').value = state.settings.apiUrl || '';
     $('#sLang').value = LANG;
+    $('#sTheme').value = THEME;
     $('#settingsStats').textContent = isEn() ? faNum(state.dates.length) + ' dates · ' + faNum(state.photos.length) + ' photos · ' + faNum(state.goals.length) + ' goals — stored in your browser' : faNum(state.dates.length) + ' قرار · ' + faNum(state.photos.length) + ' عکس · ' + faNum(state.goals.length) + ' هدف — ذخیره‌شده در مرورگر';
     openModal('settingsModal');
   }
@@ -1561,6 +1596,10 @@
     const langChanged = newLang !== LANG;
     state.settings.lang = newLang;
     if (langChanged) applyLanguage(newLang);
+    const newTheme = $('#sTheme').value === 'vivid' ? 'vivid' : 'paper';
+    const themeChanged = newTheme !== THEME;
+    state.settings.theme = newTheme;
+    if (themeChanged) applyTheme(newTheme);
     $('#myStarLabel').textContent = personName(state.settings.myName, 'من', 'Me');
     $('#partnerStarLabel').textContent = personName(state.settings.partnerName, 'تو', 'You');
     saveState('saveSettings', { settings: state.settings });
@@ -1585,6 +1624,7 @@
       if (!(await confirmDialog(t('وارد کردن داده‌ها؟', 'Import data?'), importText, t('جایگزین کن', 'Replace'), 'primary'))) { e.target.value = ''; return; }
       state = parsed; saveState(false);
       applyLanguage(state.settings.lang || 'fa');
+      applyTheme(state.settings.theme || 'paper');
       $('#myStarLabel').textContent = personName(state.settings.myName, 'من', 'Me');
       $('#partnerStarLabel').textContent = personName(state.settings.partnerName, 'تو', 'You');
       closeModal('settingsModal'); renderAll();
@@ -1690,7 +1730,9 @@
   loadState();
   LANG = state.settings && state.settings.lang === 'en' ? 'en' : 'fa';
   if (!state.settings.lang) state.settings.lang = LANG;
+  if (!state.settings.theme) state.settings.theme = 'paper';
   applyLanguage(LANG);
+  applyTheme(state.settings.theme);
   $('#myStarLabel').textContent = personName(state.settings.myName, 'من', 'Me');
   $('#partnerStarLabel').textContent = personName(state.settings.partnerName, 'تو', 'You');
   buildFilterChips();

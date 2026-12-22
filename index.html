@@ -17,10 +17,12 @@
 tailwind.config = {
   theme: {
     extend: {
+      /* Themeable colors: actual values live in CSS variables (styles.css),
+         so switching data-theme swaps the whole palette instantly. */
       colors: {
-        brand: {50:'#FAF1EA',100:'#F4E3D6',200:'#EAC9B4',300:'#DDA68E',400:'#CB8271',500:'#B4654F',600:'#9E5642',700:'#88452F'},
-        azure: {50:'#F3F5EE',100:'#E7ECDC',200:'#D2DCC0',300:'#B3C49C',400:'#93A87D',500:'#758C62',600:'#61754F'},
-        warm:  {50:'#FAF6EF',100:'#FFFDF8',150:'#FBF3EC',200:'#E9DDCF',300:'#DFCEB8',400:'#B9A893',500:'#9C8A79',600:'#7A6A62',700:'#57453D',800:'#3A2E2A',900:'#2A211D'},
+        brand: {50:'rgb(var(--brand-50) / <alpha-value>)',100:'rgb(var(--brand-100) / <alpha-value>)',200:'rgb(var(--brand-200) / <alpha-value>)',300:'rgb(var(--brand-300) / <alpha-value>)',400:'rgb(var(--brand-400) / <alpha-value>)',500:'rgb(var(--brand-500) / <alpha-value>)',600:'rgb(var(--brand-600) / <alpha-value>)',700:'rgb(var(--brand-700) / <alpha-value>)'},
+        azure: {50:'rgb(var(--azure-50) / <alpha-value>)',100:'rgb(var(--azure-100) / <alpha-value>)',200:'rgb(var(--azure-200) / <alpha-value>)',300:'rgb(var(--azure-300) / <alpha-value>)',400:'rgb(var(--azure-400) / <alpha-value>)',500:'rgb(var(--azure-500) / <alpha-value>)',600:'rgb(var(--azure-600) / <alpha-value>)'},
+        warm:  {50:'rgb(var(--warm-50) / <alpha-value>)',100:'rgb(var(--warm-100) / <alpha-value>)',150:'rgb(var(--warm-150) / <alpha-value>)',200:'rgb(var(--warm-200) / <alpha-value>)',300:'rgb(var(--warm-300) / <alpha-value>)',400:'rgb(var(--warm-400) / <alpha-value>)',500:'rgb(var(--warm-500) / <alpha-value>)',600:'rgb(var(--warm-600) / <alpha-value>)',700:'rgb(var(--warm-700) / <alpha-value>)',800:'rgb(var(--warm-800) / <alpha-value>)',900:'rgb(var(--warm-900) / <alpha-value>)'},
       },
       fontFamily: { vazir: ['Vazirmatn','Inter','system-ui','sans-serif'] },
       boxShadow: {
@@ -36,7 +38,7 @@ tailwind.config = {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="./css/styles.css?v=8">
+<link rel="stylesheet" href="./css/styles.css?v=9">
 </head>
 
 <body class="font-vazir min-h-screen pb-24 md:pb-10">
@@ -45,7 +47,7 @@ tailwind.config = {
 <header class="fixed top-0 inset-x-0 z-[100] border-b border-warm-200 bg-warm-50/90 backdrop-blur">
   <div class="max-w-7xl mx-auto px-4 h-16 flex items-center gap-3">
     <button type="button" data-goto="dashboard" class="flex items-center gap-2.5 shrink-0" aria-label="TwoSheet — صفحه اصلی">
-      <svg width="27" height="27" viewBox="0 0 26 26" aria-hidden="true"><circle cx="9.5" cy="13" r="6.3" fill="none" stroke="#B4654F" stroke-width="2.4"/><circle cx="16.5" cy="13" r="6.3" fill="none" stroke="#758C62" stroke-width="2.4"/></svg>
+      <svg width="27" height="27" viewBox="0 0 26 26" aria-hidden="true"><circle class="logo-c1" cx="9.5" cy="13" r="6.3" fill="none" stroke="#B4654F" stroke-width="2.4"/><circle class="logo-c2" cx="16.5" cy="13" r="6.3" fill="none" stroke="#758C62" stroke-width="2.4"/></svg>
       <span class="text-xl font-semibold text-warm-800 en tracking-tight">TwoSheet</span>
     </button>
 
@@ -79,13 +81,13 @@ tailwind.config = {
   <!-- ======= VIEW: Dashboard ======= -->
   <section id="view-dashboard" class="view">
     <!-- Hero -->
-    <div class="rounded-modal2 p-5 md:p-6 shadow-medium relative overflow-hidden anim-fade-up border border-brand-200"
+    <div id="heroCard" class="rounded-modal2 p-5 md:p-6 shadow-medium relative overflow-hidden anim-fade-up border border-brand-200"
          style="background:linear-gradient(120deg,#F7E8DD 0%,#EFC9BB 48%,#E3B09C 100%)">
       <div class="relative">
         <h1 class="leading-[1.2] font-semibold text-[#5C3428]" style="font-size:clamp(26px,4vw,38px);letter-spacing:-0.01em">درود! 👋 <span id="greetingName">ما</span></h1>
         <p class="mt-2 text-[#7E5546] text-sm md:text-base leading-7">امروز <span id="todayLabel">—</span> است؛ وقتشه یه خاطره‌ی تازه بسازیم.</p>
         <div class="mt-4 flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-2 bg-white/70 backdrop-blur px-4 py-2 rounded-full text-sm font-semibold text-[#7E4A3A] shadow-subtle border border-white/60">
+          <span id="heroPill" class="inline-flex items-center gap-2 bg-white/70 backdrop-blur px-4 py-2 rounded-full text-sm font-semibold text-[#7E4A3A] shadow-subtle border border-white/60">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="#B4654F" aria-hidden="true"><path d="M21 8.25c0-2.485-2.015-4.5-4.5-4.5-1.931 0-3.597 1.126-4.309 2.804-.712-1.678-2.378-2.804-4.309-2.804C5.397 3.75 3.382 5.765 3.382 8.25c0 7.22 9.618 12.75 9.618 12.75s9.618-5.53 9.618-12.75z"/></svg><span id="daysTogetherPill">— روز با هم</span>
           </span>
           <button type="button" data-open-date class="btn bg-white text-brand-700 px-4 h-10 text-sm shadow-small">➕ قرار جدید</button>
@@ -131,7 +133,7 @@ tailwind.config = {
     </div>
 
     <!-- Recommendation (promoted: the one actionable card) -->
-    <div class="mt-4 rounded-card p-5 md:p-6 shadow-subtle border border-warm-200" style="background:linear-gradient(120deg,#FBF3E4 0%,#F7E8DD 100%)">
+    <div id="recommendCard" class="mt-4 rounded-card p-5 md:p-6 shadow-subtle border border-warm-200" style="background:linear-gradient(120deg,#FBF3E4 0%,#F7E8DD 100%)">
       <div class="flex items-start gap-3">
         <div class="flex-1">
           <h2 class="font-semibold text-warm-800">پیشنهاد امروز برای ما</h2>
@@ -642,6 +644,14 @@ tailwind.config = {
           <p class="text-xs text-warm-500 mt-1">بلافاصله بعد از ذخیره، کل رابط به زبان انتخاب‌شده تغییر می‌کنه.</p>
         </div>
         <div>
+          <label for="sTheme" class="block text-sm font-semibold text-warm-700 mb-1.5">تم ظاهری</label>
+          <select id="sTheme" class="field">
+            <option value="paper">گرم و کاغذی</option>
+            <option value="vivid">زنده و رنگی</option>
+          </select>
+          <p class="text-xs text-warm-500 mt-1">تم «زنده و رنگی» همان ظاهر قبلی برنامه است؛ هر وقت خواستید برگردید.</p>
+        </div>
+        <div>
           <label for="sApiUrl" class="block text-sm font-semibold text-warm-700 mb-1.5">آدرس Google Apps Script (اختیاری)</label>
           <input id="sApiUrl" class="field en" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec">
           <p class="text-xs text-warm-500 mt-1">اگه آدرس رو وارد کنید، تغییرات به Google Sheets شما هم فرستاده می‌شه. راهنما در README پروژه.</p>
@@ -705,7 +715,7 @@ tailwind.config = {
 <div id="toasts" class="fixed z-[300] bottom-20 md:bottom-6 left-4 right-4 sm:right-auto sm:w-80 space-y-2" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="./js/data.js?v=8"></script>
-<script src="./js/app.js?v=8"></script>
+<script src="./js/data.js?v=9"></script>
+<script src="./js/app.js?v=9"></script>
 </body>
 </html>

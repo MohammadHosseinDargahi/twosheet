@@ -108,7 +108,8 @@ twosheet/
   directions, edit); coordinates are auto-found from the place name (Iran-biased
   Nominatim) or placed manually by tapping the map; stored in Sheets as `lat`/`lng`
 - **Settings:** UI language (Persian ⇄ English, full RTL/LTR flip; your content stays
-  untouched), names, relationship start date, Apps Script connection with a step-by-step
+  untouched), appearance theme (Warm paper ⇄ Vivid — the previous colorful look),
+  names, relationship start date, Apps Script connection with a step-by-step
   guide, JSON export/import, reset
 
 ## 🎨 Design system
