@@ -98,6 +98,33 @@
     'فارسی': 'Persian',
     'تم ظاهری': 'Appearance theme', 'گرم و کاغذی': 'Warm & paper', 'زنده و رنگی': 'Vivid & colorful',
     'تم «زنده و رنگی» همان ظاهر قبلی برنامه است؛ هر وقت خواستید برگردید.': '“Vivid & colorful” is the app’s previous look — switch back anytime.',
+    'به TwoSheet خوش آمدید 💑': 'Welcome to TwoSheet 💑',
+    'این دفتر دونفره‌ی شماست. برای اینکه صفحه‌ها خالی نباشند، چند خاطره‌ی نمونه گذاشته‌ایم — واقعی نیستند!': 'This is your shared journal for two. We added a few sample memories so the pages aren’t empty — they aren’t real!',
+    'همین‌طور شروع کن (با نمونه‌ها)': 'Start with the samples', 'از صفر شروع کن (پاک‌کردن نمونه‌ها)': 'Start from scratch (clear samples)',
+    'اتصال Google Sheets در ۵ قدم (اختیاری)': 'Connect Google Sheets in 5 steps (optional)',
+    'بعداً از تنظیمات هم می‌توانید این‌ها را عوض کنید.': 'You can change these anytime in Settings.',
+    '🚀 راه‌اندازی Google Sheets در ۵ قدم': '🚀 Set up Google Sheets in 5 steps',
+    'برای ذخیره دائمی و سینک بین دو گوشی — با راهنمای قدم‌به‌قدم': 'For permanent storage and sync between two phones — step by step',
+    'شروع': 'Start',
+    'گام ۱: کپی کد برنامه': 'Step 1: Copy the app code',
+    'دکمه‌ی زیر را بزنید؛ کد کامل در کادر پایین هم قابل مشاهده و انتخاب است.': 'Tap the button below; the full code is also visible and selectable in the box.',
+    'مشاهده کد کامل': 'View full code',
+    'گام ۲: باز کردن Apps Script': 'Step 2: Open Apps Script',
+    'دکمه‌ی زیر را بزنید تا یک پروژه‌ی جدید در Apps Script ساخته شود. اگر قبلاً پروژه ساخته‌اید، همان را باز کنید.': 'Tap below to create a new Apps Script project. If you already made one, open that instead.',
+    '↗ باز کردن Apps Script': '↗ Open Apps Script',
+    'گام ۳: چسباندن کد و اجرای setup': 'Step 3: Paste the code and run setup',
+    'کد نمونه‌ی سمت چپ را کامل پاک کنید و کد کپی‌شده را بچسبانید (Ctrl+V).': 'Delete the sample code on the left and paste yours (Ctrl+V).',
+    'از منوی کشویی بالا تابع setup را انتخاب و ▶️ اجرا (Run) کنید.': 'Pick the setup function from the dropdown above and ▶️ Run it.',
+    'اگر پنجره‌ی مجوز دیدید: Advanced ← Go to TwoSheet (unsafe) ← Allow.': 'If you see a permission screen: Advanced ← Go to TwoSheet (unsafe) ← Allow.',
+    'گام ۴: انتشار وب‌اپ': 'Step 4: Deploy the web app',
+    'Deploy ← New deployment ← روی ⚙️ بزنید و Web app را انتخاب کنید.': 'Deploy ← New deployment ← click ⚙️ and choose Web app.',
+    'Execute as روی Me و Who has access روی Anyone باشد، بعد Deploy.': 'Set Execute as to Me and Who has access to Anyone, then Deploy.',
+    'اگر دوباره مجوز خواست، Allow را بزنید و آدرس …/exec را کپی کنید.': 'If asked again, tap Allow and copy the …/exec URL.',
+    'گام ۵: اتصال به برنامه': 'Step 5: Connect it to this app',
+    'آدرس وب‌اپ (exec)': 'Web app URL (exec)',
+    'ذخیره و پرکردن شیت — برنامه و داده‌های فعلی‌ات را به Sheets می‌فرستد.': 'Save & fill the sheet — sends this app’s current data to Sheets.',
+    '💾 ذخیره و ارسال همه به سرور': '💾 Save & send everything',
+    'قبلی': 'Back', 'بعدی': 'Next',
     '☁️ راهنمای فعال‌سازی Google Sheets (رایگان، ~۵ دقیقه)': '☁️ Google Sheets setup guide (free, ~5 min)',
     'دکمه‌ی «کپی کد Apps Script» رو بزنید.': 'Tap “Copy Apps Script code”.', 'یه فایل جدید در': 'Create a new file at',
     'بسازید ← منوی': '← Extensions menu:', '، کد نمونه رو پاک کنید و کد کپی‌شده رو بچسبونید.': ', delete the sample code and paste yours.',
@@ -156,6 +183,7 @@
     'داده‌ها به حالت نمونه برگشتند ↺': 'Sample data restored ↺',
     'کد Apps Script کپی شد 📋 حالا در Google Sheets بچسبونید و مراحل راهنما رو ادامه بدید': 'Apps Script code copied 📋 Paste it in Google Sheets and follow the guide',
     'کپی خودکار نشد؛ فایل js/apps-script/Code.gs رو باز کنید و دستی کپی کنید 📋': 'Auto-copy failed; open js/apps-script/Code.gs and copy it manually 📋',
+    'کپی خودکار نشد؛ کد را از کادر پایین انتخاب و کپی کنید 📋': 'Auto-copy failed; select the code in the box below and copy it 📋',
     'خوش آمدید به دفترمون 💑 داده‌های نمونه بارگذاری شد؛ از ⚙️ تنظیمات اسم‌ها و تاریخ شروع رابطه رو عوض کنید.': 'Welcome to your journal 💑 Sample data is loaded — set your names and start date in ⚙️ Settings.',
     'مکانی از روی آدرس‌ها پیدا نشد؛ از «انتخاب روی نقشه» استفاده کنید 📌': 'No places found from those addresses; use “Pick on map” 📌',
     'حالا روی نقشه کلیک کنید تا مکان ثبت بشه 📌': 'Click on the map to place it 📌',
@@ -1657,17 +1685,77 @@
     toast(isEn() ? faNum(total) + ' items sent to your Google Sheet ✅' : faNum(total) + ' مورد به Google Sheets ارسال شد ✅');
   }
   $('#btnPushAll').addEventListener('click', pushAllToRemote);
-  $('#btnCopyCode').addEventListener('click', async () => {
+  /* ---- setup wizard + welcome ---- */
+  function clearAllLocalData() {
+    state.dates = []; state.photos = []; state.goals = []; state.moods = {}; state.spins = [];
+    saveState(false); renderAll();
+  }
+  let setupCodeText = '';
+  async function loadSetupCode() {
+    if (setupCodeText) return setupCodeText;
+    const pre = document.getElementById('setupCodePre');
     try {
       const res = await fetch('./js/apps-script/Code.gs');
       if (!res.ok) throw new Error('load');
-      const code = await res.text();
+      setupCodeText = await res.text();
+      if (pre) pre.textContent = setupCodeText;
+    } catch (e) {
+      setupCodeText = '';
+      if (pre) pre.textContent = t('بارگذاری کد ناموفق بود؛ از گیت‌هاب کپی کنید:\n', 'Could not load the code; copy it from GitHub:\n') + 'https://github.com/MohammadHosseinDargahi/twosheet/blob/main/js/apps-script/Code.gs';
+    }
+    return setupCodeText;
+  }
+  async function copySetupCode() {
+    const code = setupCodeText || await loadSetupCode();
+    try {
       await navigator.clipboard.writeText(code);
       toast('کد Apps Script کپی شد 📋 حالا در Google Sheets بچسبونید و مراحل راهنما رو ادامه بدید');
     } catch (e) {
-      toast('کپی خودکار نشد؛ فایل js/apps-script/Code.gs رو باز کنید و دستی کپی کنید 📋', 'warning');
+      toast('کپی خودکار نشد؛ کد را از کادر پایین انتخاب و کپی کنید 📋', 'warning');
     }
+  }
+  let setupStep = 1;
+  function showSetupStep(n) {
+    setupStep = Math.min(5, Math.max(1, n));
+    $$('.setup-step').forEach((el) => el.classList.toggle('hidden', +el.dataset.step !== setupStep));
+    $$('.setup-dot').forEach((d, i) => {
+      d.className = 'setup-dot flex-1 h-2 rounded-full transition-colors ' + (i + 1 === setupStep ? 'bg-brand-500' : i + 1 < setupStep ? 'bg-brand-300' : 'bg-warm-200');
+    });
+    const back = $('#btnSetupBack'), next = $('#btnSetupNext');
+    if (back) back.classList.toggle('invisible', setupStep === 1);
+    if (next) next.classList.toggle('hidden', setupStep === 5);
+    if (setupStep === 5) { const inp = $('#setupApiUrl'); if (inp && !inp.value) inp.value = state.settings.apiUrl || ''; }
+  }
+  function openSetupWizard() {
+    showSetupStep(1);
+    openModal('setupModal');
+    loadSetupCode();
+  }
+  const btnOpenSetup = document.getElementById('btnOpenSetup');
+  if (btnOpenSetup) btnOpenSetup.addEventListener('click', openSetupWizard);
+  const btnCopyCode2 = document.getElementById('btnCopyCode2');
+  if (btnCopyCode2) btnCopyCode2.addEventListener('click', copySetupCode);
+  const btnSetupBack = document.getElementById('btnSetupBack');
+  if (btnSetupBack) btnSetupBack.addEventListener('click', () => showSetupStep(setupStep - 1));
+  const btnSetupNext = document.getElementById('btnSetupNext');
+  if (btnSetupNext) btnSetupNext.addEventListener('click', () => showSetupStep(setupStep + 1));
+  const btnSetupFinish = document.getElementById('btnSetupFinish');
+  if (btnSetupFinish) btnSetupFinish.addEventListener('click', async () => {
+    const url = ($('#setupApiUrl').value || '').trim();
+    if (!url) { toast('اول آدرس Apps Script رو در تنظیمات وارد کنید ⚙️', 'warning'); return; }
+    state.settings.apiUrl = url;
+    saveState('saveSettings', { settings: state.settings });
+    closeModal('setupModal');
+    toast('تنظیمات ذخیره شد ⚙️');
+    await pushAllToRemote();
   });
+  function markOnboarded() { state.settings.onboarded = true; saveState(false); }
+  const btnWelcomeSample = document.getElementById('btnWelcomeSample');
+  if (btnWelcomeSample) btnWelcomeSample.addEventListener('click', () => { markOnboarded(); closeModal('welcomeModal'); });
+  const btnWelcomeEmpty = document.getElementById('btnWelcomeEmpty');
+  if (btnWelcomeEmpty) btnWelcomeEmpty.addEventListener('click', () => { clearAllLocalData(); markOnboarded(); closeModal('welcomeModal'); toast('همه‌ی داده‌ها پاک شد؛ شروع خالی 🧹'); });
+  const btnWelcomeSetup = document.getElementById('btnWelcomeSetup');
+  if (btnWelcomeSetup) btnWelcomeSetup.addEventListener('click', () => { markOnboarded(); closeModal('welcomeModal'); setTimeout(openSetupWizard, 250); });
   $('#btnResetData').addEventListener('click', async () => {
     if (await confirmDialog('برگرداندن داده نمونه؟', 'همه‌ی تغییرات فعلی پاک می‌شود و داده‌های نمونه برگردانده می‌شوند.')) {
       state = seedState(); saveState(false);
@@ -1678,8 +1766,7 @@
   $('#btnClearAll').addEventListener('click', async () => {
     if (!(await confirmDialog('پاک کردن همه داده‌ها؟', 'همه‌ی قرارها، عکس‌ها، هدف‌ها و حال‌وهواها از این مرورگر پاک می‌شود. تنظیمات شما (اسم‌ها، زبان و آدرس سرور) باقی می‌ماند. توجه: داده‌هایی که قبلاً به Google Sheets فرستاده‌اید در شیت باقی می‌مانند.'))) return;
     if (!(await confirmDialog('مطمئنید؟', 'این عمل قابل بازگشت نیست.'))) return;
-    state.dates = []; state.photos = []; state.goals = []; state.moods = {}; state.spins = [];
-    saveState(false);
+    clearAllLocalData();
     closeModal('settingsModal'); renderAll();
     toast('همه‌ی داده‌ها پاک شد؛ شروع خالی 🧹');
   });
@@ -1731,6 +1818,7 @@
   LANG = state.settings && state.settings.lang === 'en' ? 'en' : 'fa';
   if (!state.settings.lang) state.settings.lang = LANG;
   if (!state.settings.theme) state.settings.theme = 'paper';
+  if (state.settings.onboarded === undefined) state.settings.onboarded = !wasSeeded;
   applyLanguage(LANG);
   applyTheme(state.settings.theme);
   $('#myStarLabel').textContent = personName(state.settings.myName, 'من', 'Me');
@@ -1740,6 +1828,7 @@
   buildStarsInput($('#partnerStars'), 0);
   refreshPhotoDateOptions('');
   switchView(location.hash.replace('#', '') || 'dashboard');
+  if (!state.settings.onboarded) setTimeout(() => openModal('welcomeModal'), 600);
   if (wasSeeded) setTimeout(() => toast('خوش آمدید به دفترمون 💑 داده‌های نمونه بارگذاری شد؛ از ⚙️ تنظیمات اسم‌ها و تاریخ شروع رابطه رو عوض کنید.', 'info'), 700);
 
   /* ---------- service worker: update flow ----------

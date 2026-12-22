@@ -23,6 +23,11 @@ Settings switches the whole interface between Persian (RTL) and English (LTR).
 |:---:|
 | ![Spin the wheel](docs/screenshots/wheel-en.png) |
 
+## 🚀 Quick start
+
+- **Just want to use it:** open the [app link](https://mohammadhosseindargahi.github.io/twosheet/) — that’s it! (First visit shows sample memories; clear them in Settings.)
+- **Permanent storage + sync between two phones:** illustrated step-by-step guide in [`docs/SETUP.md`](docs/SETUP.md) — the same wizard lives inside the app (⚙️ Settings → “Set up in 5 steps”, with a one-tap code copy button).
+
 **Priority:** design & feeling 🎨 → features 🎯 → performance ⚡
 **Cost:** $0 — by default everything is stored in your browser (localStorage); optionally syncs to Google Sheets.
 

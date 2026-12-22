@@ -136,6 +136,7 @@
         apiUrl: '',
         lang: 'fa',
         theme: 'paper',
+        onboarded: false,
       },
       dates: dates,
       photos: photos,
