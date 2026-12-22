@@ -103,7 +103,8 @@
     'از این به بعد تغییرات خودکار به Sheets می‌رن و با «☁️ دریافت از سرور» روی دستگاه دیگه همگام می‌شید.': 'From then on, changes sync to Sheets automatically, and “Fetch from server” syncs your other devices.',
     '📋 کپی کد Apps Script': '📋 Copy Apps Script code', '🔄 همگام‌سازی و پشتیبان': '🔄 Sync & Backup',
     '☁️ دریافت از سرور': '☁️ Fetch from server', '⬆️ ارسال همه به سرور': '⬆️ Send all to server', '⬇️ خروجی JSON': '⬇️ Export JSON', '⬆️ ورود JSON': '⬆️ Import JSON',
-    '↺ برگردوندن به داده‌های نمونه': '↺ Restore sample data', '🧹 پاک‌کردن همه داده‌ها (شروع خالی)': '🧹 Clear all data (start empty)', 'مطمئنید؟': 'Are you sure?',
+    '↺ برگردوندن به داده‌های نمونه': '↺ Restore sample data', '🧹 پاک‌کردن همه داده‌ها (شروع خالی)': '🧹 Clear all data (start empty)',
+    'راهنما: برای خالی‌کردن برنامه از دکمه‌ی 🧹 پاک‌کردن استفاده کنید؛ دکمه‌ی ↺ برگردوندن، داده‌های نمونه را دوباره برمی‌گرداند.': 'Tip: use the 🧹 Clear button to empty the app; Restore brings the sample data back.', 'مطمئنید؟': 'Are you sure?',
     'این عمل قابل بازگشت نیست.': 'This cannot be undone.', 'بله، حذف کن': 'Yes, delete',
     /* attributes (placeholder / title / aria-label) */
     'تنظیمات': 'Settings', 'پروفایل ما': 'Our profile', 'حال‌وهوای من': 'My mood', 'حال‌وهوای تو': 'Their mood',
