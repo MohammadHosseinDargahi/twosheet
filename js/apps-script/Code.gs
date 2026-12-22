@@ -176,7 +176,11 @@ function getAll_() {
     moods[key] = { me: r.me || prev.me, partner: r.partner || prev.partner };
   });
   const settings = {};
-  rowsAsObjects_(sheet_('Settings', HEADERS.Settings)).forEach((r) => { settings[String(r.key)] = r.value; });
+  rowsAsObjects_(sheet_('Settings', HEADERS.Settings)).forEach((r) => {
+    /* Date-like values (startDate) come back as Date cells — normalize to
+       yyyy-MM-dd so clients don't receive a full ISO datetime string. */
+    settings[String(r.key)] = (r.value instanceof Date) ? cellDateString_(r.value) : r.value;
+  });
   return { ok: true, data: { dates, photos, goals, moods, settings } };
 }
 
@@ -252,9 +256,17 @@ function handle_(payload) {
       const sh = sheet_('Settings', HEADERS.Settings);
       Object.keys(payload.settings || {}).forEach((k) => {
         if (k === 'apiUrl') return; // the script URL lives only in the browser
-        const rowIdx = findRowById_(sh, k);
-        if (rowIdx > 0) sh.getRange(rowIdx, 2).setValue(payload.settings[k]);
-        else sh.appendRow([k, payload.settings[k]]);
+        const v = payload.settings[k];
+        let rowIdx = findRowById_(sh, k);
+        if (rowIdx < 0) {
+          sh.appendRow([k, '']);
+          rowIdx = sh.getLastRow();
+        }
+        const cell = sh.getRange(rowIdx, 2);
+        /* Force plain-text format for strings so Sheets does not convert
+           date-like values (startDate) into Date cells on save. */
+        if (typeof v === 'string') cell.setNumberFormat('@');
+        cell.setValue(v);
       });
       return { ok: true };
     }

@@ -293,7 +293,12 @@
   }
 
   /* ---------- dates / Jalali helpers ---------- */
-  function parseISO(iso) { return iso ? new Date(iso + 'T12:00:00') : null; }
+  function parseISO(iso) {
+    if (!iso) return null;
+    /* Tolerate full ISO datetimes from the sheet (…T00:00:00.000Z) as well as plain yyyy-MM-dd */
+    const d = new Date(String(iso).slice(0, 10) + 'T12:00:00');
+    return isNaN(d) ? null : d;
+  }
   function toISODate(d) {
     const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
     return y + '-' + m + '-' + dd;
@@ -324,7 +329,9 @@
     return new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'numeric', year: 'numeric' }).format(d);
   }
   function daysBetween(aISO, bISO) {
-    return Math.round((parseISO(bISO) - parseISO(aISO)) / 86400000);
+    const a = parseISO(aISO), b = parseISO(bISO);
+    if (!a || !b) return 0;
+    return Math.round((b - a) / 86400000);
   }
   function monthKeyOf(iso) { const p = jalaliParts(parseISO(iso)); return p.jy + '-' + p.jm; }
   function currentMonthKey(offset) {
