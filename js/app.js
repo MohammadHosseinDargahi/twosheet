@@ -295,8 +295,22 @@
   /* ---------- dates / Jalali helpers ---------- */
   function parseISO(iso) {
     if (!iso) return null;
-    /* Tolerate full ISO datetimes from the sheet (…T00:00:00.000Z) as well as plain yyyy-MM-dd */
-    const d = new Date(String(iso).slice(0, 10) + 'T12:00:00');
+    const s = String(iso);
+    if (s.indexOf('T') !== -1) {
+      /* Legacy payloads: a Sheets Date cell serialized as a UTC ISO datetime.
+         The intended calendar day is in the spreadsheet timezone (Asia/Tehran
+         for this app), so recover it there instead of slicing the UTC date
+         (which is off by one day around midnight). */
+      const dt = new Date(s);
+      if (isNaN(dt)) return null;
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).format(dt);
+        return parseISO(parts);
+      } catch (e) {
+        return null;
+      }
+    }
+    const d = new Date(s.slice(0, 10) + 'T12:00:00');
     return isNaN(d) ? null : d;
   }
   function toISODate(d) {

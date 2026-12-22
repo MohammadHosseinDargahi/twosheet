@@ -76,9 +76,21 @@ function rowsAsObjects_(sh) {
 }
 
 /** Sheets auto-converts 'yyyy-MM-dd' strings into real Date cells, so a
- *  plain String(cell) comparison never matches. Always normalize first. */
+ *  plain String(cell) comparison never matches. Always normalize first.
+ *  Format in the SPREADSHEET's timezone (not the script's, usually GMT):
+ *  a Tehran-midnight date formatted in UTC lands on the previous day. */
+let _cachedSheetTz = null;
+function sheetTz_() {
+  if (_cachedSheetTz) return _cachedSheetTz;
+  try {
+    _cachedSheetTz = getSS_().getSpreadsheetTimeZone();
+  } catch (e) {
+    _cachedSheetTz = Session.getScriptTimeZone();
+  }
+  return _cachedSheetTz;
+}
 function cellDateString_(v) {
-  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  if (v instanceof Date) return Utilities.formatDate(v, sheetTz_(), 'yyyy-MM-dd');
   return v == null ? '' : String(v);
 }
 function normalizeKey_(v) {
@@ -151,7 +163,7 @@ function getAll_() {
   initSheets_();
   const dates = rowsAsObjects_(sheet_('Dates', HEADERS.Dates)).map((d) => ({
     id: String(d.id), title: d.title, category: d.category, status: d.status,
-    date: d.date instanceof Date ? Utilities.formatDate(d.date, Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(d.date || ''),
+    date: cellDateString_(d.date),
     location: d.location || '', locationUrl: d.locationUrl || '', note: d.note || '',
     myRating: Number(d.myRating || 0), partnerRating: Number(d.partnerRating || 0),
     image: d.image || '', createdAt: cellDateString_(d.createdAt),
@@ -161,7 +173,7 @@ function getAll_() {
   const photos = rowsAsObjects_(sheet_('Photos', HEADERS.Photos)).map((p) => ({
     id: String(p.id), caption: p.caption || '', dateId: p.dateId ? String(p.dateId) : '',
     image: p.image || '',
-    createdAt: p.createdAt instanceof Date ? Utilities.formatDate(p.createdAt, Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(p.createdAt || ''),
+    createdAt: cellDateString_(p.createdAt),
   }));
   const goals = rowsAsObjects_(sheet_('Goals', HEADERS.Goals)).map((g) => ({
     id: String(g.id), title: g.title, percent: Number(g.percent || 0), emoji: g.emoji || '🎯',
