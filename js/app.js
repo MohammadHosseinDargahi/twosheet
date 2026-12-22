@@ -390,6 +390,13 @@
     const m = typeof idOrEl === 'string' ? document.getElementById(idOrEl) : idOrEl;
     closeModalEl(m);
   }
+  /* All ✕ buttons, backdrops and Cancel buttons carry data-close */
+  document.addEventListener('click', (e) => {
+    const closer = e.target.closest('[data-close]');
+    if (!closer) return;
+    const m = closer.closest('.modal');
+    if (m) closeModalEl(m);
+  });
   let confirmResolver = null;
   function confirmDialog(title, text) {
     $('#confirmTitle').textContent = translateDynamic(title);
