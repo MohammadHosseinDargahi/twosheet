@@ -36,7 +36,7 @@ tailwind.config = {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="./css/styles.css?v=4">
+<link rel="stylesheet" href="./css/styles.css?v=5">
 </head>
 
 <body class="font-vazir min-h-screen pb-24 md:pb-10">
@@ -64,6 +64,16 @@ tailwind.config = {
     </div>
   </div>
 </header>
+
+<!-- New-version banner (shown by the service-worker update check) -->
+<div id="updateBanner" class="hidden fixed top-16 inset-x-0 z-[150]">
+  <div class="bg-brand-500 text-white shadow-xl2">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3">
+      <span class="flex-1 text-sm font-semibold">🎉 نسخه‌ی جدید آماده است</span>
+      <button type="button" id="btnApplyUpdate" class="btn bg-white text-brand-600 px-4 h-9 text-sm shadow-small">بروزرسانی</button>
+    </div>
+  </div>
+</div>
 
 <main class="max-w-7xl mx-auto px-4 pt-20 md:pt-24">
 
@@ -665,7 +675,7 @@ tailwind.config = {
 <div id="toasts" class="fixed z-[300] bottom-20 md:bottom-6 left-4 right-4 sm:right-auto sm:w-80 space-y-2" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="./js/data.js?v=4"></script>
-<script src="./js/app.js?v=4"></script>
+<script src="./js/data.js?v=5"></script>
+<script src="./js/app.js?v=5"></script>
 </body>
 </html>

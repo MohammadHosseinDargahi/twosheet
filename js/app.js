@@ -104,7 +104,8 @@
     '📋 کپی کد Apps Script': '📋 Copy Apps Script code', '🔄 همگام‌سازی و پشتیبان': '🔄 Sync & Backup',
     '☁️ دریافت از سرور': '☁️ Fetch from server', '⬆️ ارسال همه به سرور': '⬆️ Send all to server', '⬇️ خروجی JSON': '⬇️ Export JSON', '⬆️ ورود JSON': '⬆️ Import JSON',
     '↺ برگردوندن به داده‌های نمونه': '↺ Restore sample data', '🧹 پاک‌کردن همه داده‌ها (شروع خالی)': '🧹 Clear all data (start empty)',
-    'راهنما: برای خالی‌کردن برنامه از دکمه‌ی 🧹 پاک‌کردن استفاده کنید؛ دکمه‌ی ↺ برگردوندن، داده‌های نمونه را دوباره برمی‌گرداند.': 'Tip: use the 🧹 Clear button to empty the app; Restore brings the sample data back.', 'مطمئنید؟': 'Are you sure?',
+    'راهنما: برای خالی‌کردن برنامه از دکمه‌ی 🧹 پاک‌کردن استفاده کنید؛ دکمه‌ی ↺ برگردوندن، داده‌های نمونه را دوباره برمی‌گرداند.': 'Tip: use the 🧹 Clear button to empty the app; Restore brings the sample data back.',
+    '🎉 نسخه‌ی جدید آماده است': '🎉 A new version is ready', 'بروزرسانی': 'Update', 'مطمئنید؟': 'Are you sure?',
     'این عمل قابل بازگشت نیست.': 'This cannot be undone.', 'بله، حذف کن': 'Yes, delete',
     /* attributes (placeholder / title / aria-label) */
     'تنظیمات': 'Settings', 'پروفایل ما': 'Our profile', 'حال‌وهوای من': 'My mood', 'حال‌وهوای تو': 'Their mood',
@@ -1522,7 +1523,30 @@
   switchView(location.hash.replace('#', '') || 'dashboard');
   if (wasSeeded) setTimeout(() => toast('خوش آمدید به دفترمون 💑 داده‌های نمونه بارگذاری شد؛ از ⚙️ تنظیمات اسم‌ها و تاریخ شروع رابطه رو عوض کنید.', 'info'), 700);
 
+  /* ---------- service worker: update flow ----------
+     Returning users get a banner when a newer SW is installed, and we
+     re-check periodically (hourly + whenever the tab becomes visible) so
+     a week-old tab/session picks up the new version without being told. */
+  function showUpdateBanner() {
+    const banner = document.getElementById('updateBanner');
+    if (banner) banner.classList.remove('hidden');
+  }
+  const btnApplyUpdate = document.getElementById('btnApplyUpdate');
+  if (btnApplyUpdate) btnApplyUpdate.addEventListener('click', () => location.reload());
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      reg.addEventListener('updatefound', () => {
+        const installing = reg.installing;
+        if (!installing) return;
+        installing.addEventListener('statechange', () => {
+          if (installing.state === 'installed' && hadController) showUpdateBanner();
+        });
+      });
+      setInterval(() => { reg.update().catch(() => {}); }, 60 * 60 * 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
+    }).catch(() => {});
   }
 })();
