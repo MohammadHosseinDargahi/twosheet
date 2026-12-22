@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TwoSheet 💑 دفتر دیجیتالی ما</title>
+<meta name="description" content="دفتر خاطرات دیجیتالی دو نفره؛ قرارها، عکس‌های پولارویدی، گردونه‌ی شانس و حال‌وهوای امروز — ذخیره‌شده در Google Sheets">
+<meta name="theme-color" content="#FF6B9D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FF6B9D'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle'%3E💑%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+/* TwoSheet design tokens (from spec) — Tailwind config */
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: {50:'#FFF1F5',100:'#FFE4ED',200:'#FFCCE1',300:'#FFB3D9',400:'#FF99D1',500:'#FF6B9D',600:'#E63385',700:'#CC1F70'},
+        azure: {50:'#F0F9FF',100:'#E0F2FE',200:'#BAE6FD',300:'#7DD3FC',400:'#38BDF8',500:'#0EA5E9',600:'#0284C7'},
+        warm:  {50:'#FFF8F0',100:'#FFFBF5',150:'#FFF5F5',200:'#F5F5F5',300:'#EEEEEE',400:'#CCCCCC',500:'#999999',600:'#666666',700:'#4A4A4A',800:'#2D2D2D',900:'#1A1A1A'},
+      },
+      fontFamily: { vazir: ['Vazirmatn','Inter','system-ui','sans-serif'] },
+      boxShadow: {
+        subtle:'0 1px 2px rgba(0,0,0,.05)', small:'0 2px 4px rgba(0,0,0,.08)',
+        medium:'0 4px 8px rgba(0,0,0,.1)', large:'0 8px 16px rgba(0,0,0,.12)',
+        xl2:'0 12px 24px rgba(0,0,0,.15)', x2l:'0 20px 32px rgba(0,0,0,.2)',
+        glow:'0 0 20px rgba(255,107,157,.2)',
+      },
+      borderRadius: { card:'16px', modal2:'20px' },
+    }
+  }
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="./css/styles.css">
+</head>
+
+<body class="font-vazir min-h-screen pb-24 md:pb-10">
+
+<!-- ======= Header (sticky, 64px) ======= -->
+<header class="fixed top-0 inset-x-0 z-[100] border-b border-warm-200 bg-gradient-to-l from-brand-50 to-white/95 backdrop-blur shadow-subtle">
+  <div class="max-w-7xl mx-auto px-4 h-16 flex items-center gap-3">
+    <button type="button" data-goto="dashboard" class="flex items-center gap-2 shrink-0" aria-label="TwoSheet — صفحه اصلی">
+      <span class="text-2xl" aria-hidden="true">💑</span>
+      <span class="text-xl font-bold text-brand-600 en tracking-tight">TwoSheet</span>
+    </button>
+
+    <nav class="hidden md:flex items-center gap-1 mx-auto" aria-label="ناوبری اصلی">
+      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="dashboard">🏠 خانه</button>
+      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="dates">📍 قرارها</button>
+      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="gallery">📸 گالری</button>
+      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="wheel">🎡 گردونه</button>
+      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="calendar">🗓️ تقویم</button>
+      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="map">🗺️ نقشه</button>
+    </nav>
+
+    <div class="flex items-center gap-1 ms-auto md:ms-0">
+      <button type="button" id="btnSettings" class="w-10 h-10 grid place-items-center rounded-xl nav-item text-lg" aria-label="تنظیمات" title="تنظیمات">⚙️</button>
+      <button type="button" id="avatarBtn" class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-400 to-azure-400 text-white font-bold text-sm grid place-items-center shadow-small hover:-translate-y-0.5 transition-transform" aria-label="پروفایل ما">ما</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 pt-20 md:pt-24">
+
+  <!-- ======= VIEW: Dashboard ======= -->
+  <section id="view-dashboard" class="view">
+    <!-- Hero -->
+    <div class="rounded-modal2 p-6 md:p-8 text-white shadow-xl2 relative overflow-hidden anim-fade-up"
+         style="background:linear-gradient(135deg,#FF6B9D 0%,#FF99D1 45%,#0EA5E9 130%)">
+      <div class="absolute -top-10 -left-10 text-[130px] opacity-15 select-none" aria-hidden="true">💑</div>
+      <div class="relative">
+        <h1 class="text-3xl md:text-[40px] leading-tight font-bold">درود! 👋 <span id="greetingName">ما</span></h1>
+        <p class="mt-2 text-white/90 text-sm md:text-base">امروز <span id="todayLabel">—</span> است؛ یه روز خوب برای ساختن یه خاطره‌ی جدید.</p>
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-2 bg-white/20 backdrop-blur px-4 py-2 rounded-full text-sm font-semibold shadow-subtle">
+            ❤️ <span id="daysTogetherPill">— روز با هم</span>
+          </span>
+          <button type="button" data-open-date class="btn bg-white text-brand-600 px-4 h-10 text-sm shadow-small hover:-translate-y-0.5">➕ قرار جدید</button>
+          <button type="button" data-open-photo class="btn bg-white/15 text-white px-4 h-10 text-sm border border-white/40 hover:bg-white/25">📸 آپلود عکس</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat cards (square, gradient by type) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mt-5 stagger" id="statsGrid">
+      <div class="rounded-card p-5 text-white shadow-medium card-hover aspect-square sm:aspect-auto flex flex-col justify-between" style="background:linear-gradient(135deg,#FF6B9D,#FFB3D9)">
+        <div class="flex items-center justify-between"><span class="text-2xl">🎯</span><span class="text-[11px] font-semibold bg-white/25 px-2 py-1 rounded-full">از اول رابطه</span></div>
+        <div><div class="text-4xl md:text-[42px] font-bold leading-none en" id="statDays" data-count="0">۰</div>
+        <div class="text-sm opacity-95 mt-1">روز با هم 💞</div><div class="text-xs opacity-80 mt-0.5" id="statDaysMeta">—</div></div>
+      </div>
+      <div class="rounded-card p-5 text-white shadow-medium card-hover aspect-square sm:aspect-auto flex flex-col justify-between" style="background:linear-gradient(135deg,#0EA5E9,#7DD3FC)">
+        <div class="flex items-center justify-between"><span class="text-2xl">📍</span><span class="text-[11px] font-semibold bg-white/25 px-2 py-1 rounded-full">ثبت‌شده</span></div>
+        <div><div class="text-4xl md:text-[42px] font-bold leading-none en" id="statDates" data-count="0">۰</div>
+        <div class="text-sm opacity-95 mt-1">قرار و خاطره</div><div class="text-xs opacity-80 mt-0.5" id="statDatesMeta">—</div></div>
+      </div>
+      <div class="rounded-card p-5 text-white shadow-medium card-hover aspect-square sm:aspect-auto flex flex-col justify-between" style="background:linear-gradient(135deg,#A855F7,#C4B5FD)">
+        <div class="flex items-center justify-between"><span class="text-2xl">🎬</span><span class="text-[11px] font-semibold bg-white/25 px-2 py-1 rounded-full">دسته فیلم</span></div>
+        <div><div class="text-4xl md:text-[42px] font-bold leading-none en" id="statFilms" data-count="0">۰</div>
+        <div class="text-sm opacity-95 mt-1">فیلم و تفریح</div><div class="text-xs opacity-80 mt-0.5">سینما، تئاتر و…</div></div>
+      </div>
+      <div class="rounded-card p-5 text-white shadow-medium card-hover aspect-square sm:aspect-auto flex flex-col justify-between" style="background:linear-gradient(135deg,#10B981,#6EE7B7)">
+        <div class="flex items-center justify-between"><span class="text-2xl">😊</span><span class="text-[11px] font-semibold bg-white/25 px-2 py-1 rounded-full">این ماه</span></div>
+        <div><div class="text-4xl md:text-[42px] font-bold leading-none en" id="statHappy" data-count="0">۰</div>
+        <div class="text-sm opacity-95 mt-1">قرار این ماه</div><div class="text-xs opacity-80 mt-0.5" id="statHappyMeta">—</div></div>
+      </div>
+    </div>
+
+    <!-- Mood + Goals -->
+    <div class="grid lg:grid-cols-2 gap-4 mt-4">
+      <div class="bg-white rounded-card border border-warm-200 shadow-small p-5 md:p-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-warm-800">حال‌وهوای امروز 💭</h2>
+          <span class="text-xs text-warm-500">روی ایموجی بزن تا ثبت بشه</span>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4 mt-4">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-9 h-9 rounded-full bg-brand-500 text-white grid place-items-center text-sm font-bold" id="moodMeAvatar">م</span>
+              <span class="font-semibold text-warm-800 text-sm" id="moodMeLabel">من</span>
+              <span class="text-xs text-warm-500" id="moodMeCurrent"></span>
+            </div>
+            <div class="grid grid-cols-3 gap-2" id="moodMeGrid" role="radiogroup" aria-label="حال‌وهوای من"></div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-9 h-9 rounded-full bg-azure-500 text-white grid place-items-center text-sm font-bold" id="moodPartnerAvatar">ت</span>
+              <span class="font-semibold text-warm-800 text-sm" id="moodPartnerLabel">تو</span>
+              <span class="text-xs text-warm-500" id="moodPartnerCurrent"></span>
+            </div>
+            <div class="grid grid-cols-3 gap-2" id="moodPartnerGrid" role="radiogroup" aria-label="حال‌وهوای تو"></div>
+          </div>
+        </div>
+        <div class="mt-5 pt-4 border-t border-warm-200">
+          <h3 class="text-sm font-bold text-warm-700 mb-2">📈 ترند احساسات — ۷ روز گذشته</h3>
+          <div id="moodAnalytics" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-card border border-warm-200 shadow-small p-5 md:p-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-warm-800">🎁 صندوقچه‌ی هدف‌ها</h2>
+          <button type="button" id="btnAddGoal" class="btn btn-secondary px-3 h-9 text-xs">➕ هدف جدید</button>
+        </div>
+        <div id="goalsList" class="mt-4 space-y-4"></div>
+
+        <div class="mt-6 pt-4 border-t border-warm-200">
+          <h3 class="text-sm font-bold text-warm-700 mb-3">📊 آمار سریع</h3>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-warm-50 rounded-xl py-3 px-1"><div class="text-xl font-bold text-warm-800 en" id="thisMonthCount">۰</div><div class="text-[11px] text-warm-500">قرار این ماه</div></div>
+            <div class="bg-warm-50 rounded-xl py-3 px-1"><div class="text-xl font-bold text-warm-800 en" id="avgRatingVal">۰</div><div class="text-[11px] text-warm-500">میانگین امتیاز ⭐</div></div>
+            <div class="bg-warm-50 rounded-xl py-3 px-1"><div class="text-xl font-bold text-warm-800 en" id="photoCountVal">۰</div><div class="text-[11px] text-warm-500">عکس گالری 📸</div></div>
+          </div>
+          <div id="topCats" class="mt-4 space-y-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommendation -->
+    <div class="mt-4 bg-gradient-to-l from-amber-50 to-brand-50 border border-amber-200 rounded-card p-5 md:p-6 shadow-subtle">
+      <div class="flex items-start gap-3">
+        <span class="text-3xl" aria-hidden="true">💡</span>
+        <div class="flex-1">
+          <h2 class="font-bold text-warm-800">پیشنهاد امروز برای ما</h2>
+          <p id="recommendText" class="text-sm text-warm-600 mt-1 leading-7">در حال آماده‌سازی پیشنهاد…</p>
+          <div id="recommendChips" class="flex flex-wrap gap-2 mt-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent memories -->
+    <div class="mt-8 flex items-center justify-between">
+      <h2 class="text-xl md:text-2xl font-bold text-warm-800">خاطره‌های اخیر ✨</h2>
+      <button type="button" data-goto="dates" class="btn btn-secondary px-4 h-10 text-sm">همه‌ی قرارها ←</button>
+    </div>
+    <div id="recentList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"></div>
+
+    <!-- Chart -->
+    <div class="mt-4 bg-white rounded-card border border-warm-200 shadow-small p-5 md:p-6">
+      <h2 class="font-bold text-warm-800 text-lg">📈 قرارها در ماه‌های اخیر</h2>
+      <div class="h-56 md:h-64 mt-4"><canvas id="trendChart" aria-label="نمودار روند قرارها"></canvas></div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="grid grid-cols-4 gap-2 md:gap-4 mt-4">
+      <button type="button" data-goto="wheel" class="btn btn-secondary h-14 md:h-16 text-sm md:text-base flex-col md:flex-row">🎲<span>گردونه</span></button>
+      <button type="button" data-goto="gallery" class="btn btn-secondary h-14 md:h-16 text-sm md:text-base flex-col md:flex-row">📸<span>گالری</span></button>
+      <button type="button" data-open-date class="btn btn-primary h-14 md:h-16 text-sm md:text-base flex-col md:flex-row">➕<span>قرار جدید</span></button>
+      <button type="button" data-goto="calendar" class="btn btn-secondary h-14 md:h-16 text-sm md:text-base flex-col md:flex-row">🗓️<span>تقویم</span></button>
+    </div>
+  </section>
+
+  <!-- ======= VIEW: Dates & Memories ======= -->
+  <section id="view-dates" class="view hidden">
+    <div class="flex flex-wrap items-center gap-2">
+      <h1 class="text-2xl md:text-3xl font-bold text-warm-800">📍 قرارها و خاطره‌ها</h1>
+      <span id="datesCount" class="text-xs font-semibold bg-brand-100 text-brand-700 px-3 py-1.5 rounded-full">۰ قرار</span>
+      <div class="ms-auto flex items-center gap-2">
+        <button type="button" id="btnToggleFilters" class="btn btn-secondary px-4 h-11 text-sm" aria-expanded="false">📊 فیلترها</button>
+        <button type="button" data-open-date class="btn btn-primary px-4 h-11 text-sm">➕ قرار جدید</button>
+      </div>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-2 mt-4">
+      <div class="relative flex-1">
+        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-warm-400" aria-hidden="true">🔍</span>
+        <input id="searchInputDates" type="search" class="field !pr-11 !rounded-xl shadow-subtle" placeholder="جستجو در قرارها، مکان یا یادداشت…" aria-label="جستجوی قرارها">
+      </div>
+      <select id="sortSelect" class="field sm:!w-52 shadow-subtle" aria-label="مرتب‌سازی">
+        <option value="newest">جدیدترین اول</option>
+        <option value="oldest">قدیمی‌ترین اول</option>
+        <option value="rating">بالاترین امتیاز</option>
+        <option value="title">نام (الفبا)</option>
+      </select>
+    </div>
+
+    <div id="filtersPanel" class="hidden mt-3 bg-white rounded-card border border-warm-200 shadow-subtle p-4 md:p-5 anim-fade-up">
+      <div class="grid md:grid-cols-2 gap-4">
+        <div>
+          <p class="text-sm font-bold text-warm-700 mb-2">دسته</p>
+          <div id="filterCatChips" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div>
+          <p class="text-sm font-bold text-warm-700 mb-2">وضعیت</p>
+          <div id="filterStatusChips" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div>
+          <label for="filterRating" class="block text-sm font-bold text-warm-700 mb-2">حداقل امتیاز</label>
+          <select id="filterRating" class="field">
+            <option value="0">همه امتیازها</option>
+            <option value="5">⭐⭐⭐⭐⭐ فقط ۵ ستاره</option>
+            <option value="4">⭐⭐⭐⭐ به بالا</option>
+            <option value="3">⭐⭐⭐ به بالا</option>
+          </select>
+        </div>
+        <div>
+          <p class="text-sm font-bold text-warm-700 mb-2">بازه‌ی تاریخ</p>
+          <div class="flex items-center gap-2">
+            <input id="filterFrom" type="date" class="field" aria-label="از تاریخ">
+            <span class="text-warm-400 text-sm">تا</span>
+            <input id="filterTo" type="date" class="field" aria-label="تا تاریخ">
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end mt-4">
+        <button type="button" id="btnResetFilters" class="btn btn-secondary px-4 h-10 text-sm">↺ پاک‌کردن فیلترها</button>
+      </div>
+    </div>
+
+    <div id="datesSkeleton" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5" aria-hidden="true">
+      <div class="bg-white rounded-card border border-warm-200 p-3"><div class="skeleton h-40"></div><div class="skeleton h-4 mt-4 w-2/3"></div><div class="skeleton h-3 mt-2 w-1/3"></div><div class="skeleton h-3 mt-3 w-full"></div></div>
+      <div class="bg-white rounded-card border border-warm-200 p-3"><div class="skeleton h-40"></div><div class="skeleton h-4 mt-4 w-2/3"></div><div class="skeleton h-3 mt-2 w-1/3"></div><div class="skeleton h-3 mt-3 w-full"></div></div>
+      <div class="bg-white rounded-card border border-warm-200 p-3 hidden lg:block"><div class="skeleton h-40"></div><div class="skeleton h-4 mt-4 w-2/3"></div><div class="skeleton h-3 mt-2 w-1/3"></div><div class="skeleton h-3 mt-3 w-full"></div></div>
+    </div>
+
+    <div id="datesGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5 stagger"></div>
+
+    <div id="datesEmpty" class="hidden mt-6 bg-white border-2 border-dashed border-brand-200 rounded-modal2 text-center px-6 py-14">
+      <div class="text-6xl text-brand-300" aria-hidden="true">🎁</div>
+      <h3 class="font-bold text-warm-700 mt-4">هنوز هیچ قراری اینجا نیست</h3>
+      <p class="text-sm text-warm-500 mt-1">با این فیلترها چیزی پیدا نشد؛ فیلترها رو عوض کن یا اولین قرار رو ثبت کن!</p>
+      <button type="button" data-open-date class="btn btn-primary px-5 h-11 text-sm mt-5">➕ افزودن قرار</button>
+    </div>
+  </section>
+
+  <!-- ======= VIEW: Gallery (Polaroid) ======= -->
+  <section id="view-gallery" class="view hidden">
+    <div class="flex flex-wrap items-center gap-2">
+      <h1 class="text-2xl md:text-3xl font-bold text-warm-800">📸 گالری پولارویدی</h1>
+      <span id="galleryCount" class="text-xs font-semibold bg-azure-100 text-azure-600 px-3 py-1.5 rounded-full">۰ عکس</span>
+      <div class="ms-auto"></div>
+      <button type="button" data-open-photo class="btn btn-primary px-4 h-11 text-sm">📸 آپلود عکس</button>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-2 mt-4">
+      <div class="relative flex-1">
+        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-warm-400" aria-hidden="true">🔍</span>
+        <input id="searchInputGallery" type="search" class="field !pr-11 !rounded-xl shadow-subtle" placeholder="جستجو در گالری…" aria-label="جستجوی عکس‌ها">
+      </div>
+      <select id="sortGallery" class="field sm:!w-52 shadow-subtle" aria-label="مرتب‌سازی عکس‌ها">
+        <option value="newest">جدیدترین اول</option>
+        <option value="oldest">قدیمی‌ترین اول</option>
+        <option value="caption">نام عکس</option>
+      </select>
+    </div>
+    <p class="text-xs text-warm-500 mt-3">💡 می‌تونی عکس رو روی صفحه بکشی و رها کنی تا آپلود بشه.</p>
+
+    <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-5"></div>
+    <div id="galleryEmpty" class="hidden mt-6 bg-white border-2 border-dashed border-azure-200 rounded-modal2 text-center px-6 py-14">
+      <div class="text-6xl" aria-hidden="true">🖼️</div>
+      <h3 class="font-bold text-warm-700 mt-4">هنوز عکسی نیست</h3>
+      <p class="text-sm text-warm-500 mt-1">اولین خاطره‌ی تصویری‌تون رو اینجا ثبت کنید.</p>
+      <button type="button" data-open-photo class="btn btn-primary px-5 h-11 text-sm mt-5">📸 آپلود عکس</button>
+    </div>
+  </section>
+
+  <!-- ======= VIEW: Spin the Wheel ======= -->
+  <section id="view-wheel" class="view hidden">
+    <h1 class="text-2xl md:text-3xl font-bold text-warm-800 text-center">🎲 انتخاب تصادفی</h1>
+    <p class="text-center text-sm text-warm-500 mt-1">نمی‌دونید کجا برید؟ گردونه رو بچرخونید!</p>
+
+    <div class="flex justify-center mt-5">
+      <label class="flex items-center gap-2 text-sm font-semibold text-warm-700">
+        از بین:
+        <select id="wheelPool" class="field !w-auto !py-2.5 shadow-subtle">
+          <option value="done">✅ قرارهای رفته (پیشنهاد دوباره)</option>
+          <option value="planned">🎯 قرارهای برنامه‌ریزی‌شده</option>
+          <option value="all">همه‌ی قرارها</option>
+        </select>
+      </label>
+    </div>
+    <p id="wheelCountLabel" class="text-center text-xs text-warm-500 mt-2"></p>
+
+    <div class="relative mx-auto mt-6 w-[320px] h-[320px] sm:w-[380px] sm:h-[380px]" id="wheelWrap">
+      <div class="absolute left-1/2 -translate-x-1/2 -top-2 z-20 text-4xl drop-shadow" aria-hidden="true">🔻</div>
+      <div id="wheelRotor" class="w-full h-full rounded-full shadow-x2l border-8 border-white overflow-hidden">
+        <canvas id="wheelCanvas" width="760" height="760" class="w-full h-full block" aria-label="گردونه‌ی انتخاب تصادفی"></canvas>
+      </div>
+      <button type="button" id="btnSpin" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-24 h-24 rounded-full bg-white shadow-xl2 border-4 border-brand-500 text-brand-600 font-bold text-lg hover:scale-105 active:scale-95 transition-transform">
+        🎯<br>بچرخون!
+      </button>
+    </div>
+
+    <p id="wheelEmptyMsg" class="hidden text-center text-sm text-warm-500 mt-6">برای این فیلتر قراری نیست؛ اول چند تا قرار ثبت کنید 📍</p>
+
+    <div id="wheelResult" class="hidden max-w-xl mx-auto mt-8 bg-white rounded-modal2 border border-brand-200 shadow-xl2 p-6 text-center anim-pop">
+      <div class="text-4xl" aria-hidden="true">🎉</div>
+      <h2 class="text-xl font-bold text-warm-800 mt-2" id="wheelResultTitle">—</h2>
+      <p class="text-sm text-warm-500 mt-1" id="wheelResultMeta">—</p>
+      <div class="flex items-center justify-center gap-6 mt-3 text-sm" id="wheelResultStars"></div>
+      <div class="flex flex-wrap justify-center gap-2 mt-5">
+        <a id="wrLocation" href="#" target="_blank" rel="noopener" class="btn btn-sky px-4 h-11 text-sm">🗺️ محل</a>
+        <button type="button" id="wrPhoto" class="btn btn-secondary px-4 h-11 text-sm">📸 عکس</button>
+        <button type="button" id="wrEdit" class="btn btn-secondary px-4 h-11 text-sm">✏️ ویرایش</button>
+        <button type="button" id="btnSpinAgain" class="btn btn-primary px-4 h-11 text-sm">🎲 دوباره بچرخون</button>
+      </div>
+    </div>
+
+    <div id="spinHistoryWrap" class="max-w-xl mx-auto mt-8 hidden">
+      <h3 class="font-bold text-warm-700 text-sm mb-2">🕘 چرخش‌های اخیر</h3>
+      <div id="spinHistoryList" class="space-y-2"></div>
+    </div>
+  </section>
+
+  <!-- ======= VIEW: Calendar & Timeline ======= -->
+  <section id="view-calendar" class="view hidden">
+    <div class="flex flex-wrap items-center gap-2">
+      <h1 class="text-2xl md:text-3xl font-bold text-warm-800">🗓️ تقویم و تایم‌لاین</h1>
+      <div class="ms-auto bg-white border border-warm-200 rounded-xl p-1 flex shadow-subtle" role="tablist" aria-label="نوع نمایش">
+        <button type="button" id="tabCalendar" class="px-4 h-9 rounded-lg text-sm font-semibold bg-brand-500 text-white transition-all">📅 تقویم</button>
+        <button type="button" id="tabTimeline" class="px-4 h-9 rounded-lg text-sm font-semibold text-warm-600 transition-all">🧵 تایم‌لاین</button>
+      </div>
+    </div>
+
+    <div id="calendarWrap" class="grid lg:grid-cols-5 gap-4 mt-5">
+      <div class="lg:col-span-3 bg-white rounded-modal2 border border-warm-200 shadow-small p-4 md:p-6">
+        <div class="flex items-center justify-between">
+          <button type="button" id="btnCalPrev" class="w-10 h-10 grid place-items-center rounded-xl nav-item text-lg" aria-label="ماه قبل">›</button>
+          <h2 id="calTitle" class="text-lg md:text-xl font-bold text-warm-800">—</h2>
+          <button type="button" id="btnCalNext" class="w-10 h-10 grid place-items-center rounded-xl nav-item text-lg" aria-label="ماه بعد">‹</button>
+        </div>
+        <div class="grid grid-cols-7 gap-1 mt-4 text-center text-[11px] md:text-xs font-bold text-warm-500">
+          <div>شنبه</div><div>یکشنبه</div><div>دوشنبه</div><div>سه‌شنبه</div><div>چهارشنبه</div><div>پنجشنبه</div><div>جمعه</div>
+        </div>
+        <div id="calGrid" class="grid grid-cols-7 gap-1 mt-2"></div>
+        <div class="flex flex-wrap gap-3 mt-4 text-[11px] text-warm-500">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#10B981"></span> رفتیم ✅</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#F59E0B"></span> بریم 🎯</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#0EA5E9"></span> در حال 🔄</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#999999"></span> فعلاً نه ⏸️</span>
+        </div>
+      </div>
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-modal2 border border-warm-200 shadow-small p-4 md:p-6 lg:sticky lg:top-24">
+          <h3 id="calEventsTitle" class="font-bold text-warm-800">رویدادهای روز</h3>
+          <div id="calEventsList" class="mt-3 space-y-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="timelineWrap" class="hidden mt-6 relative max-w-3xl mx-auto">
+      <div class="timeline-line absolute top-0 bottom-0 w-[3px] rounded-full right-6 md:right-1/2 md:translate-x-1/2" aria-hidden="true"></div>
+      <div id="timelineList" class="space-y-6"></div>
+    </div>
+  </section>
+
+  <!-- ======= VIEW: Map ======= -->
+  <section id="view-map" class="view hidden">
+    <div class="flex flex-wrap items-center gap-2">
+      <h1 class="text-2xl md:text-3xl font-bold text-warm-800">🗺️ نقشه‌ی خاطره‌ها</h1>
+      <span id="mapCount" class="text-xs font-semibold bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-full">—</span>
+      <div class="ms-auto">
+        <button type="button" id="btnGeocodeAll" class="btn btn-secondary px-4 h-11 text-sm">📍 پیدا کردن مکان‌ها</button>
+      </div>
+    </div>
+    <p class="text-xs text-warm-500 mt-2">مکان‌ها بر اساس نام مکانِ هر قرار روی نقشه نشان داده می‌شن. اگه جایی پیدا نشد، از لیست پایین روی «انتخاب روی نقشه» بزن و خودت دقیقاً همون‌جا رو نشون کن 📌</p>
+
+    <div id="mapError" class="hidden mt-4 bg-red-50 border-2 border-red-200 rounded-card p-6 text-center">
+      <div class="text-4xl" aria-hidden="true">⚠️</div>
+      <p class="font-bold text-red-700 mt-2">کتابخانه‌ی نقشه لود نشد</p>
+      <p class="text-sm text-red-600 mt-1">اتصال اینترنت رو چک کنید و دوباره تلاش کنید.</p>
+      <button type="button" id="btnMapRetry" class="btn px-5 h-11 text-sm mt-4 text-white bg-red-500 hover:bg-red-600 shadow-small">🔄 تلاش دوباره</button>
+    </div>
+
+    <div class="relative mt-4">
+      <div id="mapEl" class="w-full h-[52vh] min-h-[340px] rounded-modal2 shadow-medium border border-warm-200 bg-warm-100" role="application" aria-label="نقشه قرارها"></div>
+      <div id="mapPickBanner" class="hidden absolute top-3 right-1/2 translate-x-1/2 z-[500] bg-brand-500 text-white text-sm font-bold px-4 py-2 rounded-full shadow-xl2 anim-pop">📌 حالا روی نقشه، محل قرار رو کلیک کن…</div>
+    </div>
+    <p id="mapStatus" class="text-xs text-warm-500 mt-2 h-4"></p>
+
+    <div class="grid lg:grid-cols-3 gap-4 mt-4">
+      <div class="lg:col-span-2 bg-white rounded-card border border-warm-200 shadow-small p-4 md:p-5">
+        <h2 class="font-bold text-warm-800">📍 قرارهای روی نقشه</h2>
+        <div id="mapList" class="mt-3 space-y-2 max-h-[420px] overflow-y-auto pe-1"></div>
+      </div>
+      <div class="bg-white rounded-card border border-amber-200 shadow-small p-4 md:p-5">
+        <h2 class="font-bold text-warm-800">🧭 هنوز روی نقشه نیستن</h2>
+        <div id="unmappedList" class="mt-3 space-y-2 max-h-[420px] overflow-y-auto pe-1"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center text-xs text-warm-400 mt-12 pb-4">
+    ساخته‌شده با ❤️ برای دو نفر — داده‌ها در مرورگر شما ذخیره می‌شن و می‌تونن به Google Sheets وصل بشن (⚙️ تنظیمات)
+  </footer>
+</main>
+
+<!-- ======= Bottom Nav (mobile) ======= -->
+<nav class="md:hidden fixed bottom-0 inset-x-0 z-[100] bg-white/95 backdrop-blur border-t border-warm-200 shadow-[0_-4px_16px_rgba(0,0,0,.08)]" style="padding-bottom:env(safe-area-inset-bottom)" aria-label="ناوبری موبایل">
+  <div class="grid grid-cols-7 h-16 items-center px-1">
+    <button type="button" class="view-navlink nav-item flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-lg" data-view="dashboard" aria-label="خانه">🏠</button>
+    <button type="button" class="view-navlink nav-item flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-lg" data-view="dates" aria-label="قرارها">📍</button>
+    <button type="button" class="view-navlink nav-item flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-lg" data-view="map" aria-label="نقشه">🗺️</button>
+    <button type="button" data-open-date class="justify-self-center w-12 h-12 -mt-6 rounded-full bg-brand-500 text-white text-2xl shadow-glow grid place-items-center border-4 border-white active:scale-95 transition-transform" aria-label="افزودن قرار جدید">＋</button>
+    <button type="button" class="view-navlink nav-item flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-lg" data-view="gallery" aria-label="گالری">📸</button>
+    <button type="button" class="view-navlink nav-item flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-lg" data-view="wheel" aria-label="گردونه">🎡</button>
+    <button type="button" class="view-navlink nav-item flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-lg" data-view="calendar" aria-label="تقویم">🗓️</button>
+  </div>
+</nav>
+
+<!-- ======= Modal: Date form ======= -->
+<div id="dateModal" class="modal hidden fixed inset-0 z-[200]" role="dialog" aria-modal="true" aria-labelledby="dateModalTitle">
+  <div class="absolute inset-0 bg-black/40 modal-backdrop" data-close></div>
+  <div class="relative h-full flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel bg-white w-full sm:max-w-lg max-h-[94vh] overflow-y-auto rounded-t-modal2 sm:rounded-modal2 shadow-x2l p-6 md:p-8">
+      <div class="flex items-center justify-between mb-5">
+        <h2 id="dateModalTitle" class="text-2xl font-bold text-warm-800">➕ قرار جدید</h2>
+        <button type="button" class="w-10 h-10 grid place-items-center rounded-full nav-item text-lg" data-close aria-label="بستن">✕</button>
+      </div>
+      <form id="dateForm" novalidate class="space-y-4">
+        <div>
+          <label for="fTitle" class="block text-sm font-semibold text-warm-700 mb-1.5">نام قرار *</label>
+          <input id="fTitle" class="field" type="text" placeholder="مثلاً: کافه رویال" required>
+          <p class="hidden text-xs text-red-500 mt-1" id="fTitleError">نام قرار رو بنویسید.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="fCategory" class="block text-sm font-semibold text-warm-700 mb-1.5">دسته</label>
+            <select id="fCategory" class="field"></select>
+          </div>
+          <div>
+            <label for="fStatus" class="block text-sm font-semibold text-warm-700 mb-1.5">وضعیت</label>
+            <select id="fStatus" class="field">
+              <option value="planned">🎯 بریم</option>
+              <option value="done">✅ رفتیم</option>
+              <option value="active">🔄 در حال انجام</option>
+              <option value="paused">⏸️ فعلاً نه</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="fDate" class="block text-sm font-semibold text-warm-700 mb-1.5">تاریخ *</label>
+            <input id="fDate" class="field" type="date" required>
+          </div>
+          <div>
+            <label for="fLocation" class="block text-sm font-semibold text-warm-700 mb-1.5">مکان</label>
+            <input id="fLocation" class="field" type="text" placeholder="کافه رویال، ولیعصر">
+          </div>
+        </div>
+        <div>
+          <label for="fLocationUrl" class="block text-sm font-semibold text-warm-700 mb-1.5">لینک نقشه (اختیاری)</label>
+          <input id="fLocationUrl" class="field en" type="url" dir="ltr" placeholder="https://maps.google.com/…">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <p class="text-sm font-semibold text-warm-700 mb-1.5">امتیاز <span id="myStarLabel">من</span> ⭐</p>
+            <div id="myStars" class="stars-input flex gap-1 text-2xl" data-group="my"></div>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-warm-700 mb-1.5">امتیاز <span id="partnerStarLabel">تو</span> ⭐</p>
+            <div id="partnerStars" class="stars-input flex gap-1 text-2xl" data-group="partner"></div>
+          </div>
+        </div>
+        <div>
+          <label for="fNote" class="block text-sm font-semibold text-warm-700 mb-1.5">یادداشت</label>
+          <textarea id="fNote" class="field" placeholder="قهوه‌شون خیلی عالی بود…"></textarea>
+        </div>
+        <div>
+          <p class="text-sm font-semibold text-warm-700 mb-1.5">عکس کاور</p>
+          <div class="flex items-center gap-3">
+            <img id="fImagePreview" class="hidden w-24 h-16 object-cover rounded-md border border-warm-200" alt="پیش‌نمایش عکس قرار">
+            <label class="btn btn-secondary px-4 h-11 text-sm cursor-pointer">📁 انتخاب عکس<input id="fImageFile" type="file" accept="image/*" class="hidden"></label>
+            <button type="button" id="fImageClear" class="hidden text-xs text-red-500 font-semibold">حذف عکس</button>
+          </div>
+          <input id="fImageUrl" class="field en mt-2" type="url" dir="ltr" placeholder="…یا لینک مستقیم عکس (https://)">
+        </div>
+        <div class="flex gap-3 justify-end pt-2">
+          <button type="button" class="btn btn-secondary px-5 h-11 text-sm" data-close>لغو</button>
+          <button type="submit" id="dateSubmitBtn" class="btn btn-primary px-6 h-11 text-sm">💾 ذخیره قرار</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ======= Modal: Photo upload ======= -->
+<div id="photoModal" class="modal hidden fixed inset-0 z-[200]" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
+  <div class="absolute inset-0 bg-black/40 modal-backdrop" data-close></div>
+  <div class="relative h-full flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel bg-white w-full sm:max-w-lg max-h-[94vh] overflow-y-auto rounded-t-modal2 sm:rounded-modal2 shadow-x2l p-6 md:p-8">
+      <div class="flex items-center justify-between mb-5">
+        <h2 id="photoModalTitle" class="text-2xl font-bold text-warm-800">📸 آپلود عکس</h2>
+        <button type="button" class="w-10 h-10 grid place-items-center rounded-full nav-item text-lg" data-close aria-label="بستن">✕</button>
+      </div>
+      <form id="photoForm" class="space-y-4">
+        <div id="pDropzone" class="dropzone border-2 border-dashed border-brand-300 rounded-card bg-brand-50/50 p-8 text-center cursor-pointer">
+          <div class="text-4xl" aria-hidden="true">🖼️</div>
+          <p class="text-sm font-semibold text-warm-700 mt-2">عکس‌ها رو اینجا رها کن</p>
+          <p class="text-xs text-warm-500">یا کلیک کن تا از گالری انتخاب کنی</p>
+          <img id="pPreview" class="hidden mx-auto mt-4 w-44 h-32 object-cover rounded-md shadow-small" alt="پیش‌نمایش عکس انتخاب‌شده">
+          <input id="pFile" type="file" accept="image/*" class="hidden">
+        </div>
+        <div>
+          <label for="pCaption" class="block text-sm font-semibold text-warm-700 mb-1.5">توضیح عکس</label>
+          <input id="pCaption" class="field" type="text" placeholder="مثلاً: غروب قشنگ کنار دریا 🌅">
+        </div>
+        <div>
+          <label for="pDateSelect" class="block text-sm font-semibold text-warm-700 mb-1.5">مربوط به قرار</label>
+          <select id="pDateSelect" class="field"></select>
+        </div>
+        <div class="flex gap-3 justify-end pt-2">
+          <button type="button" class="btn btn-secondary px-5 h-11 text-sm" data-close>لغو</button>
+          <button type="submit" id="photoSubmitBtn" class="btn btn-primary px-6 h-11 text-sm">📤 آپلود کن</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ======= Modal: Lightbox ======= -->
+<div id="lightboxModal" class="modal hidden fixed inset-0 z-[210]" role="dialog" aria-modal="true" aria-label="مشاهده عکس">
+  <div class="absolute inset-0 bg-black/70 modal-backdrop" data-close></div>
+  <div class="relative h-full flex items-center justify-center p-4">
+    <div class="modal-panel bg-white w-full max-w-2xl rounded-modal2 shadow-x2l overflow-hidden">
+      <div class="relative">
+        <img id="lbImage" class="w-full max-h-[65vh] object-cover" alt="عکس خاطره">
+        <button type="button" class="absolute top-3 left-3 w-10 h-10 grid place-items-center rounded-full bg-white/90 shadow nav-item" data-close aria-label="بستن">✕</button>
+      </div>
+      <div class="p-5 flex items-start gap-3">
+        <div class="flex-1">
+          <h3 id="lbCaption" class="font-bold text-warm-800">—</h3>
+          <p id="lbMeta" class="text-xs text-warm-500 mt-1">—</p>
+        </div>
+        <button type="button" id="lbDelete" class="btn btn-secondary px-3 h-10 text-xs !text-red-500">🗑️ حذف</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= Modal: Settings ======= -->
+<div id="settingsModal" class="modal hidden fixed inset-0 z-[200]" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="absolute inset-0 bg-black/40 modal-backdrop" data-close></div>
+  <div class="relative h-full flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel bg-white w-full sm:max-w-lg max-h-[94vh] overflow-y-auto rounded-t-modal2 sm:rounded-modal2 shadow-x2l p-6 md:p-8">
+      <div class="flex items-center justify-between mb-5">
+        <h2 id="settingsTitle" class="text-2xl font-bold text-warm-800">⚙️ تنظیمات ما</h2>
+        <button type="button" class="w-10 h-10 grid place-items-center rounded-full nav-item text-lg" data-close aria-label="بستن">✕</button>
+      </div>
+      <form id="settingsForm" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="sMyName" class="block text-sm font-semibold text-warm-700 mb-1.5">اسم من</label>
+            <input id="sMyName" class="field" type="text" placeholder="مثلاً: سارا">
+          </div>
+          <div>
+            <label for="sPartnerName" class="block text-sm font-semibold text-warm-700 mb-1.5">اسم تو</label>
+            <input id="sPartnerName" class="field" type="text" placeholder="مثلاً: علی">
+          </div>
+        </div>
+        <div>
+          <label for="sStartDate" class="block text-sm font-semibold text-warm-700 mb-1.5">تاریخ شروع رابطه</label>
+          <input id="sStartDate" class="field" type="date">
+          <p class="text-xs text-warm-500 mt-1">برای محاسبه‌ی «روزهای با هم» در داشبورد استفاده می‌شه.</p>
+        </div>
+        <div>
+          <label for="sLang" class="block text-sm font-semibold text-warm-700 mb-1.5">زبان رابط کاربری</label>
+          <select id="sLang" class="field">
+            <option value="fa">🇮🇷 فارسی</option>
+            <option value="en">🇬🇧 English</option>
+          </select>
+          <p class="text-xs text-warm-500 mt-1">بلافاصله بعد از ذخیره، کل رابط به زبان انتخاب‌شده تغییر می‌کنه.</p>
+        </div>
+        <div>
+          <label for="sApiUrl" class="block text-sm font-semibold text-warm-700 mb-1.5">آدرس Google Apps Script (اختیاری)</label>
+          <input id="sApiUrl" class="field en" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec">
+          <p class="text-xs text-warm-500 mt-1">اگه آدرس رو وارد کنید، تغییرات به Google Sheets شما هم فرستاده می‌شه. راهنما در README پروژه.</p>
+        </div>
+        <div class="flex gap-3 justify-end pt-1">
+          <button type="button" class="btn btn-secondary px-5 h-11 text-sm" data-close>لغو</button>
+          <button type="submit" class="btn btn-primary px-6 h-11 text-sm">💾 ذخیره تنظیمات</button>
+        </div>
+      </form>
+
+      <details class="border-t border-warm-200 mt-6 pt-4">
+        <summary class="text-sm font-bold text-brand-700 cursor-pointer hover:text-brand-600">☁️ راهنمای فعال‌سازی Google Sheets (رایگان، ~۵ دقیقه)</summary>
+        <ol class="list-decimal ps-5 mt-3 space-y-1.5 text-[13px] leading-6 text-warm-600 marker:text-brand-500">
+          <li>دکمه‌ی «کپی کد Apps Script» رو بزنید.</li>
+          <li>یه فایل جدید در <span class="en font-semibold">sheets.google.com</span> بسازید ← منوی <b>Extensions ← Apps Script</b>، کد نمونه رو پاک کنید و کد کپی‌شده رو بچسبونید.</li>
+          <li>تابع <span class="en font-semibold" dir="ltr">setup</span> رو از لیست بالا انتخاب و ▶️ اجرا کنید (اگه خواست، دسترسی رو تأیید کنید).</li>
+          <li>از <b>Deploy ← New deployment ← Web app</b>: گزینه‌ی Execute as روی خودتون و Who has access روی <b>Anyone</b> باشه ← Deploy.</li>
+          <li>آدرس <span class="en font-semibold" dir="ltr">…/exec</span> رو کپی کنید، اینجا در فیلد «آدرس Google Apps Script» بچسبونید و ذخیره کنید.</li>
+          <li>از این به بعد تغییرات خودکار به Sheets می‌رن و با «☁️ دریافت از سرور» روی دستگاه دیگه همگام می‌شید.</li>
+        </ol>
+        <button type="button" id="btnCopyCode" class="btn btn-secondary px-4 h-10 text-xs mt-3">📋 کپی کد Apps Script</button>
+      </details>
+
+      <div class="border-t border-warm-200 mt-6 pt-5 space-y-2">
+        <h3 class="text-sm font-bold text-warm-700">🔄 همگام‌سازی و پشتیبان</h3>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btnSyncRemote" class="btn btn-sky px-4 h-10 text-xs">☁️ دریافت از سرور</button>
+          <button type="button" id="btnExport" class="btn btn-secondary px-4 h-10 text-xs">⬇️ خروجی JSON</button>
+          <label class="btn btn-secondary px-4 h-10 text-xs cursor-pointer">⬆️ ورود JSON<input id="btnImportFile" type="file" accept="application/json" class="hidden"></label>
+        </div>
+        <button type="button" id="btnResetData" class="btn px-4 h-10 text-xs bg-red-50 text-red-600 border border-red-200 hover:bg-red-100">↺ برگردوندن به داده‌های نمونه</button>
+        <p id="settingsStats" class="text-xs text-warm-400 pt-1">—</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= Modal: Confirm ======= -->
+<div id="confirmModal" class="modal hidden fixed inset-0 z-[220]" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="absolute inset-0 bg-black/45 modal-backdrop"></div>
+  <div class="relative h-full flex items-center justify-center p-4">
+    <div class="modal-panel bg-white w-full max-w-sm rounded-modal2 shadow-x2l p-6 text-center">
+      <div class="text-4xl" aria-hidden="true">🤔</div>
+      <h3 id="confirmTitle" class="font-bold text-warm-800 mt-3">مطمئنید؟</h3>
+      <p id="confirmText" class="text-sm text-warm-500 mt-1 leading-6">این عمل قابل بازگشت نیست.</p>
+      <div class="flex gap-3 mt-5">
+        <button type="button" id="confirmNo" class="btn btn-secondary flex-1 h-11 text-sm">لغو</button>
+        <button type="button" id="confirmYes" class="btn flex-1 h-11 text-sm text-white bg-red-500 hover:bg-red-600 shadow-small">بله، حذف کن</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div id="toasts" class="fixed z-[300] bottom-20 md:bottom-6 left-4 right-4 sm:right-auto sm:w-80 space-y-2" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="./js/data.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
