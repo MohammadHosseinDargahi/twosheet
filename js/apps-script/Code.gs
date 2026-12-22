@@ -116,7 +116,10 @@ function saveImageToDrive_(dataUrl, nameHint) {
   const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(DRIVE_FOLDER_NAME);
   const file = folder.createFile((nameHint || 'photo') + '.' + ext, bytes, mime);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  return 'https://drive.google.com/uc?id=' + file.getId();
+  /* The legacy /uc?id= endpoint returns an interstitial page instead of the
+     image for many files; /thumbnail is Google's embeddable image URL and
+     also opens the photo directly when clicked. */
+  return 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1200';
 }
 
 const HEADERS = {

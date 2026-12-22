@@ -11,6 +11,16 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* Older synced rows store drive.google.com/uc?id=… links, which no longer
+     render as images. Convert any Drive share/uc/file link to the embeddable
+     thumbnail URL at display time (new uploads already store that form). */
+  function displayImageUrl(url) {
+    if (!url || typeof url !== 'string') return url;
+    let m = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+    if (!m) m = url.match(/drive\.google\.com\/(?:uc|open)\?[^#]*\bid=([^&#]+)/);
+    if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1000';
+    return url;
+  }
   const faNum = (n) => Number(n || 0).toLocaleString(isEn() ? 'en-US' : 'fa-IR');
   const faDec = (n) => Number(n || 0).toLocaleString(isEn() ? 'en-US' : 'fa-IR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 
@@ -549,7 +559,7 @@
     const cat = CATEGORIES[d.category] || CATEGORIES.other;
     return '<div class="relative h-40 overflow-hidden rounded-t-[12px]" style="background:' + cat.gradient + '">' +
       '<div class="absolute inset-0 grid place-items-center text-6xl opacity-90" aria-hidden="true">' + cat.emoji + '</div>' +
-      (d.image ? '<img src="' + esc(d.image) + '" alt="' + esc(d.title) + '" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()">' : '') +
+      (d.image ? '<img src="' + esc(displayImageUrl(d.image)) + '" alt="' + esc(d.title) + '" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()">' : '') +
       '<div class="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 grid place-items-center text-white text-2xl" aria-hidden="true">🔍</div>' +
       '<span class="absolute top-3 right-3 bg-white/90 backdrop-blur px-2.5 py-1 rounded-md text-base shadow-subtle" title="' + esc(cat.label) + '">' + cat.emoji + '</span>' +
       '</div>';
@@ -1092,7 +1102,7 @@
     $('#galleryGrid').innerHTML = list.map((p) => {
       const d = p.dateId ? findDate(p.dateId) : null;
       return '<figure class="polaroid group relative" style="transform:rotate(' + polaroidRotation(p.id) + 'deg)" data-photo-id="' + esc(p.id) + '" tabindex="0" role="button" aria-label="مشاهده عکس: ' + esc(p.caption) + '">' +
-        '<img src="' + esc(p.image) + '" alt="' + esc(p.caption) + '" loading="lazy" class="w-full h-64 sm:h-72 object-cover bg-warm-100" onerror="this.parentElement.style.opacity=.5">' +
+        '<img src="' + esc(displayImageUrl(p.image)) + '" alt="' + esc(p.caption) + '" loading="lazy" class="w-full h-64 sm:h-72 object-cover bg-warm-100" onerror="this.parentElement.style.opacity=.5">' +
         '<figcaption class="pt-3">' +
           '<div class="font-medium text-warm-800 leading-6 clamp-2 min-h-[3rem]">' + esc(p.caption || t('خاطره‌ی ما 📸', 'Our memory 📸')) + '</div>' +
           '<div class="text-xs text-warm-500 mt-0.5">' + (d ? esc(d.title) + ' · ' : '') + esc(fmtJalaliShort(p.createdAt)) + '</div>' +
@@ -1125,7 +1135,7 @@
     const p = state.photos.find((x) => x.id === id); if (!p) return;
     currentPhotoId = id;
     const d = p.dateId ? findDate(p.dateId) : null;
-    $('#lbImage').src = p.image;
+    $('#lbImage').src = displayImageUrl(p.image);
     $('#lbCaption').textContent = p.caption || t('خاطره‌ی ما 📸', 'Our memory 📸');
     $('#lbMeta').textContent = (d ? '📍 ' + d.title + ' · ' : '') + '📅 ' + fmtJalali(p.createdAt, true);
     openModal('lightboxModal');
