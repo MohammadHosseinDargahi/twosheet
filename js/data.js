@@ -165,6 +165,10 @@
         { id: uid('song'), title: 'All of Me', artist: 'John Legend', url: 'https://www.youtube.com/results?search_query=John+Legend+All+of+Me', note: '', actor: 'me', createdAt: isoDaysAgo(60), featured: false, folderId: 'seed-folder-love', sortOrder: 2000 },
         { id: uid('song'), title: 'عاشقانه', artist: 'احسان خواجه‌امیری', url: 'https://www.youtube.com/results?search_query=احسان+خواجه+امیری+عاشقانه', note: '', actor: 'partner', createdAt: isoDaysAgo(90), featured: false, folderId: 'seed-folder-calm', sortOrder: 1000 },
       ],
+      capsules: [
+        { id: uid('capsule'), text: 'قهوه دونفره و خنده‌های بی‌دلیل ☕', actor: 'both', createdAt: isoDaysAgo(1) },
+        { id: uid('capsule'), text: 'پیاده‌روی شبانه زیر باران 🌧️', actor: 'partner', createdAt: isoDaysAgo(4) },
+      ],
       spins: [],
     };
   }

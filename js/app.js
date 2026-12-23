@@ -132,6 +132,14 @@
     '💾 ذخیره آهنگ': '💾 Save song', 'نمایش بخش آهنگ در برنامه': 'Show the music section in the app',
     'اگر خاموش کنید، بخش آهنگ از ناوبری و داشبورد پنهان می‌شود؛ داده‌ها پاک نمی‌شوند.': 'When off, the music section hides from navigation and the dashboard; your data is not deleted.',
     'حساب بوسه پنهان است': 'Kisses account is hidden', 'بخش آهنگ پنهان است': 'Music section is hidden',
+    'همین روز سال پیش 📸': 'On this day last year 📸', 'این گوشی مال کیست؟ 👤': 'Whose phone is this? 👤',
+    'منم 🙋': 'That’s me 🙋', 'توئی 🙋': 'That’s you 🙋',
+    'مود هر نفر محرمانه می‌ماند تا هر دو ثبت کنید.': 'Each mood stays secret until you’ve both entered it.',
+    'نیاز امروز (اختیاری)': 'Today’s need (optional)', '🤗 بغل می‌خوام': '🤗 I need a hug', '😌 آرامش': '😌 Calm',
+    '😂 بخندیم': '😂 Let’s laugh', '📍 قرار دونفره': '📍 A date for two', '🤫 خلوت کوتاه': '🤫 A little quiet time',
+    'امروزِ ما در یک خط ✍️': 'Today in one line ✍️', 'عوض‌کردن کاربر گوشی': 'Switch phone user',
+    '🎲 هر چی شد': '🎲 Anything', '🌙 آرام امشب': '🌙 Calm tonight', '🎢 ماجراجویی': '🎢 Adventure',
+    '🔁 دوباره زنده‌اش کنیم': '🔁 Relive it', '🚫 وتو': '🚫 Veto',
     'پنهان کردن بخش': 'Hide section', 'نمایش': 'Show',
     'همه آهنگ‌ها': 'All songs', 'بدون پوشه': 'Uncategorized', '＋ پوشه جدید': '+ New folder',
     '✏️ تغییر نام پوشه': '✏️ Rename folder', '🗑️ حذف پوشه': '🗑️ Delete folder',
@@ -475,6 +483,7 @@
       state.music = incoming.music.map((s) => localMusicFlags[s.id] ? Object.assign({}, s, { local: true }) : s);
     }
     if (Array.isArray(incoming.musicFolders)) state.musicFolders = incoming.musicFolders;
+    if (Array.isArray(incoming.capsules)) state.capsules = incoming.capsules;
     if (incoming.settings) state.settings = Object.assign(state.settings, incoming.settings, { apiUrl: url });
     saveState(false);
     return true;
@@ -691,35 +700,63 @@
   function moodOf(key, who) {
     const m = state.moods[key]; return m ? m[who] : null;
   }
+  function moodNeedsOf(key, who) {
+    const m = state.moods[key];
+    return (m && m.needs && m.needs[who]) || '';
+  }
   function moodMeta(key) { return MOODS.find((m) => m.key === key) || MOODS[2]; }
+  /* Which person is holding this phone? Local-only (never synced — it is a
+     per-device identity, and the shared sheet would flip-flop it). */
+  function deviceUserKey() {
+    return state.settings.deviceUser === 'partner' ? 'partner' : state.settings.deviceUser === 'me' ? 'me' : null;
+  }
 
   const MOOD_COLORS = { happy: '#B4654F', good: '#C19A5B', calm: '#93A87D', excited: '#9E5642', tired: '#9C8A79', sad: '#8A6D7B' };
   function renderMoods() {
     const today = todayISO();
-    const hintEl = document.getElementById('moodHint');
-    if (hintEl) {
-      const mSet = !!moodOf(today, 'me'), pSet = !!moodOf(today, 'partner');
-      hintEl.textContent = (mSet && pSet)
-        ? t('امروز هر دو ثبت شد ✓ — لمس دوباره یعنی برداشتن', 'Both set for today ✓ — tap again to undo')
-        : (mSet || pSet)
-          ? t('یکی ثبت شد؛ حالا نوبت آن یکی 💭', 'One is set — now the other 💭')
-          : t('روی ایموجی بزن تا ثبت بشه', 'Tap an emoji to save it');
-    }
     const me = personName(state.settings.myName, 'من', 'Me'), partner = personName(state.settings.partnerName, 'تو', 'You');
     $('#moodMeLabel').textContent = me; $('#moodPartnerLabel').textContent = partner;
     $('#moodMeAvatar').textContent = (me.trim()[0] || 'م');
     $('#moodPartnerAvatar').textContent = (partner.trim()[0] || 'ت');
+    const btnMe = document.getElementById('btnDeviceMe'), btnPartner = document.getElementById('btnDevicePartner');
+    if (btnMe) btnMe.textContent = me + ' 🙋';
+    if (btnPartner) btnPartner.textContent = partner + ' 🙋';
+    const du = deviceUserKey();
+    const promptEl = document.getElementById('moodIdentityPrompt');
+    const gridsWrap = document.getElementById('moodGridsWrap');
+    if (promptEl) promptEl.classList.toggle('hidden', !!du);
+    if (gridsWrap) gridsWrap.classList.toggle('hidden', !du);
+    const entry = state.moods[today] || {};
+    const revealed = !!(entry.me && entry.partner);
+    const hintEl = document.getElementById('moodHint');
+    if (hintEl) {
+      hintEl.textContent = !du
+        ? t('اول مشخص کن این گوشی مال کیست 👤', 'First tell us whose phone this is 👤')
+        : revealed
+          ? t('امروز هر دو ثبت شد ✓ — لمس دوباره یعنی برداشتن', 'Both set for today ✓ — tap again to undo')
+          : entry[du]
+            ? t('حالا نوبت اوست 💭', 'Now it’s their turn 💭')
+            : t('فقط حس خودت را بزن 🔒', 'Tap only your own mood 🔒');
+    }
     [['moodMeGrid', 'me'], ['moodPartnerGrid', 'partner']].forEach(function ([gridId, who]) {
       const current = moodOf(today, who);
       const grid = document.getElementById(gridId);
-      grid.innerHTML = MOODS.map((m) =>
-        '<button type="button" role="radio" aria-checked="' + (current === m.key) + '" data-mood-who="' + who + '" data-mood-key="' + m.key + '"' +
-        ' class="mood-btn flex flex-col items-center gap-1 py-2.5 px-1 rounded-xl border-2 border-warm-200 bg-white' + (current === m.key ? ' selected' : '') + '">' +
-        '<span class="text-2xl leading-none">' + m.emoji + '</span><span class="text-[11px] font-medium text-warm-600">' + m.label + '</span></button>'
-      ).join('');
+      const locked = !!du && du !== who && !revealed;
+      if (locked) {
+        grid.innerHTML = '<div class="col-span-3 flex flex-col items-center gap-1 py-4 text-warm-400 border-2 border-dashed border-warm-200 rounded-xl"><span class="text-3xl">🔒</span><span class="text-xs font-semibold">' + esc(t('منتظر مود او…', 'Waiting for their mood…')) + '</span></div>';
+      } else {
+        grid.innerHTML = MOODS.map((m) =>
+          '<button type="button" role="radio" aria-checked="' + (current === m.key) + '" data-mood-who="' + who + '" data-mood-key="' + m.key + '"' +
+          ' class="mood-btn flex flex-col items-center gap-1 py-2.5 px-1 rounded-xl border-2 border-warm-200 bg-white' + (current === m.key ? ' selected' : '') + '">' +
+          '<span class="text-2xl leading-none">' + m.emoji + '</span><span class="text-[11px] font-medium text-warm-600">' + m.label + '</span></button>'
+        ).join('');
+      }
+      const needSel = document.querySelector('select[data-need-for="' + who + '"]');
+      if (needSel) { needSel.value = moodNeedsOf(today, who); needSel.disabled = locked; }
       const curEl = document.getElementById(who === 'me' ? 'moodMeCurrent' : 'moodPartnerCurrent');
-      curEl.textContent = current ? moodMeta(current).emoji + ' ' + moodMeta(current).label : t('ثبت نشده', 'Not set');
+      curEl.textContent = locked ? '🔒 ' + t('پنهان', 'Hidden') : current ? moodMeta(current).emoji + ' ' + moodMeta(current).label : t('ثبت نشده', 'Not set');
     });
+    renderCapsules();
     /* 7-day analytics */
     const counts = {};
     for (let i = 0; i < 7; i++) {
@@ -738,6 +775,82 @@
             '<span class="w-10 text-warm-500 en">' + faNum(pct) + t('٪', '%') + '</span></div>';
         }).join('');
   }
+  /* identity of this phone (local only, never synced) */
+  function setDeviceUser(who) {
+    state.settings.deviceUser = who;
+    saveState(false);
+    renderMoods();
+  }
+  const btnDeviceMe = document.getElementById('btnDeviceMe');
+  if (btnDeviceMe) btnDeviceMe.addEventListener('click', () => setDeviceUser('me'));
+  const btnDevicePartner = document.getElementById('btnDevicePartner');
+  if (btnDevicePartner) btnDevicePartner.addEventListener('click', () => setDeviceUser('partner'));
+  const btnSwitchDevice = document.getElementById('btnSwitchDevice');
+  if (btnSwitchDevice) btnSwitchDevice.addEventListener('click', () => setDeviceUser(''));
+  document.addEventListener('change', (e) => {
+    const sel = e.target.closest('select[data-need-for]');
+    if (!sel) return;
+    const day = todayISO();
+    if (!state.moods[day]) state.moods[day] = {};
+    if (!state.moods[day].needs) state.moods[day].needs = {};
+    state.moods[day].needs[sel.dataset.needFor] = sel.value || undefined;
+    if (!state.moods[day].me && !state.moods[day].partner && !sel.value) delete state.moods[day];
+    saveState('setMood', { date: day, moods: state.moods[day] || null });
+    renderMoods(); renderRecommendation();
+  });
+
+  /* one-line daily capsule («today in one line») */
+  function capsuleRow(c) {
+    return '<div class="flex items-center gap-2 bg-warm-50 border border-warm-200 rounded-lg px-3 py-2 text-sm">' +
+      '<span class="flex-1 min-w-0 truncate">“' + esc(c.text) + '” <span class="text-[11px] text-warm-500">· ' + esc(actorLabel(c.actor)) + ' · ' + esc(fmtJalaliShort(c.createdAt)) + '</span></span>' +
+      '<button type="button" data-del-capsule="' + esc(c.id) + '" class="w-8 h-8 grid place-items-center shrink-0 rounded-lg nav-item" aria-label="' + esc(t('حذف', 'Delete')) + '">' + SVG_ICONS.trash + '</button></div>';
+  }
+  function renderCapsules() {
+    if (!Array.isArray(state.capsules)) state.capsules = [];
+    const sorted = [...state.capsules].sort((a, b) => ((b.createdAt || '') < (a.createdAt || '') ? -1 : 1));
+    const todayEl = document.getElementById('capsuleToday');
+    if (todayEl) todayEl.innerHTML = sorted.filter((c) => c.createdAt === todayISO()).map(capsuleRow).join('');
+    const recentEl = document.getElementById('capsuleRecent');
+    if (recentEl) {
+      if (!sorted.length) { recentEl.innerHTML = ''; return; }
+      const dayCount = new Set(sorted.map((c) => c.createdAt)).size;
+      recentEl.innerHTML = '<div class="text-[11px] text-warm-500">' + esc(t('تا حالا ' + faNum(dayCount) + ' روز یک‌خطی نوشته‌ایم ✍️', 'We’ve written one-liners on ' + faNum(dayCount) + ' days so far ✍️')) + '</div>' +
+        sorted.slice(0, 5).map(capsuleRow).join('');
+    }
+  }
+  function saveCapsule() {
+    const inp = document.getElementById('capsuleInput');
+    const text = inp ? inp.value.trim() : '';
+    if (!text) {
+      toast(t('یک خط بنویس ✍️', 'Write one line ✍️'), 'warning');
+      if (inp) inp.focus();
+      return;
+    }
+    if (!Array.isArray(state.capsules)) state.capsules = [];
+    const c = { id: uid('capsule'), text, actor: 'both', createdAt: todayISO() };
+    state.capsules.unshift(c);
+    inp.value = '';
+    saveState('addCapsule', { capsule: c });
+    renderCapsules();
+    toast(t('امروز ما ثبت شد ✍️', 'Today’s line saved ✍️'));
+  }
+  const btnSaveCapsule = document.getElementById('btnSaveCapsule');
+  if (btnSaveCapsule) btnSaveCapsule.addEventListener('click', saveCapsule);
+  const capsuleInputEl = document.getElementById('capsuleInput');
+  if (capsuleInputEl) capsuleInputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveCapsule(); });
+  document.addEventListener('click', async (e) => {
+    const del = e.target.closest('[data-del-capsule]');
+    if (!del) return;
+    const c = (state.capsules || []).find((x) => x.id === del.dataset.delCapsule);
+    if (!c) return;
+    if (await confirmDialog(t('حذف این خط؟', 'Delete this line?'), '«' + c.text + '»')) {
+      state.capsules = state.capsules.filter((x) => x.id !== c.id);
+      saveState('deleteCapsule', { id: c.id });
+      renderCapsules();
+      toast('حذف شد 🗑️', 'warning');
+    }
+  });
+
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-mood-key]'); if (!b) return;
     const who = b.dataset.moodWho, key = b.dataset.moodKey, today = todayISO();
@@ -967,12 +1080,82 @@
     toast('عکس دو نفره حذف شد 🗑️', 'warning');
   }
 
+  /* «On this day in previous years» — exact Jalali month/day match in an
+     earlier year, otherwise the closest day-of-year within ±20 days. */
+  let otdCurrentDate = null;
+  function renderOnThisDay() {
+    const card = document.getElementById('onThisDayCard');
+    if (!card) return;
+    const nowP = jalaliParts(new Date());
+    const today = todayISO();
+    let best = null, bestScore = Infinity, bestExact = false, bestYears = 0;
+    (state.dates || []).forEach((d) => {
+      if (d.status !== 'done' || !d.date || d.date >= today) return;
+      const p = jalaliParts(parseISO(d.date));
+      if (!p || p.jy >= nowP.jy) return;
+      const yearsAgo = nowP.jy - p.jy;
+      const exact = p.jm === nowP.jm && p.jd === nowP.jd;
+      let score;
+      if (exact) score = yearsAgo; /* most recent exact match wins */
+      else {
+        const shifted = gregorianForJalali(p.jy + yearsAgo, p.jm, p.jd);
+        const thisYear = gregorianForJalali(nowP.jy, nowP.jm, nowP.jd);
+        const diff = Math.abs(Math.round((thisYear - shifted) / 86400000));
+        if (diff > 20) return;
+        score = 100 + diff;
+      }
+      if (score < bestScore) { best = d; bestScore = score; bestExact = exact; bestYears = yearsAgo; }
+    });
+    otdCurrentDate = best;
+    if (!best) { card.classList.add('hidden'); return; }
+    card.classList.remove('hidden');
+    const badge = document.getElementById('otdBadge');
+    if (badge) badge.textContent = (bestExact ? t('همین روز سال پیش 📸', 'On this day last year 📸') : t('نزدیک‌ترین خاطره به امروز', 'Closest memory to today')) + ' · ' + faNum(bestYears) + ' ' + t('سال پیش', 'years ago');
+    const meta = document.getElementById('otdMeta');
+    if (meta) meta.textContent = fmtJalaliShort(best.date) + (best.location ? ' · 📍 ' + best.location : '');
+    const titleEl = document.getElementById('otdTitle');
+    if (titleEl) titleEl.textContent = best.title;
+    const noteEl = document.getElementById('otdNote');
+    if (noteEl) {
+      noteEl.textContent = best.note || '';
+      noteEl.classList.toggle('hidden', !best.note);
+    }
+    const img = document.getElementById('otdImg');
+    const fb = document.getElementById('otdEmojiFallback');
+    if (img) {
+      if (best.image) { img.src = displayImageUrl(best.image); img.classList.remove('hidden'); }
+      else { img.classList.add('hidden'); img.removeAttribute('src'); }
+    }
+    if (fb) fb.classList.toggle('hidden', !!best.image);
+  }
+  function openMemoryLightbox(d) {
+    if (!d) return;
+    lightboxMode = 'memory';
+    currentPhotoId = '';
+    const img = document.getElementById('lbImage');
+    if (d.image) { img.src = displayImageUrl(d.image); img.style.display = ''; }
+    else { img.style.display = 'none'; }
+    document.getElementById('lbCaption').textContent = d.title;
+    document.getElementById('lbMeta').textContent = fmtJalali(d.date, true) + (d.location ? ' · 📍 ' + d.location : '') + (d.note ? ' · “' + d.note + '”' : '');
+    const delBtn = document.getElementById('lbDelete');
+    if (delBtn) delBtn.classList.add('hidden');
+    openModal('lightboxModal');
+  }
+  const otdCardEl = document.getElementById('onThisDayCard');
+  if (otdCardEl) {
+    otdCardEl.addEventListener('click', () => openMemoryLightbox(otdCurrentDate));
+    otdCardEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMemoryLightbox(otdCurrentDate); }
+    });
+  }
+
   function renderDashboard() {
     const [me, partner] = [personName(state.settings.myName, 'من', 'Me'), personName(state.settings.partnerName, 'تو', 'You')];
     const realNames = [me, partner].filter((n) => n !== 'من' && n !== 'تو' && n !== 'Me' && n !== 'You');
     $('#greetingName').textContent = realNames.length ? realNames.join(isEn() ? ' & ' : ' و ') : t('دونفره‌مون!', 'you two!');
     $('#todayLabel').textContent = fmtJalali(todayISO(), true);
     renderHeroCover();
+    renderOnThisDay();
     renderStats(); renderWalletSummary(); renderMusicSummary(); renderMoods(); renderGoals(); renderRecommendation();
     const recent = datesSortedDesc().filter((d) => d.status === 'done').slice(0, 3);
     $('#recentList').innerHTML = recent.length
@@ -1265,10 +1448,13 @@
   $('#searchInputGallery').addEventListener('input', renderGallery);
   $('#sortGallery').addEventListener('change', renderGallery);
 
-  let currentPhotoId = null;
+  let currentPhotoId = null, lightboxMode = 'photo';
   function openLightbox(id) {
     const p = state.photos.find((x) => x.id === id); if (!p) return;
     currentPhotoId = id;
+    lightboxMode = 'photo';
+    const lbDel = document.getElementById('lbDelete');
+    if (lbDel) lbDel.classList.remove('hidden');
     const d = p.dateId ? findDate(p.dateId) : null;
     $('#lbImage').src = displayImageUrl(p.image);
     $('#lbCaption').textContent = p.caption || t('خاطره‌ی ما 📸', 'Our memory 📸');
@@ -1365,12 +1551,40 @@
 
   /* ---------- wheel ---------- */
   let wheelRotation = 0, wheelSpinning = false, wheelWinner = null, wheelItems = [];
+  let wheelMode = 'any';
+  const WHEEL_PRICES = { cafe: 3, home: 2, nature: 5, study: 4, movie: 8, shopping: 10, restaurant: 15, other: 6 };
   function wheelPool() {
-    const mode = $('#wheelPool').value;
-    let list = state.dates.slice();
-    if (mode === 'done') list = list.filter((d) => d.status === 'done');
-    else if (mode === 'planned') list = list.filter((d) => d.status === 'planned');
+    let list = [...(state.dates || [])];
+    if (wheelMode === 'revisit') {
+      list = list.filter((d) => d.status === 'done');
+    } else if (wheelMode === 'calm') {
+      list = list.filter((d) => ['cafe', 'home', 'nature', 'study'].includes(d.category) && (d.status === 'done' || d.status === 'planned'));
+    } else if (wheelMode === 'adventure') {
+      list = list.filter((d) => ['movie', 'shopping', 'nature', 'restaurant'].includes(d.category) && (d.status === 'done' || d.status === 'planned'));
+    } else {
+      const mode = $('#wheelPool').value;
+      if (mode === 'done') list = list.filter((d) => d.status === 'done');
+      else if (mode === 'planned') list = list.filter((d) => d.status === 'planned');
+    }
+    if (!list.length) list = (state.dates || []).filter((d) => d.status === 'done');
     return list.sort((a, b) => (a.date < b.date ? 1 : -1));
+  }
+  function suggestedWheelMode() {
+    const entry = state.moods[todayISO()] || {};
+    if (!(entry.me && entry.partner)) return 'any';
+    const needs = entry.needs || {};
+    if (entry.me === 'tired' || entry.partner === 'tired' || needs.me === 'hug' || needs.partner === 'hug' || needs.me === 'calm' || needs.partner === 'calm') return 'calm';
+    if (needs.me === 'date' || needs.partner === 'date') return 'revisit';
+    if (entry.me === 'excited' || entry.partner === 'excited') return 'adventure';
+    return 'any';
+  }
+  function renderWheelModes() {
+    const suggested = suggestedWheelMode();
+    $$('#wheelModes [data-wheel-mode]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.wheelMode === wheelMode);
+      const star = b.querySelector('.wheel-mode-star');
+      if (star) star.classList.toggle('hidden', b.dataset.wheelMode !== suggested);
+    });
   }
   function truncate(s, n) { return s.length > n ? s.slice(0, n - 1) + '…' : s; }
   function drawWheel() {
@@ -1426,6 +1640,16 @@
     $('#wheelResultStars').innerHTML =
       '<span class="flex items-center gap-1"><span class="text-warm-500 font-medium">' + esc(me) + '</span>' + starsHTML(d.myRating, 'text-lg') + '</span>' +
       '<span class="flex items-center gap-1"><span class="text-warm-500 font-medium">' + esc(partner) + '</span>' + starsHTML(d.partnerRating, 'text-lg') + '</span>';
+    const priceEl = document.getElementById('wheelResultPrice');
+    if (priceEl) {
+      const price = WHEEL_PRICES[d.category] || 6;
+      priceEl.textContent = '💋 ' + t('قیمت این قرار', 'This date costs') + ': ' + faNum(price) + ' ' + t('بوسه', 'kisses');
+    }
+    const vetoBtn = document.getElementById('btnVetoSpin');
+    if (vetoBtn) {
+      const freeLeft = localStorage.getItem('twosheet-free-veto') !== todayISO();
+      vetoBtn.textContent = freeLeft ? t('🚫 وتو (امروز رایگان)', '🚫 Veto (free today)') : t('🚫 وتو (۳ بوسه)', '🚫 Veto (3 kisses)');
+    }
     const loc = $('#wrLocation');
     if (d.locationUrl) { loc.href = d.locationUrl; loc.classList.remove('hidden'); } else loc.classList.add('hidden');
     $('#wheelResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1464,6 +1688,39 @@
   $('#btnSpin').addEventListener('click', spinWheel);
   $('#btnSpinAgain').addEventListener('click', spinWheel);
   $('#wheelPool').addEventListener('change', () => { $('#wheelResult').classList.add('hidden'); drawWheel(); });
+  document.addEventListener('click', (e) => {
+    const modeBtn = e.target.closest('[data-wheel-mode]');
+    if (!modeBtn) return;
+    wheelMode = modeBtn.dataset.wheelMode;
+    renderWheelModes();
+    $('#wheelResult').classList.add('hidden');
+    drawWheel();
+  });
+  const btnVetoSpin = document.getElementById('btnVetoSpin');
+  if (btnVetoSpin) btnVetoSpin.addEventListener('click', () => {
+    if (!wheelWinner || wheelSpinning) return;
+    const today = todayISO();
+    if (localStorage.getItem('twosheet-free-veto') !== today) {
+      localStorage.setItem('twosheet-free-veto', today);
+      toast(t('وتوی امروز رایگان بود 🎡', 'Today’s free veto used 🎡'), 'info');
+      spinWheel();
+      return;
+    }
+    if (walletBalance() < 3) {
+      toast('موجودی کافی نیست 💋', 'warning');
+      return;
+    }
+    if (!Array.isArray(state.wallet)) state.wallet = [];
+    state.wallet.unshift({
+      id: uid('tx'), type: 'debit', amount: 3,
+      reason: t('وتوی گردونه 🎡', 'Wheel veto 🎡'),
+      note: wheelWinner.title, actor: state.settings.deviceUser || 'both', createdAt: today,
+    });
+    saveState('addTransaction', { transaction: state.wallet[0] });
+    renderWalletSummary();
+    toast(t('۳ بوسه خرج وتو شد 💋', '3 kisses spent on the veto 💋'));
+    spinWheel();
+  });
   $('#wrPhoto').addEventListener('click', () => { if (wheelWinner) openPhotoForm(wheelWinner.id); });
   $('#wrEdit').addEventListener('click', () => { if (wheelWinner) openDateForm(wheelWinner.id); });
   function renderSpinHistory() {
@@ -1670,6 +1927,40 @@
       mapFitted = true;
       if (bounds.length === 1) mapInstance.setView(bounds[0], 13);
       else mapInstance.fitBounds(bounds, { padding: [36, 36] });
+    }
+    /* Memory-city insights: most-visited cluster + pending promise */
+    const insightsEl = document.getElementById('mapInsights');
+    if (insightsEl) {
+      const cards = [];
+      if (mapped.length) {
+        const clusters = {};
+        mapped.forEach((d) => {
+          const k = Number(d.lat).toFixed(3) + ',' + Number(d.lng).toFixed(3);
+          (clusters[k] = clusters[k] || []).push(d);
+        });
+        const top = Object.values(clusters).sort((a, b) => b.length - a.length)[0];
+        if (top && top.length >= 2) {
+          const sortedTop = [...top].sort((a, b) => (a.date < b.date ? -1 : 1));
+          cards.push({
+            icon: '🏠', title: t('خانه دوم ما', 'Our second home'),
+            body: (sortedTop[0].location || sortedTop[0].title) + ' · ' + faNum(top.length) + ' ' + t('بار', 'times'),
+            sub: t('اولین و آخرین بازدید', 'First & last visit') + ': ' + fmtJalaliShort(sortedTop[0].date) + ' ← ' + fmtJalaliShort(sortedTop[sortedTop.length - 1].date),
+          });
+        }
+      }
+      const pending = (state.dates || []).filter((d) => d.status === 'planned').sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+      if (pending) {
+        cards.push({
+          icon: '🎯', title: t('قول مانده', 'A promise pending'),
+          body: pending.title,
+          sub: '📅 ' + fmtJalaliShort(pending.date) + (pending.location ? ' · 📍 ' + pending.location : ''),
+        });
+      }
+      insightsEl.innerHTML = cards.map((c) =>
+        '<div class="paper-card rounded-xl p-3.5 flex items-start gap-2.5"><span class="text-2xl shrink-0" aria-hidden="true">' + c.icon + '</span><div class="min-w-0"><div class="text-xs font-bold text-warm-700">' + esc(c.title) + '</div><div class="text-sm font-semibold text-warm-800 truncate mt-0.5">' + esc(c.body) + '</div><div class="text-[11px] text-warm-500 truncate">' + esc(c.sub) + '</div></div></div>'
+      ).join('');
+      insightsEl.classList.toggle('hidden', !cards.length);
+      insightsEl.classList.toggle('grid', !!cards.length);
     }
     $('#mapCount').textContent = isEn() ? faNum(mapped.length) + ' on the map · ' + faNum(unmapped.length) + ' left' : faNum(mapped.length) + ' روی نقشه · ' + faNum(unmapped.length) + ' باقی‌مونده';
     $('#mapList').innerHTML = mapped.length ? mapped.map((d) => {
@@ -2720,6 +3011,7 @@
     for (const [date, moods] of Object.entries(state.moods || {})) { if (await send('setMood', { date, moods })) total++; await new Promise((r) => setTimeout(r, 60)); }
     for (const tx of state.wallet || []) { if (await send('addTransaction', { transaction: tx })) total++; await new Promise((r) => setTimeout(r, 60)); }
     for (const folder of state.musicFolders || []) { if (await send('addFolder', { folder })) total++; await new Promise((r) => setTimeout(r, 60)); }
+    for (const capsule of state.capsules || []) { if (await send('addCapsule', { capsule })) total++; await new Promise((r) => setTimeout(r, 60)); }
     for (const song of state.music || []) {
       let toSend = song;
       if (song.local && (!song.url || song.url.indexOf('data:') === 0)) {
@@ -2738,7 +3030,8 @@
   $('#btnPushAll').addEventListener('click', pushAllToRemote);
   /* ---- setup wizard + welcome ---- */
   function clearAllLocalData() {
-    state.dates = []; state.photos = []; state.goals = []; state.moods = {}; state.spins = []; state.wallet = []; state.music = []; state.musicFolders = [];
+    state.dates = []; state.photos = []; state.goals = []; state.moods = {}; state.spins = []; state.wallet = []; state.music = []; state.musicFolders = []; state.capsules = [];
+    state.settings.deviceUser = '';
     state.settings.coverPhotoId = '';
     idbClear().catch(() => {});
     saveState(false); renderAll();
@@ -2860,7 +3153,7 @@
         setTimeout(renderDates, 450);
       } else renderDates();
     } else if (name === 'gallery') renderGallery();
-    else if (name === 'wheel') { drawWheel(); renderSpinHistory(); }
+    else if (name === 'wheel') { drawWheel(); renderWheelModes(); renderSpinHistory(); }
     else if (name === 'calendar') setCalMode(calMode);
     else if (name === 'wallet') renderWallet();
     else if (name === 'music') renderMusic();
@@ -2892,6 +3185,7 @@
   if (!Array.isArray(state.wallet)) state.wallet = [];
   if (!Array.isArray(state.music)) state.music = [];
   if (!Array.isArray(state.musicFolders)) state.musicFolders = [];
+  if (!Array.isArray(state.capsules)) state.capsules = [];
   if (state.settings.musicVisible === undefined) state.settings.musicVisible = true;
   applyLanguage(LANG);
   applyTheme(state.settings.theme);

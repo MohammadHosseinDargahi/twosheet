@@ -38,7 +38,7 @@ tailwind.config = {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="./css/styles.css?v=25">
+<link rel="stylesheet" href="./css/styles.css?v=26">
 </head>
 
 <body class="font-vazir min-h-screen pb-24 md:pb-10">
@@ -112,6 +112,23 @@ tailwind.config = {
     </div>
 
     <!-- Stat cards (square, gradient by type) -->
+    <!-- On this day in previous years -->
+    <div id="onThisDayCard" class="hidden mt-4 paper-card rounded-card p-4 flex items-center gap-4 cursor-pointer card-hover" role="button" tabindex="0">
+      <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden shrink-0 shadow-subtle bg-brand-100 relative">
+        <img id="otdImg" class="absolute inset-0 w-full h-full object-cover" style="object-position:center 30%" alt="">
+        <span id="otdEmojiFallback" class="absolute inset-0 grid place-items-center text-3xl" aria-hidden="true">📸</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="otdBadge" class="text-[11px] font-bold text-white bg-brand-500 px-2.5 py-1 rounded-full shadow-subtle">همین روز سال پیش 📸</span>
+          <span id="otdMeta" class="text-xs text-warm-500">—</span>
+        </div>
+        <div id="otdTitle" class="font-bold text-warm-800 leading-7 truncate mt-1">—</div>
+        <p id="otdNote" class="text-xs text-warm-600 leading-6 clamp-2"></p>
+      </div>
+      <span class="text-brand-500 text-2xl shrink-0" aria-hidden="true">‹</span>
+    </div>
+
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mt-4 stagger" id="statsGrid">
       <div class="paper-card rounded-card p-4 md:p-5 card-hover relative overflow-hidden">
         <span class="absolute top-0 inset-x-0 h-1" style="background:#B4654F" aria-hidden="true"></span>
@@ -201,9 +218,20 @@ tailwind.config = {
       <div class="bg-warm-100 rounded-card border border-warm-200 shadow-small p-5 md:p-6">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-semibold text-warm-800">حال‌وهوای امروز</h2>
-          <span class="text-xs text-warm-500" id="moodHint">روی ایموجی بزن تا ثبت بشه</span>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-warm-500" id="moodHint">روی ایموجی بزن تا ثبت بشه</span>
+            <button type="button" id="btnSwitchDevice" class="text-[11px] font-semibold text-brand-600 hover:text-brand-500 bg-brand-50 hover:bg-brand-100 px-2.5 py-1.5 rounded-full transition-colors shrink-0">👤 عوض‌کردن کاربر گوشی</button>
+          </div>
         </div>
-        <div class="grid sm:grid-cols-2 gap-4 mt-4">
+        <div id="moodIdentityPrompt" class="mt-4 bg-brand-50 border border-brand-200 rounded-xl p-4 text-center">
+          <p class="text-sm font-semibold text-warm-800">این گوشی مال کیست؟ 👤</p>
+          <div class="flex justify-center gap-2 mt-3">
+            <button type="button" id="btnDeviceMe" class="btn btn-primary px-5 h-11 text-sm">منم 🙋</button>
+            <button type="button" id="btnDevicePartner" class="btn btn-secondary px-5 h-11 text-sm">توئی 🙋</button>
+          </div>
+          <p class="text-[11px] text-warm-500 mt-2">مود هر نفر محرمانه می‌ماند تا هر دو ثبت کنید.</p>
+        </div>
+        <div id="moodGridsWrap" class="grid sm:grid-cols-2 gap-4 mt-4 hidden">
           <div>
             <div class="flex items-center gap-2 mb-2">
               <span class="w-9 h-9 rounded-full bg-brand-500 text-white grid place-items-center text-sm font-bold" id="moodMeAvatar">م</span>
@@ -211,6 +239,14 @@ tailwind.config = {
               <span class="text-xs text-warm-500" id="moodMeCurrent"></span>
             </div>
             <div class="grid grid-cols-3 gap-2" id="moodMeGrid" role="radiogroup" aria-label="حال‌وهوای من"></div>
+            <select data-need-for="me" class="field mt-2 !py-2 text-sm" aria-label="نیاز امروز من">
+              <option value="">نیاز امروز (اختیاری)</option>
+              <option value="hug">🤗 بغل می‌خوام</option>
+              <option value="calm">😌 آرامش</option>
+              <option value="laugh">😂 بخندیم</option>
+              <option value="date">📍 قرار دونفره</option>
+              <option value="quiet">🤫 خلوت کوتاه</option>
+            </select>
           </div>
           <div>
             <div class="flex items-center gap-2 mb-2">
@@ -219,7 +255,24 @@ tailwind.config = {
               <span class="text-xs text-warm-500" id="moodPartnerCurrent"></span>
             </div>
             <div class="grid grid-cols-3 gap-2" id="moodPartnerGrid" role="radiogroup" aria-label="حال‌وهوای تو"></div>
+            <select data-need-for="partner" class="field mt-2 !py-2 text-sm" aria-label="نیاز امروز تو">
+              <option value="">نیاز امروز (اختیاری)</option>
+              <option value="hug">🤗 بغل می‌خوام</option>
+              <option value="calm">😌 آرامش</option>
+              <option value="laugh">😂 بخندیم</option>
+              <option value="date">📍 قرار دونفره</option>
+              <option value="quiet">🤫 خلوت کوتاه</option>
+            </select>
           </div>
+        </div>
+        <div class="mt-5 pt-4 border-t border-warm-200">
+          <label for="capsuleInput" class="block text-sm font-semibold text-warm-800">امروزِ ما در یک خط ✍️</label>
+          <div class="flex gap-2 mt-2">
+            <input id="capsuleInput" class="field flex-1" type="text" maxlength="140" placeholder="مثلاً: قهوه دونفره و خنده‌های بی‌دلیل ☕">
+            <button type="button" id="btnSaveCapsule" class="btn btn-primary px-4 h-12 text-sm shrink-0">ثبت</button>
+          </div>
+          <div id="capsuleToday" class="mt-2 space-y-1.5"></div>
+          <div id="capsuleRecent" class="mt-3 space-y-1.5"></div>
         </div>
         <details class="mt-5 pt-4 border-t border-warm-200 group">
           <summary class="text-sm font-semibold text-warm-700 cursor-pointer list-none flex items-center gap-2">ترند احساسات — ۷ روز گذشته <span class="text-brand-500 transition-transform duration-300 group-open:rotate-180 text-base leading-none" aria-hidden="true">⌄</span></summary>
@@ -388,6 +441,12 @@ tailwind.config = {
         </select>
       </label>
     </div>
+    <div class="flex flex-wrap justify-center gap-2 mt-4" id="wheelModes">
+      <button type="button" data-wheel-mode="any" class="chip px-4 py-2 rounded-full border-2 border-warm-200 bg-white text-xs font-semibold shadow-subtle">🎲 هر چی شد <span class="wheel-mode-star hidden">⭐</span></button>
+      <button type="button" data-wheel-mode="calm" class="chip px-4 py-2 rounded-full border-2 border-warm-200 bg-white text-xs font-semibold shadow-subtle">🌙 آرام امشب <span class="wheel-mode-star hidden">⭐</span></button>
+      <button type="button" data-wheel-mode="adventure" class="chip px-4 py-2 rounded-full border-2 border-warm-200 bg-white text-xs font-semibold shadow-subtle">🎢 ماجراجویی <span class="wheel-mode-star hidden">⭐</span></button>
+      <button type="button" data-wheel-mode="revisit" class="chip px-4 py-2 rounded-full border-2 border-warm-200 bg-white text-xs font-semibold shadow-subtle">🔁 دوباره زنده‌اش کنیم <span class="wheel-mode-star hidden">⭐</span></button>
+    </div>
     <p id="wheelCountLabel" class="text-center text-xs text-warm-500 mt-2"></p>
 
     <div class="relative mx-auto mt-6 w-[min(320px,86vw)] h-[min(320px,86vw)] sm:w-[380px] sm:h-[380px]" id="wheelWrap">
@@ -410,10 +469,12 @@ tailwind.config = {
       <h2 class="text-xl font-semibold text-warm-800 mt-2" id="wheelResultTitle">—</h2>
       <p class="text-sm text-warm-500 mt-1" id="wheelResultMeta">—</p>
       <div class="flex items-center justify-center gap-6 mt-3 text-sm" id="wheelResultStars"></div>
+      <div id="wheelResultPrice" class="text-center text-sm font-semibold text-brand-700 mt-2"></div>
       <div class="flex flex-wrap justify-center gap-2 mt-5">
         <a id="wrLocation" href="#" target="_blank" rel="noopener" class="btn btn-sky px-4 h-11 text-sm">🗺️ محل</a>
         <button type="button" id="wrPhoto" class="btn btn-secondary px-4 h-11 text-sm">📸 عکس</button>
         <button type="button" id="wrEdit" class="btn btn-secondary px-4 h-11 text-sm">✏️ ویرایش</button>
+        <button type="button" id="btnVetoSpin" class="btn btn-secondary px-4 h-11 text-sm">🚫 وتو</button>
         <button type="button" id="btnSpinAgain" class="btn btn-primary px-4 h-11 text-sm">🎲 دوباره بچرخون</button>
       </div>
     </div>
@@ -479,6 +540,8 @@ tailwind.config = {
       </div>
     </div>
     <p class="text-xs text-warm-600 mt-2">مکان هر قرار روی نقشه نشان داده می‌شود؛ اگر جایی پیدا نشد، خودت روی نقشه انتخابش کن 📌</p>
+
+    <div id="mapInsights" class="hidden grid-cols-1 sm:grid-cols-3 gap-2 mt-3"></div>
 
     <div id="mapError" class="hidden mt-4 bg-red-50 border-2 border-red-200 rounded-card p-6 text-center">
       <div class="text-4xl" aria-hidden="true">⚠️</div>
@@ -1094,7 +1157,7 @@ tailwind.config = {
 <div id="toasts" class="fixed z-[300] bottom-20 md:bottom-6 left-4 right-4 sm:right-auto sm:w-80 space-y-2" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="./js/data.js?v=25"></script>
-<script src="./js/app.js?v=25"></script>
+<script src="./js/data.js?v=26"></script>
+<script src="./js/app.js?v=26"></script>
 </body>
 </html>

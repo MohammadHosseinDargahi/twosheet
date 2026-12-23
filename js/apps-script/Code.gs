@@ -156,7 +156,8 @@ const HEADERS = {
   Dates: ['id', 'title', 'category', 'status', 'date', 'location', 'locationUrl', 'note', 'myRating', 'partnerRating', 'image', 'createdAt', 'lat', 'lng'],
   Photos: ['id', 'caption', 'dateId', 'image', 'createdAt'],
   Goals: ['id', 'title', 'percent', 'emoji'],
-  Moods: ['date', 'me', 'partner'],
+  Moods: ['date', 'me', 'partner', 'needMe', 'needPartner'],
+  Capsules: ['id', 'text', 'actor', 'createdAt'],
   Wallet: ['id', 'type', 'amount', 'reason', 'note', 'actor', 'createdAt'],
   Music: ['id', 'title', 'artist', 'url', 'note', 'actor', 'createdAt', 'featured', 'folderId', 'sortOrder'],
   MusicFolders: ['id', 'name', 'emoji', 'createdAt'],
@@ -193,8 +194,12 @@ function getAll_() {
     if (!key) return;
     /* Merge duplicates (older sheets may contain several rows per date):
        later non-empty values win per-field instead of whole-day overwrite. */
-    const prev = moods[key] || { me: null, partner: null };
-    moods[key] = { me: r.me || prev.me, partner: r.partner || prev.partner };
+    const prev = moods[key] || { me: null, partner: null, needs: { me: null, partner: null } };
+    const prevNeeds = prev.needs || { me: null, partner: null };
+    moods[key] = {
+      me: r.me || prev.me, partner: r.partner || prev.partner,
+      needs: { me: r.needMe || prevNeeds.me, partner: r.needPartner || prevNeeds.partner },
+    };
   });
   const wallet = rowsAsObjects_(sheet_('Wallet', HEADERS.Wallet)).map((t) => ({
     id: String(t.id), type: t.type || 'credit', amount: Number(t.amount || 0),
@@ -211,13 +216,16 @@ function getAll_() {
   const musicFolders = rowsAsObjects_(sheet_('MusicFolders', HEADERS.MusicFolders)).map((f) => ({
     id: String(f.id), name: f.name || '', emoji: f.emoji || '', createdAt: cellDateString_(f.createdAt),
   }));
+  const capsules = rowsAsObjects_(sheet_('Capsules', HEADERS.Capsules)).map((c) => ({
+    id: String(c.id), text: c.text || '', actor: c.actor || 'both', createdAt: cellDateString_(c.createdAt),
+  }));
   const settings = {};
   rowsAsObjects_(sheet_('Settings', HEADERS.Settings)).forEach((r) => {
     /* Date-like values (startDate) come back as Date cells — normalize to
        yyyy-MM-dd so clients don't receive a full ISO datetime string. */
     settings[String(r.key)] = (r.value instanceof Date) ? cellDateString_(r.value) : r.value;
   });
-  return { ok: true, data: { dates, photos, goals, moods, wallet, music, musicFolders, settings } };
+  return { ok: true, data: { dates, photos, goals, moods, wallet, music, musicFolders, capsules, settings } };
 }
 
 function handle_(payload) {
@@ -281,9 +289,10 @@ function handle_(payload) {
         for (let i = rows.length - 1; i >= 0; i--) sh.deleteRow(rows[i]);
         return { ok: true };
       }
-      const row = [payload.date, payload.moods.me || '', payload.moods.partner || ''];
+      const needs = payload.moods.needs || {};
+      const row = [payload.date, payload.moods.me || '', payload.moods.partner || '', needs.me || '', needs.partner || ''];
       if (rows.length) {
-        sh.getRange(rows[0], 1, 1, 3).setValues([row]);
+        sh.getRange(rows[0], 1, 1, 5).setValues([row]);
         for (let i = rows.length - 1; i >= 1; i--) sh.deleteRow(rows[i]);
       } else {
         sh.appendRow(row);
@@ -330,10 +339,17 @@ function handle_(payload) {
       deleteById_(musicFoldersSh, payload.id);
       return { ok: true };
 
+    case 'addCapsule':
+      upsert_(sheet_('Capsules', HEADERS.Capsules), payload.capsule, HEADERS.Capsules);
+      return { ok: true };
+    case 'deleteCapsule':
+      deleteById_(sheet_('Capsules', HEADERS.Capsules), payload.id);
+      return { ok: true };
+
     case 'saveSettings': {
       const sh = sheet_('Settings', HEADERS.Settings);
       Object.keys(payload.settings || {}).forEach((k) => {
-        if (k === 'apiUrl') return; // the script URL lives only in the browser
+        if (k === 'apiUrl' || k === 'deviceUser') return; // per-device only, never synced
         const v = payload.settings[k];
         let rowIdx = findRowById_(sh, k);
         if (rowIdx < 0) {
@@ -400,15 +416,17 @@ function dedupeMoods_() {
     if (!key) continue;
     if (firstRowByDate[key] === undefined) {
       firstRowByDate[key] = i + 1;
-      merged[key] = { me: values[i][1] || '', partner: values[i][2] || '' };
+      merged[key] = { me: values[i][1] || '', partner: values[i][2] || '', needMe: values[i][3] || '', needPartner: values[i][4] || '' };
     } else {
       duplicateRows.push(i + 1);
       if (values[i][1]) merged[key].me = values[i][1];
       if (values[i][2]) merged[key].partner = values[i][2];
+      if (values[i][3]) merged[key].needMe = values[i][3];
+      if (values[i][4]) merged[key].needPartner = values[i][4];
     }
   }
   Object.keys(merged).forEach(function (key) {
-    sh.getRange(firstRowByDate[key], 1, 1, 3).setValues([[key, merged[key].me, merged[key].partner]]);
+    sh.getRange(firstRowByDate[key], 1, 1, 5).setValues([[key, merged[key].me, merged[key].partner, merged[key].needMe, merged[key].needPartner]]);
   });
   for (let i = duplicateRows.length - 1; i >= 0; i--) sh.deleteRow(duplicateRows[i]);
   return Object.keys(merged).length;

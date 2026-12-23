@@ -1,5 +1,5 @@
 /* TwoSheet service worker — app-shell cache (optional PWA offline support) */
-const CACHE = 'twosheet-v25';
+const CACHE = 'twosheet-v26';
 const SHELL = ['./', './index.html', './css/styles.css', './js/data.js', './js/app.js', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
