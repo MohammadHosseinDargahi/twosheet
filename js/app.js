@@ -2093,8 +2093,8 @@
     $$('[data-view="wallet"]').forEach((el) => el.classList.toggle('hidden', !show));
     const card = document.getElementById('dashWalletCard');
     if (card) card.classList.toggle('hidden', !show);
-    const strip = document.getElementById('dashWalletHiddenStrip');
-    if (strip) { strip.classList.toggle('hidden', show); strip.classList.toggle('flex', !show); }
+    /* No "hidden" strip for the wallet: when off it is completely gone
+       from the dashboard; bring it back from Settings. */
     if (!show && typeof currentView !== 'undefined' && currentView === 'wallet') switchView('dashboard');
   }
   function setWalletVisible(v) {
