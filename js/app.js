@@ -114,6 +114,8 @@
     'اگر خاموش کنید، بخش حساب از ناوبری و داشبورد پنهان می‌شود؛ داده‌ها پاک نمی‌شوند.': 'When off, the account section hides from navigation and the dashboard; your data is not deleted.',
     'حساب': 'Account', 'حساب بوسه ما': 'Our Kisses account', 'موجودی فعلی': 'Current balance', 'بوسه': 'kisses',
     'بیشتر': 'More', 'گردونه 🎡': 'Wheel 🎡', 'تقویم 🗓️': 'Calendar 🗓️', 'نقشه 🗺️': 'Map 🗺️',
+    'کشف کن': 'Discover', 'کشف کن ✨': 'Discover ✨',
+    'گردونه، تقویم، نقشه، حساب و آهنگ ما اینجاست': 'Wheel, calendar, map, account and our music are here',
     'حساب 💋': 'Account 💋', 'آهنگ 🎵': 'Music 🎵', 'انتخاب تصادفی قرار': 'Random date picker',
     'تقویم و تایم‌لاین': 'Calendar & timeline', 'خاطره‌ها روی نقشه': 'Memories on the map',
     'کیف پول بوسه ما': 'Our kisses wallet', 'آهنگ ما و پلی‌لیست': 'Our song & playlist',

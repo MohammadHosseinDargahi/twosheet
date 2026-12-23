@@ -38,7 +38,7 @@ tailwind.config = {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="./css/styles.css?v=31">
+<link rel="stylesheet" href="./css/styles.css?v=34">
 </head>
 
 <body class="font-vazir min-h-screen pb-24 md:pb-10">
@@ -674,7 +674,7 @@ tailwind.config = {
     <button type="button" class="view-navlink nav-item flex flex-col items-center gap-1 rounded-xl py-1.5 min-w-0" data-view="dates" aria-label="قرارها"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg><span class="text-[9px] leading-none font-medium truncate max-w-full px-0.5">قرارها</span></button>
     <button type="button" data-open-date class="justify-self-center w-12 h-12 -mt-6 rounded-full bg-brand-500 text-white shadow-glow grid place-items-center border-4 border-warm-50 active:scale-95 transition-transform" aria-label="افزودن قرار جدید"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4.5v15m7.5-7.5h-15"/></svg></button>
     <button type="button" class="view-navlink nav-item flex flex-col items-center gap-1 rounded-xl py-1.5 min-w-0" data-view="gallery" aria-label="گالری"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z"/></svg><span class="text-[9px] leading-none font-medium truncate max-w-full px-0.5">گالری</span></button>
-    <button type="button" id="btnMoreNav" class="nav-item flex flex-col items-center gap-1 rounded-xl py-1.5 min-w-0" aria-label="بیشتر"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span class="text-[9px] leading-none font-medium truncate max-w-full px-0.5">بیشتر</span></button>
+    <button type="button" id="btnMoreNav" class="nav-item more-cta-glow relative flex flex-col items-center justify-center gap-1 rounded-2xl py-1.5 min-w-0 text-white shadow-medium" style="background:linear-gradient(135deg,rgb(var(--brand-500)),var(--amber-500))" aria-label="کشف کن"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" opacity=".85"/></svg><span class="text-[9px] leading-none font-bold truncate max-w-full px-0.5">کشف کن</span><span class="absolute top-1.5 end-2 flex w-2 h-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-70"></span><span class="relative inline-flex rounded-full w-2 h-2 bg-white"></span></span></button>
   </div>
 </nav>
 
@@ -1151,10 +1151,11 @@ tailwind.config = {
   <div class="absolute inset-0 bg-black/40 modal-backdrop" data-close></div>
   <div class="relative h-full flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="modal-panel bg-warm-100 w-full sm:max-w-md rounded-t-modal2 sm:rounded-modal2 shadow-x2l p-6">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-xl font-semibold text-warm-800">بیشتر</h2>
+      <div class="flex items-center justify-between mb-1">
+        <h2 class="text-xl font-semibold text-warm-800">کشف کن ✨</h2>
         <button type="button" class="w-11 h-11 grid place-items-center rounded-full nav-item text-lg" data-close aria-label="بستن">✕</button>
       </div>
+      <p class="text-xs text-warm-500 mb-4">گردونه، تقویم، نقشه، حساب و آهنگ ما اینجاست</p>
       <div class="space-y-2">
         <button type="button" data-goto="wheel" data-view="wheel" class="w-full flex items-center gap-3 bg-warm-50 hover:bg-brand-50 border border-warm-200 rounded-xl p-3.5 text-start transition-colors">
           <span class="w-10 h-10 rounded-full grid place-items-center shrink-0" style="background:#F1E7CE;color:#A98548"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3v6.8M12 14.2V21M3 12h6.8M14.2 12H21M5.6 5.6l4.7 4.7M13.7 13.7l4.7 4.7M18.4 5.6l-4.7 4.7M10.3 13.7l-4.7 4.7"/></svg></span>
@@ -1190,7 +1191,7 @@ tailwind.config = {
 <div id="toasts" class="fixed z-[300] bottom-20 md:bottom-6 left-4 right-4 sm:right-auto sm:w-80 space-y-2" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="./js/data.js?v=31"></script>
-<script src="./js/app.js?v=31"></script>
+<script src="./js/data.js?v=34"></script>
+<script src="./js/app.js?v=34"></script>
 </body>
 </html>
