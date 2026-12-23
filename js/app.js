@@ -2642,6 +2642,8 @@
     $('#sApiUrl').value = state.settings.apiUrl || '';
     $('#sLang').value = LANG;
     $('#sTheme').value = THEME;
+    const wv = $('#sWalletVisible');
+    if (wv) wv.checked = state.settings.walletVisible !== false;
     renderHeroCover();
     $('#settingsStats').textContent = isEn() ? faNum(state.dates.length) + ' dates · ' + faNum(state.photos.length) + ' photos · ' + faNum(state.goals.length) + ' goals — stored in your browser' : faNum(state.dates.length) + ' قرار · ' + faNum(state.photos.length) + ' عکس · ' + faNum(state.goals.length) + ' هدف — ذخیره‌شده در مرورگر';
     openModal('settingsModal');
@@ -2660,6 +2662,8 @@
     const themeChanged = newTheme !== THEME;
     state.settings.theme = newTheme;
     if (themeChanged) applyTheme(newTheme);
+    state.settings.walletVisible = $('#sWalletVisible').checked;
+    applyWalletVisibility();
 
     $('#myStarLabel').textContent = personName(state.settings.myName, 'من', 'Me');
     $('#partnerStarLabel').textContent = personName(state.settings.partnerName, 'تو', 'You');
