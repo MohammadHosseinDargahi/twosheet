@@ -1599,15 +1599,15 @@
     const dirUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + d.lat + ',' + d.lng;
     return '<div dir="' + (isEn() ? 'ltr' : 'rtl') + '" style="text-align:' + (isEn() ? 'left' : 'right') + ';min-width:190px">' +
       '<div style="font-weight:700;font-size:15px;color:#2D2D2D">' + cat.emoji + ' ' + esc(d.title) + '</div>' +
-      '<div style="font-size:12px;color:#999;margin-top:4px">📅 ' + esc(fmtJalali(d.date, true)) + '</div>' +
+      '<div style="font-size:12px;color:#7A6A62;margin-top:4px">📅 ' + esc(fmtJalali(d.date, true)) + '</div>' +
       (d.location ? '<div style="font-size:12px;color:#666;margin-top:2px">📍 ' + esc(d.location) + '</div>' : '') +
       '<div style="margin-top:6px">' + statusBadge(d.status) + '</div>' +
       '<div style="display:flex;gap:14px;margin-top:6px;font-size:12px;align-items:center">' +
         '<span>' + esc(me) + ' ' + starsHTML(d.myRating, 'text-[13px]') + '</span>' +
         '<span>' + esc(partner) + ' ' + starsHTML(d.partnerRating, 'text-[13px]') + '</span></div>' +
       '<div style="display:flex;gap:6px;margin-top:10px">' +
-        '<a href="' + dirUrl + '" target="_blank" rel="noopener" style="background:#0EA5E9;color:#fff;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:600;text-decoration:none">' + t('🧭 مسیریابی', '🧭 Directions') + '</a>' +
-        '<button type="button" data-act="edit" data-id="' + esc(d.id) + '" style="background:#FFF1F5;color:#E63385;border:1px solid #FFCCE1;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer">' + t('✏️ ویرایش', '✏️ Edit') + '</button>' +
+        '<a href="' + dirUrl + '" target="_blank" rel="noopener" style="background:#758C62;color:#fff;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:600;text-decoration:none">' + t('🧭 مسیریابی', '🧭 Directions') + '</a>' +
+        '<button type="button" data-act="edit" data-id="' + esc(d.id) + '" style="background:#FAF1EA;color:#9E5642;border:1px solid #EAC9B4;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer">' + t('✏️ ویرایش', '✏️ Edit') + '</button>' +
       '</div></div>';
   }
   function focusMarker(id) {
@@ -1645,11 +1645,13 @@
     $('#mapCount').textContent = isEn() ? faNum(mapped.length) + ' on the map · ' + faNum(unmapped.length) + ' left' : faNum(mapped.length) + ' روی نقشه · ' + faNum(unmapped.length) + ' باقی‌مونده';
     $('#mapList').innerHTML = mapped.length ? mapped.map((d) => {
       const cat = CATEGORIES[d.category] || CATEGORIES.other;
-      return '<button type="button" data-map-fly="' + esc(d.id) + '" class="w-full flex items-center gap-3 bg-warm-50 hover:bg-brand-50 border border-warm-200 rounded-xl p-3 text-start transition-colors">' +
+      return '<div class="flex items-center gap-2">' +
+        '<button type="button" data-map-fly="' + esc(d.id) + '" class="flex-1 min-w-0 flex items-center gap-3 bg-warm-50 hover:bg-brand-50 border border-warm-200 rounded-xl p-3 text-start transition-colors">' +
         '<span class="w-10 h-10 shrink-0 grid place-items-center rounded-full text-lg text-white" style="background:' + cat.color + '">' + cat.emoji + '</span>' +
         '<span class="flex-1 min-w-0"><span class="block font-semibold text-sm text-warm-800 truncate">' + esc(d.title) + '</span>' +
         '<span class="block text-xs text-warm-500 truncate">📅 ' + esc(fmtJalaliShort(d.date)) + (d.location ? ' · 📍 ' + esc(d.location) : '') + '</span></span>' +
-        '<span class="text-brand-500 text-lg shrink-0">‹</span></button>';
+        '<span class="text-brand-500 text-lg shrink-0">‹</span></button>' +
+        '<button type="button" data-map-pick="' + esc(d.id) + '" class="btn btn-secondary px-3 h-10 text-[11px] shrink-0" aria-label="' + esc(t('تغییر مکان روی نقشه', 'Move on map')) + '" title="' + esc(t('تغییر مکان', 'Move place')) + '">📌</button></div>';
     }).join('') : '<p class="text-sm text-warm-400 text-center py-8">' + t('هنوز مکانی روی نقشه نیست 🗺️<br>دکمه‌ی «پیدا کردن مکان‌ها» رو بزنید.', 'No places on the map yet 🗺️<br>Tap “Find locations”.') + '</p>';
     $('#unmappedList').innerHTML = unmapped.length ? unmapped.map((d) => {
       const cat = CATEGORIES[d.category] || CATEGORIES.other;
@@ -1661,13 +1663,27 @@
     }).join('') : '<p class="text-sm text-warm-400 text-center py-6">' + t('همه‌ی قرارها روی نقشه‌ان 🎉', 'Every date is on the map 🎉') + '</p>';
   }
   async function geocodeLocation(text) {
-    /* Bias to Iran/Tehran: bare Persian venue names otherwise match anywhere. */
+    /* Bias to Iran/Tehran: bare Persian venue names otherwise match anywhere.
+       Try a few phrasings in turn — venue names often only resolve with a
+       city appended (or without the Tehran viewbox preference). */
     const CITIES = ['تهران', 'کرج', 'مشهد', 'اصفهان', 'شیراز', 'تبریز', 'قم', 'یزد', 'کیش', 'قشم', 'رشت', 'رامسر', 'ساری', 'گرگان', 'اهواز', 'کرمان', 'بندرعباس', 'لاهیجان', 'تنکابن', 'چالوس', 'نوشهر', 'بابلسر', 'آمل', 'بابل', 'زنجان', 'ارومیه', 'اردبیل', 'همدان', 'کرمانشاه', 'خرم‌آباد', 'اراک', 'قزوین', 'سمنان', 'بوشهر', 'بیرجند', 'زاهدان', 'antehran', 'tehran'];
-    const q = CITIES.some((c) => text.includes(c)) ? text : text + '، تهران';
-    const res = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ir&viewbox=51.0,35.95,51.9,35.4&accept-language=fa&q=' + encodeURIComponent(q));
-    if (!res.ok) return null;
-    const arr = await res.json();
-    return arr && arr[0] ? { lat: parseFloat(arr[0].lat), lng: parseFloat(arr[0].lon) } : null;
+    const hasCity = CITIES.some((c) => text.includes(c));
+    const queries = [];
+    const pushQ = (q) => { if (q && !queries.includes(q)) queries.push(q); };
+    if (!hasCity) pushQ(text + '، تهران');
+    pushQ(text);
+    pushQ(text + '، ایران');
+    for (let i = 0; i < queries.length; i++) {
+      try {
+        const res = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ir&viewbox=51.0,35.95,51.9,35.4&accept-language=fa&q=' + encodeURIComponent(queries[i]));
+        if (res.ok) {
+          const arr = await res.json();
+          if (arr && arr[0]) return { lat: parseFloat(arr[0].lat), lng: parseFloat(arr[0].lon) };
+        }
+      } catch (e) { /* try next phrasing */ }
+      if (i < queries.length - 1) await new Promise((r) => setTimeout(r, 350));
+    }
+    return null;
   }
   async function geocodeMissing(force) {
     if (geocoding || !mapInstance) return;
@@ -1680,22 +1696,33 @@
     }
     geocoding = true;
     if (geoBtn) geoBtn.disabled = true;
+    mapFitted = true; /* keep the default Tehran view; pins appear progressively */
+    const progressWrap = $('#mapProgressWrap'), progressBar = $('#mapProgressBar');
+    if (progressWrap) progressWrap.classList.remove('hidden');
+    if (progressBar) progressBar.style.width = '0%';
     let okCount = 0, doneCount = 0;
     for (const d of targets) {
       doneCount++;
       status.textContent = isEn()
         ? '🔎 Finding ' + faNum(doneCount) + ' of ' + faNum(targets.length) + ' — ' + d.location + '…'
         : '🔎 ' + faNum(doneCount) + ' از ' + faNum(targets.length) + ' مکان — ' + d.location + '…';
+      if (progressBar) progressBar.style.width = Math.round((doneCount / targets.length) * 100) + '%';
       try {
         const hit = await geocodeLocation(d.location.trim());
-        if (hit) { d.lat = hit.lat; d.lng = hit.lng; d.geoFail = false; okCount++; }
+        if (hit) {
+          d.lat = hit.lat; d.lng = hit.lng; d.geoFail = false; okCount++;
+          syncToRemote('updateDate', { date: d }); /* partner gets coords too */
+        }
         else d.geoFail = true;
       } catch (e) { d.geoFail = true; }
       saveState(false);
+      renderMap(); /* pins pop in as they are found instead of all-at-once */
       await new Promise((r) => setTimeout(r, 450)); /* Nominatim usage policy: ≤1 req/s */
     }
     geocoding = false;
     if (geoBtn) geoBtn.disabled = false;
+    if (progressWrap) progressWrap.classList.add('hidden');
+    if (progressBar) progressBar.style.width = '0%';
     status.textContent = '';
     renderMap();
     if (okCount) toast(faNum(okCount) + ' مکان روی نقشه پیدا شد 🗺️');
