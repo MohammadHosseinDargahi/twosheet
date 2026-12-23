@@ -2696,14 +2696,15 @@
     currentQueueIds = sorted.map((s) => s.id);
     $('#musicList').innerHTML = sorted.length ? sorted.map((s) => {
       const platform = musicPlatform(s.url);
-      return '<div class="song-row flex items-center gap-2 bg-warm-50 border border-warm-200 rounded-xl p-3" data-song-row="' + esc(s.id) + '" draggable="true">' +
+      return '<div class="song-row flex flex-wrap items-center gap-2 bg-warm-50 border border-warm-200 rounded-xl p-3" data-song-row="' + esc(s.id) + '" draggable="true">' +
         '<span class="song-drag-handle shrink-0 grid place-items-center w-8 h-10 text-warm-400 select-none" title="' + esc(t('بکشید برای جابه‌جایی', 'Drag to reorder')) + '" aria-hidden="true"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>' +
         '<span class="w-11 h-11 shrink-0 grid place-items-center rounded-full text-white" style="background:#758C62">' +
           '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg></span>' +
-        '<div class="flex-1 min-w-0">' +
+        '<div class="flex-1 min-w-[130px]">' +
           '<div class="font-semibold text-sm text-warm-800 truncate">' + esc(s.title) + (s.artist ? ' <span class="font-normal text-warm-500">· ' + esc(s.artist) + '</span>' : '') + '</div>' +
           '<div class="text-xs text-warm-500 truncate">' + esc(platform) + ' · ' + esc(actorLabel(s.actor)) + ' · 📅 ' + esc(fmtJalaliShort(s.createdAt)) + (s.folderId && folderById(s.folderId) ? ' · 📁 ' + esc(folderNameOf(s.folderId)) : '') + (s.note ? ' · “' + esc(s.note) + '”' : '') + '</div>' +
         '</div>' +
+        '<div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">' +
         '<span class="flex flex-col gap-1 shrink-0">' +
           '<button type="button" data-move-song="' + esc(s.id) + '" data-dir="-1" class="w-10 h-9 grid place-items-center rounded-lg nav-item text-sm font-bold" aria-label="' + esc(t('بالا', 'Up')) + '" title="' + esc(t('بالا', 'Up')) + '">↑</button>' +
           '<button type="button" data-move-song="' + esc(s.id) + '" data-dir="1" class="w-10 h-9 grid place-items-center rounded-lg nav-item text-sm font-bold" aria-label="' + esc(t('پایین', 'Down')) + '" title="' + esc(t('پایین', 'Down')) + '">↓</button>' +
@@ -2715,7 +2716,7 @@
         '<a href="' + esc(s.url) + '" target="_blank" rel="noopener" class="w-10 h-10 grid place-items-center rounded-lg nav-item shrink-0" aria-label="' + esc(t('بازکردن لینک', 'Open link')) + '">' + SVG_ICONS.link + '</a>' +
         '<button type="button" data-edit-song="' + esc(s.id) + '" class="w-10 h-10 grid place-items-center rounded-lg nav-item shrink-0" aria-label="' + esc(t('ویرایش', 'Edit')) + '">' + SVG_ICONS.edit + '</button>' +
         '<button type="button" data-del-song="' + esc(s.id) + '" class="w-10 h-10 grid place-items-center rounded-lg nav-item hover:!bg-red-50 shrink-0" aria-label="' + esc(t('حذف', 'Delete')) + '">' + SVG_ICONS.trash + '</button>' +
-      '</div>';
+        '</div></div>';
     }).join('') : '<p class="text-center text-sm text-warm-400 py-8">' + t('این پوشه خالی است 📁', 'This folder is empty 📁') + '</p>';
     const emptyEl = $('#musicEmpty');
     if (emptyEl) emptyEl.classList.toggle('hidden', state.music.length > 0);

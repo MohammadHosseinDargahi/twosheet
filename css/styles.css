@@ -82,6 +82,7 @@
 :root[data-theme="vivid"] #wheelWrap svg path{ fill:#E63385; }
 html{ scroll-behavior:smooth; }
 body{ overflow-x:clip; }
+img,video,iframe{ max-width:100%; }
 /* Mobile browser chrome (URL bar) resizing: prefer dvh where supported */
 @supports (height:100dvh){
   .modal .modal-panel{ max-height:94dvh; }
