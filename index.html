@@ -38,7 +38,7 @@ tailwind.config = {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="./css/styles.css?v=19">
+<link rel="stylesheet" href="./css/styles.css?v=21">
 </head>
 
 <body class="font-vazir min-h-screen pb-24 md:pb-10">
@@ -547,13 +547,22 @@ tailwind.config = {
     <div class="flex flex-wrap items-center gap-2">
       <h1 class="text-2xl md:text-3xl font-semibold text-warm-800">🎵 آهنگ ما</h1>
       <span id="musicCount" class="text-xs font-semibold bg-azure-100 text-azure-600 px-3 py-1.5 rounded-full">۰ آهنگ</span>
-      <div class="ms-auto">
+      <div class="ms-auto flex gap-2">
+        <button type="button" id="btnUploadSong" class="btn btn-secondary px-4 h-11 text-sm">📁 آپلود از دستگاه</button>
         <button type="button" id="btnAddSong" class="btn btn-primary px-4 h-11 text-sm">＋ افزودن آهنگ</button>
       </div>
     </div>
 
     <div id="musicPlayerCard" class="mt-4 rounded-modal2 border border-azure-200 shadow-medium p-5 md:p-6" style="background:linear-gradient(120deg,#F3F5EE 0%,#E7ECDC 55%,#DCE8D2 100%)">
       <div id="musicPlayer"></div>
+      <audio id="playlistAudio" class="hidden w-full mt-4" controls preload="none"></audio>
+      <div id="playlistControls" class="hidden flex flex-wrap items-center justify-center gap-2 mt-4">
+        <button type="button" id="btnPrevSong" class="btn btn-secondary px-4 h-11 text-sm">⏮ قبلی</button>
+        <button type="button" id="btnNextSong" class="btn btn-secondary px-4 h-11 text-sm">بعدی ⏭</button>
+        <button type="button" id="btnShuffle" class="btn btn-secondary px-4 h-11 text-sm">🔀 تصادفی</button>
+        <button type="button" id="btnRepeatMode" class="btn btn-secondary px-4 h-11 text-sm">🔁 تکرار: همه</button>
+      </div>
+      <p class="text-[11px] text-warm-600 text-center mt-3">پخش خودکار آهنگ بعدی برای فایل‌های صوتی و یوتیوب کار می‌کند.</p>
     </div>
 
     <div class="mt-4 paper-card rounded-card p-5">
@@ -1001,6 +1010,14 @@ tailwind.config = {
           <p class="hidden text-xs text-red-500 mt-1" id="mUrlError">یک لینک درست وارد کنید.</p>
         </div>
         <div>
+          <p class="block text-sm font-semibold text-warm-700 mb-1.5">یا فایل صوتی از دستگاه انتخاب کنید</p>
+          <div class="flex items-center gap-3">
+            <label class="btn btn-secondary px-4 h-11 text-sm cursor-pointer shrink-0">📁 انتخاب فایل صوتی<input id="mFileInput" type="file" accept="audio/*,.mp3,.ogg,.wav,.m4a,.aac,.flac" class="hidden"></label>
+            <span id="mFileName" class="text-xs text-warm-500 truncate flex-1"></span>
+          </div>
+          <p class="text-[11px] text-warm-500 mt-1 leading-5">حداکثر ۱۵ مگابایت — روی این دستگاه ذخیره و (اگر شیت وصل است) در درایو آپلود می‌شود تا پارتنر هم بشنود.</p>
+        </div>
+        <div>
           <label for="mActor" class="block text-sm font-semibold text-warm-700 mb-1.5">چه کسی اضافه کرد؟</label>
           <select id="mActor" class="field">
             <option value="me">من</option>
@@ -1025,7 +1042,7 @@ tailwind.config = {
 <div id="toasts" class="fixed z-[300] bottom-20 md:bottom-6 left-4 right-4 sm:right-auto sm:w-80 space-y-2" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="./js/data.js?v=19"></script>
-<script src="./js/app.js?v=19"></script>
+<script src="./js/data.js?v=21"></script>
+<script src="./js/app.js?v=21"></script>
 </body>
 </html>

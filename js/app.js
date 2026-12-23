@@ -131,6 +131,11 @@
     'یک لینک درست وارد کنید.': 'Please enter a valid link.', 'چرا این آهنگ؟ (اختیاری)': 'Why this song? (optional)',
     '💾 ذخیره آهنگ': '💾 Save song', 'نمایش بخش آهنگ در برنامه': 'Show the music section in the app',
     'اگر خاموش کنید، بخش آهنگ از ناوبری و داشبورد پنهان می‌شود؛ داده‌ها پاک نمی‌شوند.': 'When off, the music section hides from navigation and the dashboard; your data is not deleted.',
+    '📁 آپلود از دستگاه': '📁 Upload from device',
+    'یا فایل صوتی از دستگاه انتخاب کنید': 'Or pick an audio file from your device', '📁 انتخاب فایل صوتی': '📁 Choose audio file',
+    'حداکثر ۱۵ مگابایت — روی این دستگاه ذخیره و (اگر شیت وصل است) در درایو آپلود می‌شود تا پارتنر هم بشنود.': 'Up to 15 MB — stored on this device and (if Sheets is connected) uploaded to Drive so your partner can hear it too.',
+    '⏮ قبلی': '⏮ Previous', 'بعدی ⏭': 'Next ⏭', '🔀 تصادفی': '🔀 Shuffle', '🔁 تکرار: همه': '🔁 Repeat: all',
+    'پخش خودکار آهنگ بعدی برای فایل‌های صوتی و یوتیوب کار می‌کند.': 'Auto-next works for audio files and YouTube.',
     'عکس دو نفره صفحه اول': 'Couple photo on the home page', '📸 انتخاب عکس دو نفره': '📸 Choose couple photo',
     'یک عکس مشترک از شما دو نفر — بالای صفحه اول نمایش داده می‌شود. بهتر است صورت‌ها در یک‌سوم بالایی عکس باشند تا برش نخورند.': 'One shared photo of you two — shown at the top of the home page. Faces in the upper third work best so they don’t get cropped.',
     'ما دو نفر ❤️': 'Us two ❤️', 'تغییر عکس دو نفره': 'Change couple photo', 'پیش‌نمایش عکس دو نفره': 'Couple photo preview',
@@ -444,21 +449,34 @@
       document.head.appendChild(script);
     });
   }
+  /* Silent fetch used after uploads/push so local data-URL media gets
+     replaced by the server's Drive URLs. Throws on failure. */
+  async function fetchServerData() {
+    const url = (state.settings.apiUrl || '').trim();
+    if (!url) throw new Error('no url');
+    const data = await jsonpGet(url, { action: 'getAll' });
+    const incoming = data && data.data ? data.data : data;
+    if (!incoming || !Array.isArray(incoming.dates)) throw new Error('invalid response');
+    const localMusicFlags = {};
+    (state.music || []).forEach((s) => { if (s.local) localMusicFlags[s.id] = true; });
+    state.dates = incoming.dates; state.photos = incoming.photos || [];
+    state.goals = incoming.goals || state.goals; state.moods = incoming.moods || {};
+    if (Array.isArray(incoming.wallet)) state.wallet = incoming.wallet;
+    if (Array.isArray(incoming.music)) {
+      state.music = incoming.music.map((s) => localMusicFlags[s.id] ? Object.assign({}, s, { local: true }) : s);
+    }
+    if (incoming.settings) state.settings = Object.assign(state.settings, incoming.settings, { apiUrl: url });
+    saveState(false);
+    return true;
+  }
   async function pullRemote() {
     const url = (state.settings.apiUrl || '').trim();
     if (!url) { toast('اول آدرس Apps Script رو در تنظیمات وارد کنید ⚙️', 'warning'); return; }
     if (!(await confirmDialog('دریافت از سرور؟', 'داده‌های سرور جایگزین داده‌های فعلی مرورگر می‌شود؛ اگر شیت خالی باشد همه‌ی داده‌های فعلی پاک می‌شوند. ادامه می‌دهید؟', 'دریافت کن', 'primary'))) return;
     toast('در حال دریافت از سرور… ☁️', 'info');
     try {
-      const data = await jsonpGet(url, { action: 'getAll' });
-      const incoming = data && data.data ? data.data : data;
-      if (!incoming || !Array.isArray(incoming.dates)) throw new Error('invalid response');
-      state.dates = incoming.dates; state.photos = incoming.photos || [];
-      state.goals = incoming.goals || state.goals; state.moods = incoming.moods || {};
-      if (Array.isArray(incoming.wallet)) state.wallet = incoming.wallet;
-      if (Array.isArray(incoming.music)) state.music = incoming.music;
-      if (incoming.settings) state.settings = Object.assign(state.settings, incoming.settings, { apiUrl: url });
-      saveState(false); renderAll();
+      await fetchServerData();
+      renderAll();
       toast('همگام‌سازی انجام شد ✅', 'success');
     } catch (e) {
       toast('اتصال به سرور ناموفق بود؛ داده‌های محلی دست‌نخورده موندن ⚠️', 'error');
@@ -1900,6 +1918,95 @@
     }
   });
 
+  /* ---------- local audio storage (IndexedDB) ---------- */
+  let pendingAudioFile = null;
+  function idbOpen() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('twosheet-media', 1);
+      req.onupgradeneeded = () => { req.result.createObjectStore('blobs'); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function idbPut(key, blob) {
+    const db = await idbOpen();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('blobs', 'readwrite');
+      tx.objectStore('blobs').put(blob, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  async function idbGet(key) {
+    const db = await idbOpen();
+    return new Promise((resolve, reject) => {
+      const req = db.transaction('blobs', 'readonly').objectStore('blobs').get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function idbDelete(key) {
+    const db = await idbOpen();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('blobs', 'readwrite');
+      tx.objectStore('blobs').delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  async function idbClear() {
+    const db = await idbOpen();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('blobs', 'readwrite');
+      tx.objectStore('blobs').clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  function readFileAsDataURL(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+  /* Attach a device audio file to a song: keep a local IndexedDB copy for
+     instant/offline playback, and (when Sheets is connected) upload to Drive
+     via the backend, then pull the stored lh3 URL back. */
+  async function attachAudioToSong(song, file) {
+    /* IndexedDB is best-effort with a hard timeout: it must never hang the
+       submit. On failure we fall back to storing the data URL itself. */
+    let idbOk = false;
+    try {
+      await Promise.race([
+        idbPut(song.id, file),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('idb timeout')), 2500)),
+      ]);
+      idbOk = true;
+    } catch (e) { /* fall back below */ }
+    song.local = idbOk;
+    if (state.settings.apiUrl) {
+      try {
+        const dataUrl = await readFileAsDataURL(file);
+        const toSend = Object.assign({}, song, { url: dataUrl });
+        delete toSend.local;
+        await fetch(state.settings.apiUrl, {
+          method: 'POST', mode: 'no-cors', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'addSong', song: toSend }),
+        });
+        song.url = dataUrl;
+        await fetchServerData(); /* replaces url with the lh3 Drive URL */
+      } catch (e) {
+        if (!idbOk) { try { song.url = await readFileAsDataURL(file); } catch (e2) { /* ignore */ } }
+      }
+    } else if (!idbOk) {
+      try { song.url = await readFileAsDataURL(file); } catch (e) { /* ignore */ }
+    }
+    saveState(false); /* persist local-only songs too (no apiUrl case) */
+  }
+
   /* ---------- our song / music ---------- */
   let nowPlayingId = '';
   function applyMusicVisibility() {
@@ -1927,9 +2034,10 @@
   function musicEmbed(url) {
     const u = String(url || '');
     const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
-    if (yt) return { kind: 'iframe', src: 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?rel=0' };
+    if (yt) return { kind: 'iframe', src: 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?rel=0&enablejsapi=1' };
     const sp = u.match(/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(track|album|playlist)\/([A-Za-z0-9]+)/);
     if (sp) return { kind: 'iframe', src: 'https://open.spotify.com/embed/' + sp[1] + '/' + sp[2] + '?utm_source=generator' };
+    if (u.indexOf('data:audio/') === 0) return { kind: 'audio', src: u };
     if (/\.(mp3|ogg|wav|m4a)(\?|$)/i.test(u)) return { kind: 'audio', src: u };
     return null;
   }
@@ -1941,6 +2049,8 @@
         '<div class="font-semibold text-warm-800 mt-2">' + esc(t('هنوز آهنگی نداریم', 'No song yet')) + '</div>' +
         '<p class="text-sm text-warm-600 mt-1">' + esc(t('یک آهنگ مشترک اضافه کنید تا اینجا پخش شود.', 'Add a shared song to play it here.')) + '</p>' +
         '<button type="button" data-add-song class="btn btn-primary px-5 h-11 text-sm mt-4">＋ ' + esc(t('افزودن آهنگ', 'Add song')) + '</button></div>';
+      const pa0 = document.getElementById('playlistAudio'); if (pa0) { pa0.pause(); pa0.classList.add('hidden'); }
+      const pc0 = document.getElementById('playlistControls'); if (pc0) pc0.classList.add('hidden');
       return;
     }
     const emb = musicEmbed(song.url);
@@ -1949,7 +2059,7 @@
     if (emb && emb.kind === 'iframe') {
       playerHTML = '<div class="mt-4 rounded-xl overflow-hidden border border-warm-200 shadow-subtle bg-black aspect-video"><iframe class="w-full h-full" src="' + esc(emb.src) + '" title="' + esc(song.title) + '" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
     } else if (emb && emb.kind === 'audio') {
-      playerHTML = '<audio controls preload="none" class="w-full mt-4" src="' + esc(emb.src) + '"></audio>';
+      playerHTML = '<p class="text-xs text-warm-600 mt-3">' + esc(t('از پلیر زیر پخش می‌شود 🎧', 'Playing in the player below 🎧')) + '</p>';
     } else {
       playerHTML = '<div class="mt-4 text-center"><a class="btn btn-primary px-6 h-12 text-sm" href="' + esc(song.url) + '" target="_blank" rel="noopener">▶ ' + esc(t('باز کردن در', 'Open in')) + ' ' + esc(platform) + '</a>' +
         '<p class="text-xs text-warm-500 mt-2">' + esc(t('برای این لینک پخش‌کننده‌ی داخلی نیست؛ در سایت خودش باز می‌شود.', 'No inline player for this link; it opens in its own site.')) + '</p></div>';
@@ -1962,9 +2072,126 @@
       '<h3 class="text-xl font-bold text-warm-800 mt-2 leading-8">' + esc(song.title) + '</h3>' +
       (song.artist ? '<p class="text-sm text-warm-600">' + esc(song.artist) + '</p>' : '') +
       (song.note ? '<p class="text-sm text-warm-600 leading-7 mt-1">“' + esc(song.note) + '”</p>' : '') +
-      '<p class="text-xs text-warm-500 mt-1">' + esc(actorLabel(song.actor)) + ' · 📅 ' + esc(fmtJalaliShort(song.createdAt)) + '</p>' +
+      '<p class="text-xs text-warm-500 mt-1">' + esc(actorLabel(song.actor)) + ' · 📅 ' + esc(fmtJalaliShort(song.createdAt)) + (song.local ? ' · ' + esc(t('روی این دستگاه', 'On this device')) : '') + '</p>' +
       playerHTML;
+    void updateAudioElement(song);
+    updateTransportButtons();
+    const pc2 = document.getElementById('playlistControls');
+    if (pc2) pc2.classList.remove('hidden');
   }
+  /* ---------- playlist transport (auto-next / shuffle / repeat) ---------- */
+  let shuffleOn = false, repeatMode = 'all'; /* repeatMode: 'off' | 'all' | 'one' */
+  const localObjectUrls = {};
+  async function songPlaybackSrc(song) {
+    if (song.local) {
+      if (localObjectUrls[song.id]) return localObjectUrls[song.id];
+      try {
+        const blob = await Promise.race([
+          idbGet(song.id),
+          new Promise((res) => setTimeout(() => res(null), 2000)),
+        ]);
+        if (blob) {
+          const u = URL.createObjectURL(blob);
+          localObjectUrls[song.id] = u;
+          return u;
+        }
+      } catch (e) { /* fall through to the remote URL */ }
+    }
+    return song.url || '';
+  }
+  async function updateAudioElement(song) {
+    const a = document.getElementById('playlistAudio');
+    if (!a) return;
+    if (!song) { a.classList.add('hidden'); return; }
+    const emb = musicEmbed(song.url);
+    const isAudio = song.local || (emb && emb.kind === 'audio');
+    if (!isAudio) { a.classList.add('hidden'); return; }
+    const src = await songPlaybackSrc(song);
+    if (!src) { a.classList.add('hidden'); return; }
+    if (a.dataset.songId !== song.id) { a.src = src; a.dataset.songId = song.id; }
+    a.classList.remove('hidden');
+  }
+  function playlistOrder() {
+    return [...(state.music || [])].sort((a, b) => ((b.createdAt || '') < (a.createdAt || '') ? -1 : 1));
+  }
+  async function playSongById(id, autoplay) {
+    nowPlayingId = id;
+    await renderMusicPlayer();
+    if (autoplay) {
+      const a = document.getElementById('playlistAudio');
+      if (a && !a.classList.contains('hidden')) { try { await a.play(); } catch (e) { /* user can press play */ } }
+    }
+  }
+  function advanceSong(dir, auto) {
+    const list = playlistOrder();
+    if (!list.length) return;
+    const cur = currentSong();
+    let idx = list.findIndex((s) => cur && s.id === cur.id);
+    if (auto && repeatMode === 'one') {
+      const a = document.getElementById('playlistAudio');
+      if (a && !a.classList.contains('hidden')) { a.currentTime = 0; a.play().catch(() => {}); }
+      else playSongById(cur.id, true); /* restart embedded player */
+      return;
+    }
+    if (shuffleOn && list.length > 1) {
+      let n = idx;
+      while (n === idx) n = Math.floor(Math.random() * list.length);
+      playSongById(list[n].id, true);
+      return;
+    }
+    let n = idx + dir;
+    if (n >= list.length) {
+      if (auto && repeatMode !== 'all') {
+        const a = document.getElementById('playlistAudio');
+        if (a) a.pause();
+        return;
+      }
+      n = 0;
+    }
+    if (n < 0) n = list.length - 1;
+    playSongById(list[n].id, true);
+  }
+  function updateTransportButtons() {
+    const sh = document.getElementById('btnShuffle');
+    if (sh) {
+      sh.textContent = '🔀 ' + t(shuffleOn ? 'تصادفی: روشن' : 'تصادفی: خاموش', shuffleOn ? 'Shuffle: on' : 'Shuffle: off');
+      sh.style.background = shuffleOn ? 'var(--brand-500)' : '';
+      sh.style.color = shuffleOn ? '#fff' : '';
+      sh.style.borderColor = shuffleOn ? 'var(--brand-500)' : '';
+    }
+    const rp = document.getElementById('btnRepeatMode');
+    if (rp) {
+      const lbl = repeatMode === 'one' ? t('تکرار: یکی', 'Repeat: one') : repeatMode === 'all' ? t('تکرار: همه', 'Repeat: all') : t('تکرار: خاموش', 'Repeat: off');
+      rp.textContent = '🔁 ' + lbl;
+      const active = repeatMode !== 'off';
+      rp.style.background = active ? 'var(--brand-500)' : '';
+      rp.style.color = active ? '#fff' : '';
+      rp.style.borderColor = active ? 'var(--brand-500)' : '';
+    }
+  }
+  const btnPrevSong = document.getElementById('btnPrevSong');
+  if (btnPrevSong) btnPrevSong.addEventListener('click', () => advanceSong(-1, false));
+  const btnNextSong = document.getElementById('btnNextSong');
+  if (btnNextSong) btnNextSong.addEventListener('click', () => advanceSong(1, false));
+  const btnShuffle = document.getElementById('btnShuffle');
+  if (btnShuffle) btnShuffle.addEventListener('click', () => { shuffleOn = !shuffleOn; updateTransportButtons(); });
+  const btnRepeatMode = document.getElementById('btnRepeatMode');
+  if (btnRepeatMode) btnRepeatMode.addEventListener('click', () => {
+    repeatMode = repeatMode === 'off' ? 'all' : repeatMode === 'all' ? 'one' : 'off';
+    updateTransportButtons();
+  });
+  const playlistAudioEl = document.getElementById('playlistAudio');
+  if (playlistAudioEl) playlistAudioEl.addEventListener('ended', () => advanceSong(1, true));
+  /* YouTube embed end-of-video (info === 0) drives auto-next/repeat too.
+     Spotify embeds expose no ended event to the parent page. */
+  window.addEventListener('message', (e) => {
+    if (!/youtube(-nocookie)?\.com/.test(e.origin || '')) return;
+    try {
+      const data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+      if (data && data.event === 'onStateChange' && data.info === 0) advanceSong(1, true);
+    } catch (err) { /* ignore non-JSON messages */ }
+  });
+
   function renderMusicSummary() {
     const titleEl = $('#dashMusicTitle'), subEl = $('#dashMusicSub');
     if (!titleEl) return;
@@ -2019,6 +2246,9 @@
     $('#mUrl').value = song ? song.url : '';
     $('#mActor').value = song ? (song.actor || 'both') : 'both';
     $('#mNote').value = song ? (song.note || '') : '';
+    pendingAudioFile = null;
+    const mfName = document.getElementById('mFileName'); if (mfName) mfName.textContent = '';
+    const mfInput = document.getElementById('mFileInput'); if (mfInput) mfInput.value = '';
     $('#mTitle').classList.remove('error'); $('#mTitleError').classList.add('hidden');
     $('#mUrl').classList.remove('error'); $('#mUrlError').classList.add('hidden');
     $('#songForm').dataset.editingId = song ? song.id : '';
@@ -2028,12 +2258,37 @@
   if (btnAddSong) btnAddSong.addEventListener('click', () => openSongModal());
   const btnMusicFirst = document.getElementById('btnMusicFirst');
   if (btnMusicFirst) btnMusicFirst.addEventListener('click', () => openSongModal());
+  const btnUploadSong = document.getElementById('btnUploadSong');
+  if (btnUploadSong) btnUploadSong.addEventListener('click', () => {
+    openSongModal();
+    setTimeout(() => { const fi = document.getElementById('mFileInput'); if (fi) fi.click(); }, 350);
+  });
+  const mFileInput = document.getElementById('mFileInput');
+  if (mFileInput) mFileInput.addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const isAudio = f.type.startsWith('audio/') || /\.(mp3|ogg|wav|m4a|aac|flac)$/i.test(f.name);
+    if (!isAudio) {
+      toast(t('فقط فایل صوتی انتخاب کنید 🎵', 'Please choose an audio file 🎵'), 'warning');
+      e.target.value = '';
+      return;
+    }
+    if (f.size > 15 * 1024 * 1024) {
+      toast(t('حجم فایل بیشتر از ۱۵ مگابایت است 📁', 'File is larger than 15 MB 📁'), 'warning');
+      e.target.value = '';
+      return;
+    }
+    pendingAudioFile = f;
+    const fnEl = document.getElementById('mFileName');
+    if (fnEl) fnEl.textContent = f.name;
+    const titleEl = document.getElementById('mTitle');
+    if (titleEl && !titleEl.value.trim()) titleEl.value = f.name.replace(/\.[^.]+$/, '');
+  });
   document.addEventListener('click', async (e) => {
     if (e.target.closest('[data-add-song]')) { openSongModal(); return; }
     const play = e.target.closest('[data-play-song]');
     if (play) {
-      nowPlayingId = play.dataset.playSong;
-      renderMusic();
+      playSongById(play.dataset.playSong, true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -2050,6 +2305,8 @@
       const s = (state.music || []).find((x) => x.id === del.dataset.delSong);
       if (!s) return;
       if (await confirmDialog(t('حذف آهنگ؟', 'Delete song?'), '«' + s.title + '» ' + t('حذف شود؟', 'will be removed.'))) {
+        try { await idbDelete(s.id); } catch (e) { /* best effort */ }
+        if (localObjectUrls[s.id]) { URL.revokeObjectURL(localObjectUrls[s.id]); delete localObjectUrls[s.id]; }
         state.music = state.music.filter((x) => x.id !== s.id);
         if (nowPlayingId === s.id) nowPlayingId = '';
         saveState('deleteSong', { id: s.id });
@@ -2058,12 +2315,13 @@
       }
     }
   });
-  $('#songForm').addEventListener('submit', (e) => {
+  $('#songForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const title = $('#mTitle').value.trim();
     const url = $('#mUrl').value.trim();
     let urlOk = false;
-    try { urlOk = /^https?:$/.test(new URL(url).protocol); } catch (err) { urlOk = false; }
+    if (pendingAudioFile) urlOk = true;
+    else { try { urlOk = /^https?:$/.test(new URL(url).protocol); } catch (err) { urlOk = false; } }
     $('#mTitle').classList.toggle('error', !title);
     $('#mTitleError').classList.toggle('hidden', !!title);
     $('#mUrl').classList.toggle('error', !urlOk);
@@ -2081,14 +2339,16 @@
     if (editingId) {
       const s = state.music.find((x) => x.id === editingId);
       if (s) Object.assign(s, payload);
-      saveState('updateSong', { song: s });
+      if (pendingAudioFile && s) { await attachAudioToSong(s, pendingAudioFile); pendingAudioFile = null; }
+      else saveState('updateSong', { song: s });
       closeModal('songModal'); renderMusic();
       toast(t('آهنگ به‌روز شد 🎵', 'Song updated 🎵'));
     } else {
       const song = Object.assign({ id: uid('song'), createdAt: todayISO(), featured: !state.music.length }, payload);
       state.music.unshift(song);
       if (song.featured) nowPlayingId = song.id;
-      saveState('addSong', { song });
+      if (pendingAudioFile) { await attachAudioToSong(song, pendingAudioFile); pendingAudioFile = null; const fn2 = document.getElementById('mFileName'); if (fn2) fn2.textContent = ''; }
+      else saveState('addSong', { song });
       closeModal('songModal'); renderMusic();
       toast(t('آهنگ ذخیره شد 🎵', 'Song saved 🎵'));
     }
@@ -2190,8 +2450,19 @@
     for (const g of state.goals) { if (await send('addGoal', { goal: g })) total++; await new Promise((r) => setTimeout(r, 60)); }
     for (const [date, moods] of Object.entries(state.moods || {})) { if (await send('setMood', { date, moods })) total++; await new Promise((r) => setTimeout(r, 60)); }
     for (const tx of state.wallet || []) { if (await send('addTransaction', { transaction: tx })) total++; await new Promise((r) => setTimeout(r, 60)); }
-    for (const song of state.music || []) { if (await send('addSong', { song })) total++; await new Promise((r) => setTimeout(r, 60)); }
+    for (const song of state.music || []) {
+      let toSend = song;
+      if (song.local && (!song.url || song.url.indexOf('data:') === 0)) {
+        try {
+          const blob = await idbGet(song.id);
+          if (blob) toSend = Object.assign({}, song, { url: await readFileAsDataURL(blob) });
+        } catch (e) { /* keep the metadata-only row */ }
+      }
+      if (await send('addSong', { song: toSend })) total++;
+      await new Promise((r) => setTimeout(r, 60));
+    }
     await send('saveSettings', { settings: state.settings });
+    try { await fetchServerData(); renderAll(); } catch (e) { /* local copies stay playable */ }
     toast(isEn() ? faNum(total) + ' items sent to your Google Sheet ✅' : faNum(total) + ' مورد به Google Sheets ارسال شد ✅');
   }
   $('#btnPushAll').addEventListener('click', pushAllToRemote);
@@ -2199,6 +2470,7 @@
   function clearAllLocalData() {
     state.dates = []; state.photos = []; state.goals = []; state.moods = {}; state.spins = []; state.wallet = []; state.music = [];
     state.settings.coverPhotoId = '';
+    idbClear().catch(() => {});
     saveState(false); renderAll();
   }
   /* couple cover photo inputs (hero button + settings) */

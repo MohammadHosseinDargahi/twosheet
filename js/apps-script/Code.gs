@@ -119,16 +119,19 @@ function deleteById_(sh, id) {
   if (row > 0) sh.deleteRow(row);
 }
 
-/** Save a base64 data URL to Drive and return its public view URL. */
-function saveImageToDrive_(dataUrl, nameHint) {
-  const m = String(dataUrl).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.*)$/);
+/** Save a base64 data URL (image or audio) to Drive and return its
+ *  public lh3 image/audio URL. */
+function saveMediaToDrive_(dataUrl, nameHint) {
+  const m = String(dataUrl).match(/^data:((?:image|audio)\/[a-zA-Z0-9.+-]+);base64,(.*)$/);
   if (!m) return dataUrl; // already a URL
   const mime = m[1];
   const bytes = Utilities.base64Decode(m[2]);
-  const ext = mime.split('/')[1].replace('jpeg', 'jpg');
-  const filename = (nameHint || 'photo') + '.' + ext;
-  const folders = DriveApp.getFoldersByName(DRIVE_FOLDER_NAME);
-  const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(DRIVE_FOLDER_NAME);
+  const kind = mime.split('/')[0];
+  const ext = mime.split('/')[1].replace('jpeg', 'jpg').replace('x-wav', 'wav').replace('mpeg', 'mp3');
+  const filename = (nameHint || 'media') + '.' + ext;
+  const folderName = kind === 'audio' ? 'TwoSheet Music' : DRIVE_FOLDER_NAME;
+  const folders = DriveApp.getFoldersByName(folderName);
+  const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
   /* Reuse an existing file with the same name+size (re-sending everything
      must not pile up duplicate Drive copies of the same photo). */
   const existing = folder.getFilesByName(filename);
@@ -226,7 +229,7 @@ function handle_(payload) {
     case 'addDate':
     case 'updateDate': {
       const d = Object.assign({}, payload.date);
-      if (d.image && String(d.image).indexOf('data:') === 0) d.image = saveImageToDrive_(d.image, d.id || 'date');
+      if (d.image && String(d.image).indexOf('data:') === 0) d.image = saveMediaToDrive_(d.image, d.id || 'date');
       upsert_(datesSh, d, HEADERS.Dates);
       return { ok: true };
     }
@@ -236,7 +239,7 @@ function handle_(payload) {
 
     case 'addPhoto': {
       const p = Object.assign({}, payload.photo);
-      if (p.image && String(p.image).indexOf('data:') === 0) p.image = saveImageToDrive_(p.image, p.id || 'photo');
+      if (p.image && String(p.image).indexOf('data:') === 0) p.image = saveMediaToDrive_(p.image, p.id || 'photo');
       upsert_(photosSh, p, HEADERS.Photos);
       return { ok: true };
     }
@@ -290,6 +293,7 @@ function handle_(payload) {
     case 'addSong':
     case 'updateSong': {
       const song = Object.assign({}, payload.song);
+      if (song.url && String(song.url).indexOf('data:') === 0) song.url = saveMediaToDrive_(song.url, song.id || 'song');
       if (song.featured) {
         const vals = musicSh.getDataRange().getValues();
         for (let i = 1; i < vals.length; i++) {
