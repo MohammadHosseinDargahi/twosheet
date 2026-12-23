@@ -10,6 +10,7 @@
  *   Photos   id | caption | dateId | image | createdAt
  *   Goals    id | title | percent | emoji
  *   Moods    date | me | partner
+ *   Wallet   id | type (credit/debit) | amount | reason | note | actor | createdAt
  *   Settings key | value
  *   Spins    dateId | title | at
  *
@@ -151,6 +152,7 @@ const HEADERS = {
   Photos: ['id', 'caption', 'dateId', 'image', 'createdAt'],
   Goals: ['id', 'title', 'percent', 'emoji'],
   Moods: ['date', 'me', 'partner'],
+  Wallet: ['id', 'type', 'amount', 'reason', 'note', 'actor', 'createdAt'],
   Settings: ['key', 'value'],
   Spins: ['dateId', 'title', 'at'],
 };
@@ -187,13 +189,18 @@ function getAll_() {
     const prev = moods[key] || { me: null, partner: null };
     moods[key] = { me: r.me || prev.me, partner: r.partner || prev.partner };
   });
+  const wallet = rowsAsObjects_(sheet_('Wallet', HEADERS.Wallet)).map((t) => ({
+    id: String(t.id), type: t.type || 'credit', amount: Number(t.amount || 0),
+    reason: t.reason || '', note: t.note || '', actor: t.actor || 'both',
+    createdAt: cellDateString_(t.createdAt),
+  }));
   const settings = {};
   rowsAsObjects_(sheet_('Settings', HEADERS.Settings)).forEach((r) => {
     /* Date-like values (startDate) come back as Date cells — normalize to
        yyyy-MM-dd so clients don't receive a full ISO datetime string. */
     settings[String(r.key)] = (r.value instanceof Date) ? cellDateString_(r.value) : r.value;
   });
-  return { ok: true, data: { dates, photos, goals, moods, settings } };
+  return { ok: true, data: { dates, photos, goals, moods, wallet, settings } };
 }
 
 function handle_(payload) {
@@ -202,6 +209,7 @@ function handle_(payload) {
   const datesSh = sheet_('Dates', HEADERS.Dates);
   const photosSh = sheet_('Photos', HEADERS.Photos);
   const goalsSh = sheet_('Goals', HEADERS.Goals);
+  const walletSh = sheet_('Wallet', HEADERS.Wallet);
 
   switch (action) {
     case 'getAll':
@@ -263,6 +271,13 @@ function handle_(payload) {
       }
       return { ok: true };
     }
+
+    case 'addTransaction':
+      upsert_(walletSh, payload.transaction, HEADERS.Wallet);
+      return { ok: true };
+    case 'deleteTransaction':
+      deleteById_(walletSh, payload.id);
+      return { ok: true };
 
     case 'saveSettings': {
       const sh = sheet_('Settings', HEADERS.Settings);

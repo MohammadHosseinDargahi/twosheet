@@ -38,7 +38,7 @@ tailwind.config = {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="./css/styles.css?v=15">
+<link rel="stylesheet" href="./css/styles.css?v=16">
 </head>
 
 <body class="font-vazir min-h-screen pb-24 md:pb-10">
@@ -58,6 +58,7 @@ tailwind.config = {
       <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="wheel"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3v6.8M12 14.2V21M3 12h6.8M14.2 12H21M5.6 5.6l4.7 4.7M13.7 13.7l4.7 4.7M18.4 5.6l-4.7 4.7M10.3 13.7l-4.7 4.7"/></svg>گردونه</button>
       <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="calendar"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>تقویم</button>
       <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="map"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.75V15m6-6v8.25m.503-13.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.159.69.159 1.006 0l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252m-.006 13.5L3 19.248v-16.5l.497.248m6 13.5l6 3v-16.5l-6-3"/></svg>نقشه</button>
+      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="wallet"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8.25c0-2.485-2.015-4.5-4.5-4.5-1.931 0-3.597 1.126-4.309 2.804-.712-1.678-2.378-2.804-4.309-2.804C5.397 3.75 3.382 5.765 3.382 8.25c0 7.22 9.618 12.75 9.618 12.75s9.618-5.53 9.618-12.75z"/></svg>حساب</button>
     </nav>
 
     <div class="flex items-center gap-1 ms-auto md:ms-0">
@@ -154,6 +155,17 @@ tailwind.config = {
           <div id="recommendChips" class="flex flex-wrap gap-2 mt-3"></div>
         </div>
       </div>
+    </div>
+
+    <!-- Kisses wallet summary -->
+    <div data-goto="wallet" class="mt-4 paper-card rounded-card p-5 flex items-center gap-4 cursor-pointer card-hover" role="button" tabindex="0" aria-label="حساب بوسه ما">
+      <span class="w-14 h-14 rounded-full grid place-items-center text-3xl shrink-0 shadow-subtle" style="background:#F4E3D6" aria-hidden="true">💋</span>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-semibold text-warm-700">حساب بوسه ما</div>
+        <div class="text-2xl font-bold text-warm-800 leading-tight"><span id="dashWalletBalance" class="en">۰</span> <span class="text-sm font-medium text-warm-500">بوسه</span></div>
+        <div id="dashWalletSub" class="text-xs text-warm-500 mt-0.5">—</div>
+      </div>
+      <span class="text-brand-500 text-2xl shrink-0" aria-hidden="true">‹</span>
     </div>
 
     <!-- Mood + Goals -->
@@ -468,6 +480,51 @@ tailwind.config = {
     </div>
   </section>
 
+  <!-- ======= VIEW: Kisses Wallet ======= -->
+  <section id="view-wallet" class="view hidden">
+    <h1 class="text-2xl md:text-3xl font-semibold text-warm-800">💋 حساب بوسه ما</h1>
+
+    <div class="mt-4 rounded-modal2 border border-brand-200 shadow-medium p-6 md:p-8 text-center relative overflow-hidden" style="background:linear-gradient(120deg,#F7E8DD 0%,#EFC9BB 55%,#E3B09C 100%)">
+      <div class="text-5xl" aria-hidden="true">💋</div>
+      <div class="text-sm font-semibold text-[#7E5546] mt-2">موجودی فعلی</div>
+      <div class="text-5xl md:text-6xl font-bold text-[#5C3428] leading-tight mt-1"><span id="walletBalance" class="en">۰</span></div>
+      <div class="text-sm text-[#7E5546]">بوسه</div>
+      <div class="grid grid-cols-3 gap-2 mt-5 max-w-md mx-auto">
+        <div class="bg-white/60 backdrop-blur rounded-xl py-2.5 px-1 border border-white/60"><div class="font-bold text-warm-800 en" id="walletEarnedMonth">۰</div><div class="text-[11px] text-warm-600">دریافتی این ماه</div></div>
+        <div class="bg-white/60 backdrop-blur rounded-xl py-2.5 px-1 border border-white/60"><div class="font-bold text-warm-800 en" id="walletSpentMonth">۰</div><div class="text-[11px] text-warm-600">برداشت این ماه</div></div>
+        <div class="bg-white/60 backdrop-blur rounded-xl py-2.5 px-1 border border-white/60"><div class="font-bold text-warm-800 en" id="walletCount">۰</div><div class="text-[11px] text-warm-600">تعداد تراکنش</div></div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-2 mt-5">
+        <button type="button" id="btnWalletCredit" class="btn px-6 h-12 text-sm text-white shadow-medium" style="background:#758C62">＋ شارژ حساب</button>
+        <button type="button" id="btnWalletDebit" class="btn btn-primary px-6 h-12 text-sm shadow-medium">－ برداشت از حساب</button>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4 mt-4">
+      <div class="paper-card rounded-card p-5">
+        <h2 class="font-semibold text-warm-800">شارژ سریع 💚</h2>
+        <p class="text-xs text-warm-500 mt-0.5">کارهای خوب، بوسه می‌آورد</p>
+        <div id="presetCredit" class="flex flex-wrap gap-2 mt-3"></div>
+      </div>
+      <div class="paper-card rounded-card p-5">
+        <h2 class="font-semibold text-warm-800">برداشت سریع ❤️</h2>
+        <p class="text-xs text-warm-500 mt-0.5">خستگی در کنیم، بوسه خرج کنیم</p>
+        <div id="presetDebit" class="flex flex-wrap gap-2 mt-3"></div>
+      </div>
+    </div>
+
+    <div class="mt-4 paper-card rounded-card p-5">
+      <h2 class="font-semibold text-warm-800 text-lg">تاریخچه تراکنش‌ها</h2>
+      <div id="walletList" class="mt-3 space-y-2"></div>
+      <div id="walletEmpty" class="hidden text-center py-10">
+        <div class="text-5xl" aria-hidden="true">💋</div>
+        <h3 class="font-semibold text-warm-700 mt-3">هنوز تراکنشی ثبت نشده</h3>
+        <p class="text-sm text-warm-500 mt-1">اولین شارژ را با یک کار خوب ثبت کنید 💋</p>
+        <button type="button" id="btnWalletFirst" class="btn btn-primary px-5 h-11 text-sm mt-4">＋ اولین شارژ</button>
+      </div>
+    </div>
+  </section>
+
   <footer class="text-center text-xs text-warm-500 mt-12 pb-4">
     ساخته‌شده با ❤️ برای دو نفر
   </footer>
@@ -475,7 +532,7 @@ tailwind.config = {
 
 <!-- ======= Bottom Nav (mobile) ======= -->
 <nav class="md:hidden fixed bottom-0 inset-x-0 z-[100] bg-white/95 backdrop-blur border-t border-warm-200 shadow-[0_-4px_16px_rgba(0,0,0,.08)]" style="padding-bottom:env(safe-area-inset-bottom)" aria-label="ناوبری موبایل">
-  <div class="grid grid-cols-7 h-[68px] items-center px-1">
+  <div class="grid grid-cols-8 h-[68px] items-center px-1">
     <button type="button" class="view-navlink nav-item flex flex-col items-center gap-1 rounded-xl py-1.5" data-view="dashboard" aria-label="خانه"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/></svg><span class="text-[9px] leading-none font-medium">خانه</span></button>
     <button type="button" class="view-navlink nav-item flex flex-col items-center gap-1 rounded-xl py-1.5" data-view="dates" aria-label="قرارها"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg><span class="text-[9px] leading-none font-medium">قرارها</span></button>
     <button type="button" data-open-date class="justify-self-center w-12 h-12 -mt-6 rounded-full bg-brand-500 text-white shadow-glow grid place-items-center border-4 border-warm-50 active:scale-95 transition-transform" aria-label="افزودن قرار جدید"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4.5v15m7.5-7.5h-15"/></svg></button>
@@ -483,6 +540,7 @@ tailwind.config = {
     <button type="button" class="view-navlink nav-item flex flex-col items-center gap-1 rounded-xl py-1.5" data-view="wheel" aria-label="گردونه"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3v6.8M12 14.2V21M3 12h6.8M14.2 12H21M5.6 5.6l4.7 4.7M13.7 13.7l4.7 4.7M18.4 5.6l-4.7 4.7M10.3 13.7l-4.7 4.7"/></svg><span class="text-[9px] leading-none font-medium">گردونه</span></button>
     <button type="button" class="view-navlink nav-item flex flex-col items-center gap-1 rounded-xl py-1.5" data-view="calendar" aria-label="تقویم"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg><span class="text-[9px] leading-none font-medium">تقویم</span></button>
     <button type="button" class="view-navlink nav-item flex flex-col items-center gap-1 rounded-xl py-1.5" data-view="map" aria-label="نقشه"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.75V15m6-6v8.25m.503-13.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.159.69.159 1.006 0l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252m-.006 13.5L3 19.248v-16.5l.497.248m6 13.5l6 3v-16.5l-6-3"/></svg><span class="text-[9px] leading-none font-medium">نقشه</span></button>
+    <button type="button" class="view-navlink nav-item flex flex-col items-center gap-1 rounded-xl py-1.5" data-view="wallet" aria-label="حساب"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8.25c0-2.485-2.015-4.5-4.5-4.5-1.931 0-3.597 1.126-4.309 2.804-.712-1.678-2.378-2.804-4.309-2.804C5.397 3.75 3.382 5.765 3.382 8.25c0 7.22 9.618 12.75 9.618 12.75s9.618-5.53 9.618-12.75z"/></svg><span class="text-[9px] leading-none font-medium">حساب</span></button>
   </div>
 </nav>
 
@@ -813,11 +871,59 @@ tailwind.config = {
   </div>
 </div>
 
+<!-- ======= Modal: Wallet transaction ======= -->
+<div id="walletModal" class="modal hidden fixed inset-0 z-[200]" role="dialog" aria-modal="true" aria-labelledby="walletModalTitle">
+  <div class="absolute inset-0 bg-black/40 modal-backdrop" data-close></div>
+  <div class="relative h-full flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel bg-warm-100 w-full sm:max-w-md max-h-[94vh] overflow-y-auto rounded-t-modal2 sm:rounded-modal2 shadow-x2l p-6 md:p-7">
+      <div class="flex items-center justify-between mb-5">
+        <h2 id="walletModalTitle" class="text-xl font-semibold text-warm-800">ثبت تراکنش</h2>
+        <button type="button" class="w-11 h-11 grid place-items-center rounded-full nav-item text-lg" data-close aria-label="بستن">✕</button>
+      </div>
+      <form id="walletForm" class="space-y-4" novalidate>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="wType" class="block text-sm font-semibold text-warm-700 mb-1.5">نوع تراکنش</label>
+            <select id="wType" class="field">
+              <option value="credit">شارژ</option>
+              <option value="debit">برداشت</option>
+            </select>
+          </div>
+          <div>
+            <label for="wAmount" class="block text-sm font-semibold text-warm-700 mb-1.5">مبلغ (بوسه)</label>
+            <input id="wAmount" class="field en" type="number" min="1" step="1" inputmode="numeric" placeholder="5">
+          </div>
+        </div>
+        <div>
+          <label for="wReason" class="block text-sm font-semibold text-warm-700 mb-1.5">دلیل</label>
+          <input id="wReason" class="field" type="text" placeholder="مثلاً: ساخت قهوه برای تو ☕">
+        </div>
+        <div>
+          <label for="wActor" class="block text-sm font-semibold text-warm-700 mb-1.5">چه کسی؟</label>
+          <select id="wActor" class="field">
+            <option value="me">من</option>
+            <option value="partner">تو</option>
+            <option value="both">هر دو</option>
+          </select>
+        </div>
+        <div>
+          <label for="wNote" class="block text-sm font-semibold text-warm-700 mb-1.5">یادداشت (اختیاری)</label>
+          <input id="wNote" class="field" type="text" placeholder="…">
+        </div>
+        <div class="flex gap-3 justify-end pt-2">
+          <button type="button" class="btn btn-secondary px-5 h-12 text-sm" data-close>لغو</button>
+          <button type="submit" id="walletSubmitBtn" class="btn btn-primary px-6 h-12 text-sm">💋 ثبت در حساب</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <!-- Toasts -->
 <div id="toasts" class="fixed z-[300] bottom-20 md:bottom-6 left-4 right-4 sm:right-auto sm:w-80 space-y-2" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="./js/data.js?v=15"></script>
-<script src="./js/app.js?v=15"></script>
+<script src="./js/data.js?v=16"></script>
+<script src="./js/app.js?v=16"></script>
 </body>
 </html>

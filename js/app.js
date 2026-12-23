@@ -110,6 +110,17 @@
     'فارسی': 'Persian',
     'تم ظاهری': 'Appearance theme', 'گرم و کاغذی': 'Warm & paper', 'زنده و رنگی': 'Vivid & colorful',
     'تم «زنده و رنگی» همان ظاهر قبلی برنامه است؛ هر وقت خواستید برگردید.': '“Vivid & colorful” is the app’s previous look — switch back anytime.',
+    'حساب': 'Account', 'حساب بوسه ما': 'Our Kisses account', 'موجودی فعلی': 'Current balance', 'بوسه': 'kisses',
+    'دریافتی این ماه': 'Earned this month', 'برداشت این ماه': 'Spent this month', 'تعداد تراکنش': 'Transactions',
+    '＋ شارژ حساب': '＋ Add kisses', '－ برداشت از حساب': '－ Withdraw',
+    'شارژ سریع 💚': 'Quick charge 💚', 'کارهای خوب، بوسه می‌آورد': 'Kind acts earn kisses',
+    'برداشت سریع ❤️': 'Quick withdraw ❤️', 'خستگی در کنیم، بوسه خرج کنیم': 'Spend kisses on some pampering',
+    'تاریخچه تراکنش‌ها': 'Transaction history', 'هنوز تراکنشی ثبت نشده': 'No transactions yet',
+    'اولین شارژ را با یک کار خوب ثبت کنید 💋': 'Make your first charge with a kind act 💋',
+    '＋ اولین شارژ': '＋ First charge', 'ثبت تراکنش': 'Add transaction', 'نوع تراکنش': 'Transaction type',
+    'شارژ': 'Charge', 'برداشت': 'Withdraw', 'مبلغ (بوسه)': 'Amount (kisses)', 'دلیل': 'Reason',
+    'چه کسی؟': 'Who?', 'هر دو': 'Both', 'یادداشت (اختیاری)': 'Note (optional)',
+    '💋 ثبت در حساب': '💋 Save to account', '💋 حساب بوسه ما': '💋 Our Kisses Account',
     'عکس دو نفره صفحه اول': 'Couple photo on the home page', '📸 انتخاب عکس دو نفره': '📸 Choose couple photo',
     'یک عکس مشترک از شما دو نفر — بالای صفحه اول نمایش داده می‌شود. بهتر است صورت‌ها در یک‌سوم بالایی عکس باشند تا برش نخورند.': 'One shared photo of you two — shown at the top of the home page. Faces in the upper third work best so they don’t get cropped.',
     'ما دو نفر ❤️': 'Us two ❤️', 'تغییر عکس دو نفره': 'Change couple photo', 'پیش‌نمایش عکس دو نفره': 'Couple photo preview',
@@ -176,6 +187,7 @@
     'همه‌ی قرارها، عکس‌ها، هدف‌ها و حال‌وهواها از این مرورگر پاک می‌شود. تنظیمات شما (اسم‌ها، زبان و آدرس سرور) باقی می‌ماند. توجه: داده‌هایی که قبلاً به Google Sheets فرستاده‌اید در شیت باقی می‌مانند.': 'All dates, photos, goals and moods will be deleted from this browser. Your settings (names, language, server URL) stay. Note: data already sent to Google Sheets stays in the sheet.',
     'همه‌ی داده‌ها پاک شد؛ شروع خالی 🧹': 'All data cleared — fresh start 🧹',
     'عکس دو نفره ذخیره شد 📸': 'Couple photo saved 📸', 'عکس دو نفره حذف شد 🗑️': 'Couple photo removed 🗑️',
+    'موجودی کافی نیست 💋': 'Not enough kisses 💋', 'حذف شد 🗑️': 'Deleted 🗑️',
     'داده‌های سرور جایگزین داده‌های فعلی مرورگر می‌شود؛ اگر شیت خالی باشد همه‌ی داده‌های فعلی پاک می‌شوند. ادامه می‌دهید؟': 'Server data will replace the data currently in this browser; if the sheet is empty, current data will be lost. Continue?',
     'حذف قرار؟': 'Delete this date?', 'حذف عکس؟': 'Delete this photo?', 'حذف هدف؟': 'Delete this goal?',
     'برگرداندن داده نمونه؟': 'Restore sample data?',
@@ -433,6 +445,7 @@
       if (!incoming || !Array.isArray(incoming.dates)) throw new Error('invalid response');
       state.dates = incoming.dates; state.photos = incoming.photos || [];
       state.goals = incoming.goals || state.goals; state.moods = incoming.moods || {};
+      if (Array.isArray(incoming.wallet)) state.wallet = incoming.wallet;
       if (incoming.settings) state.settings = Object.assign(state.settings, incoming.settings, { apiUrl: url });
       saveState(false); renderAll();
       toast('همگام‌سازی انجام شد ✅', 'success');
@@ -921,7 +934,7 @@
     $('#greetingName').textContent = realNames.length ? realNames.join(isEn() ? ' & ' : ' و ') : t('دونفره‌مون!', 'you two!');
     $('#todayLabel').textContent = fmtJalali(todayISO(), true);
     renderHeroCover();
-    renderStats(); renderMoods(); renderGoals(); renderRecommendation();
+    renderStats(); renderWalletSummary(); renderMoods(); renderGoals(); renderRecommendation();
     const recent = datesSortedDesc().filter((d) => d.status === 'done').slice(0, 3);
     $('#recentList').innerHTML = recent.length
       ? recent.map(memoryCardHTML).join('')
@@ -1695,6 +1708,153 @@
   $('#btnGeocodeAll').addEventListener('click', () => geocodeMissing(true));
   $('#btnMapRetry').addEventListener('click', () => location.reload());
 
+  /* ---------- kisses wallet ---------- */
+  const WALLET_PRESETS = {
+    credit: [
+      { reason: 'ساخت قهوه یا چای برای تو', reasonEn: 'Made coffee/tea for you', amount: 3, emoji: '☕' },
+      { reason: 'آشپزی برای تو', reasonEn: 'Cooked for you', amount: 10, emoji: '🍳' },
+      { reason: 'ماساژ دادن', reasonEn: 'Gave a massage', amount: 8, emoji: '💆' },
+      { reason: 'انجام کارهای خانه', reasonEn: 'Did the housework', amount: 5, emoji: '🏠' },
+      { reason: 'خرید گل', reasonEn: 'Bought flowers', amount: 15, emoji: '🌹' },
+      { reason: 'سورپرایز کردن', reasonEn: 'Surprised you', amount: 20, emoji: '🎁' },
+      { reason: 'قرار گذاشتن', reasonEn: 'Planned a date', amount: 5, emoji: '📍' },
+      { reason: 'کمک بدون منت', reasonEn: 'Helped without being asked', amount: 6, emoji: '🤝' },
+    ],
+    debit: [
+      { reason: 'درخواست بغل', reasonEn: 'A hug', amount: 2, emoji: '🤗' },
+      { reason: 'گرفتن ماساژ', reasonEn: 'Getting a massage', amount: 10, emoji: '💆' },
+      { reason: 'انتخاب فیلم امشب', reasonEn: 'Pick tonight’s movie', amount: 8, emoji: '🎬' },
+      { reason: 'انتخاب رستوران', reasonEn: 'Pick the restaurant', amount: 15, emoji: '🍽️' },
+      { reason: 'یک روز کامل انتخاب تو', reasonEn: 'A full day your way', amount: 50, emoji: '👑' },
+      { reason: 'خوابیدن تا دیرتر', reasonEn: 'Sleeping in', amount: 20, emoji: '😴' },
+      { reason: 'خرید یک خوراکی خوشمزه', reasonEn: 'A tasty treat', amount: 6, emoji: '🍰' },
+    ],
+  };
+  function walletBalance() {
+    if (!Array.isArray(state.wallet)) return 0;
+    return state.wallet.reduce((s, tx) => s + (tx.type === 'debit' ? -Number(tx.amount || 0) : Number(tx.amount || 0)), 0);
+  }
+  function actorLabel(a) {
+    if (a === 'partner') return personName(state.settings.partnerName, 'تو', 'You');
+    if (a === 'both') return t('هر دو', 'Both');
+    return personName(state.settings.myName, 'من', 'Me');
+  }
+  function walletMonthSums() {
+    const mk = currentMonthKey(0).key;
+    let earned = 0, spent = 0;
+    (state.wallet || []).forEach((tx) => {
+      if (tx.createdAt && monthKeyOf(tx.createdAt) === mk) {
+        if (tx.type === 'debit') spent += Number(tx.amount || 0); else earned += Number(tx.amount || 0);
+      }
+    });
+    return { earned, spent };
+  }
+  function renderWalletSummary() {
+    const balEl = $('#dashWalletBalance');
+    if (balEl) balEl.textContent = faNum(walletBalance());
+    const sub = $('#dashWalletSub');
+    if (sub) {
+      const { earned, spent } = walletMonthSums();
+      sub.textContent = isEn()
+        ? 'This month: +' + faNum(earned) + ' earned · −' + faNum(spent) + ' spent'
+        : 'این ماه: +' + faNum(earned) + ' بوسه گرفتیم · −' + faNum(spent) + ' خرج کردیم';
+    }
+  }
+  function presetChipHTML(type, p, i) {
+    const isCredit = type === 'credit';
+    return '<button type="button" data-preset="' + type + ':' + i + '" class="chip bg-white border-2 ' + (isCredit ? 'border-azure-200' : 'border-brand-200') + ' text-warm-700 px-3 py-2 rounded-full text-xs font-semibold shadow-subtle">' +
+      p.emoji + ' ' + esc(isEn() ? p.reasonEn : p.reason) +
+      ' <span class="en font-bold" style="color:' + (isCredit ? '#61754F' : '#9E5642') + '">' + (isCredit ? '+' : '−') + faNum(p.amount) + '</span></button>';
+  }
+  function renderWallet() {
+    if (!Array.isArray(state.wallet)) state.wallet = [];
+    const balEl = $('#walletBalance');
+    if (!balEl) return;
+    balEl.textContent = faNum(walletBalance());
+    const { earned, spent } = walletMonthSums();
+    const eEl = $('#walletEarnedMonth'), sEl = $('#walletSpentMonth'), cEl = $('#walletCount');
+    if (eEl) eEl.textContent = faNum(earned);
+    if (sEl) sEl.textContent = faNum(spent);
+    if (cEl) cEl.textContent = faNum(state.wallet.length);
+    const pc = $('#presetCredit'), pd = $('#presetDebit');
+    if (pc) pc.innerHTML = WALLET_PRESETS.credit.map((p, i) => presetChipHTML('credit', p, i)).join('');
+    if (pd) pd.innerHTML = WALLET_PRESETS.debit.map((p, i) => presetChipHTML('debit', p, i)).join('');
+    const sorted = [...state.wallet].sort((a, b) => ((b.createdAt || '') < (a.createdAt || '') ? -1 : 1));
+    $('#walletList').innerHTML = sorted.map((tx) => {
+      const isDebit = tx.type === 'debit';
+      return '<div class="flex items-center gap-3 bg-warm-50 border border-warm-200 rounded-xl p-3">' +
+        '<span class="w-10 h-10 shrink-0 grid place-items-center rounded-full text-lg font-bold en" style="background:' + (isDebit ? '#F4E3D6' : '#E7ECDC') + ';color:' + (isDebit ? '#9E5642' : '#61754F') + '">' + (isDebit ? '−' : '+') + '</span>' +
+        '<div class="flex-1 min-w-0"><div class="font-semibold text-sm text-warm-800 truncate">' + esc(tx.reason || '') + '</div>' +
+        '<div class="text-xs text-warm-500 truncate">' + actorLabel(tx.actor) + ' · 📅 ' + esc(fmtJalaliShort(tx.createdAt)) + (tx.note ? ' · ' + esc(tx.note) : '') + '</div></div>' +
+        '<span class="font-bold en shrink-0" style="color:' + (isDebit ? '#9E5642' : '#61754F') + '">' + (isDebit ? '−' : '+') + faNum(tx.amount) + '</span>' +
+        '<button type="button" data-del-tx="' + esc(tx.id) + '" class="w-10 h-10 grid place-items-center shrink-0 rounded-lg nav-item" aria-label="حذف تراکنش">' + SVG_ICONS.trash + '</button></div>';
+    }).join('');
+    const emptyEl = $('#walletEmpty');
+    if (emptyEl) emptyEl.classList.toggle('hidden', state.wallet.length > 0);
+    renderWalletSummary();
+  }
+  function openWalletModal(type, preset) {
+    $('#walletModalTitle').textContent = type === 'credit' ? t('شارژ حساب 💋', 'Charge the account 💋') : t('برداشت از حساب 💋', 'Withdraw from the account 💋');
+    $('#wType').value = type;
+    $('#wAmount').value = preset ? preset.amount : '';
+    $('#wReason').value = preset ? (isEn() ? preset.reasonEn : preset.reason) : '';
+    $('#wNote').value = '';
+    $('#wActor').value = 'both';
+    openModal('walletModal');
+  }
+  const btnWalletCredit = document.getElementById('btnWalletCredit');
+  if (btnWalletCredit) btnWalletCredit.addEventListener('click', () => openWalletModal('credit'));
+  const btnWalletDebit = document.getElementById('btnWalletDebit');
+  if (btnWalletDebit) btnWalletDebit.addEventListener('click', () => openWalletModal('debit'));
+  const btnWalletFirst = document.getElementById('btnWalletFirst');
+  if (btnWalletFirst) btnWalletFirst.addEventListener('click', () => openWalletModal('credit'));
+  document.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-preset]');
+    if (!chip) return;
+    const [type, idx] = chip.dataset.preset.split(':');
+    openWalletModal(type, WALLET_PRESETS[type][Number(idx)]);
+  });
+  $('#walletForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const type = $('#wType').value;
+    const amount = parseInt($('#wAmount').value, 10);
+    if (!amount || amount < 1) {
+      toast(t('مبلغ را درست وارد کن 💋', 'Enter a valid amount 💋'), 'warning');
+      $('#wAmount').focus();
+      return;
+    }
+    if (type === 'debit' && amount > walletBalance()) {
+      toast('موجودی کافی نیست 💋', 'warning');
+      return;
+    }
+    const reason = $('#wReason').value.trim() || (type === 'credit' ? t('شارژ دستی', 'Manual charge') : t('برداشت دستی', 'Manual withdrawal'));
+    const tx = {
+      id: uid('tx'), type, amount,
+      reason, note: $('#wNote').value.trim(),
+      actor: $('#wActor').value, createdAt: todayISO(),
+    };
+    if (!Array.isArray(state.wallet)) state.wallet = [];
+    state.wallet.unshift(tx);
+    saveState('addTransaction', { transaction: tx });
+    closeModal('walletModal');
+    renderWallet();
+    toast(type === 'credit'
+      ? (isEn() ? '+' + faNum(amount) + ' kisses added 💋' : '+' + faNum(amount) + ' بوسه به حساب اضافه شد 💋')
+      : (isEn() ? '−' + faNum(amount) + ' kisses spent 💋' : '−' + faNum(amount) + ' بوسه از حساب کم شد 💋'));
+  });
+  $('#walletList').addEventListener('click', async (e) => {
+    const del = e.target.closest('[data-del-tx]');
+    if (!del) return;
+    const tx = (state.wallet || []).find((t) => t.id === del.dataset.delTx);
+    if (!tx) return;
+    if (await confirmDialog(t('حذف تراکنش؟', 'Delete transaction?'), '«' + tx.reason + '» ' + t('از تاریخچه حذف شود؟', 'will be removed from history.'))) {
+      state.wallet = state.wallet.filter((t) => t.id !== tx.id);
+      saveState('deleteTransaction', { id: tx.id });
+      renderWallet();
+      toast('حذف شد 🗑️', 'warning');
+    }
+  });
+
   /* ---------- settings ---------- */
   function openSettings() {
     $('#sMyName').value = state.settings.myName || '';
@@ -1774,13 +1934,14 @@
     for (const p of state.photos) { if (await send('addPhoto', { photo: p })) total++; await new Promise((r) => setTimeout(r, 60)); }
     for (const g of state.goals) { if (await send('addGoal', { goal: g })) total++; await new Promise((r) => setTimeout(r, 60)); }
     for (const [date, moods] of Object.entries(state.moods || {})) { if (await send('setMood', { date, moods })) total++; await new Promise((r) => setTimeout(r, 60)); }
+    for (const tx of state.wallet || []) { if (await send('addTransaction', { transaction: tx })) total++; await new Promise((r) => setTimeout(r, 60)); }
     await send('saveSettings', { settings: state.settings });
     toast(isEn() ? faNum(total) + ' items sent to your Google Sheet ✅' : faNum(total) + ' مورد به Google Sheets ارسال شد ✅');
   }
   $('#btnPushAll').addEventListener('click', pushAllToRemote);
   /* ---- setup wizard + welcome ---- */
   function clearAllLocalData() {
-    state.dates = []; state.photos = []; state.goals = []; state.moods = {}; state.spins = [];
+    state.dates = []; state.photos = []; state.goals = []; state.moods = {}; state.spins = []; state.wallet = [];
     state.settings.coverPhotoId = '';
     saveState(false); renderAll();
   }
@@ -1881,7 +2042,7 @@
   if (avatarBtnEl) avatarBtnEl.addEventListener('click', openSettings);
 
   /* ---------- routing ---------- */
-  const VIEWS = ['dashboard', 'dates', 'gallery', 'wheel', 'calendar', 'map'];
+  const VIEWS = ['dashboard', 'dates', 'gallery', 'wheel', 'calendar', 'map', 'wallet'];
   let currentView = 'dashboard';
   let datesFirstRender = true;
   function switchView(name) {
@@ -1901,6 +2062,7 @@
     } else if (name === 'gallery') renderGallery();
     else if (name === 'wheel') { drawWheel(); renderSpinHistory(); }
     else if (name === 'calendar') setCalMode(calMode);
+    else if (name === 'wallet') renderWallet();
     else if (name === 'map') {
       if (initMap()) {
         renderMap();
@@ -1925,6 +2087,7 @@
   if (!state.settings.lang) state.settings.lang = LANG;
   if (!state.settings.theme) state.settings.theme = 'paper';
   if (state.settings.onboarded === undefined) state.settings.onboarded = !wasSeeded;
+  if (!Array.isArray(state.wallet)) state.wallet = [];
   applyLanguage(LANG);
   applyTheme(state.settings.theme);
   $('#myStarLabel').textContent = personName(state.settings.myName, 'من', 'Me');

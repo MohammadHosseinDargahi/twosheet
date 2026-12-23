@@ -61,6 +61,7 @@ Or just open `index.html` in a browser (needs internet for Google Fonts / Tailwi
    | `Photos` | id, caption, dateId, image, createdAt |
    | `Goals` | id, title, percent, emoji |
    | `Moods` | date, me, partner |
+   | `Wallet` | id, type, amount, reason, note, actor, createdAt |
    | `Settings` | key, value |
    | `Spins` | dateId, title, at |
 
@@ -112,6 +113,7 @@ twosheet/
 - **Memory Map:** OpenStreetMap (Leaflet) with emoji pins and rich popups (details,
   directions, edit); coordinates are auto-found from the place name (Iran-biased
   Nominatim) or placed manually by tapping the map; stored in Sheets as `lat`/`lng`
+- **Kisses Wallet 💋:** a shared balance in "kisses" — charge it with kind acts, withdraw for little wishes; monthly stats and a full transaction ledger (synced in the `Wallet` tab)
 - **Settings:** UI language (Persian ⇄ English, full RTL/LTR flip; your content stays
   untouched), appearance theme (Warm paper ⇄ Vivid — the previous colorful look),
   names, relationship start date, Apps Script connection with a step-by-step

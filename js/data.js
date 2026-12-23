@@ -148,6 +148,13 @@
         { id: uid('goal'), title: 'تموم‌کردن ۱۲ کتاب با هم 📚', percent: 33, emoji: '📚' },
       ],
       moods: moods,
+      wallet: [
+        { id: uid('tx'), type: 'credit', amount: 20, reason: 'سورپرایز کردن 🎁', note: '', actor: 'partner', createdAt: isoDaysAgo(3) },
+        { id: uid('tx'), type: 'debit', amount: 8, reason: 'انتخاب فیلم امشب 🎬', note: '', actor: 'me', createdAt: isoDaysAgo(6) },
+        { id: uid('tx'), type: 'credit', amount: 10, reason: 'آشپزی برای تو 🍳', note: '', actor: 'me', createdAt: isoDaysAgo(9) },
+        { id: uid('tx'), type: 'credit', amount: 15, reason: 'خرید گل 🌹', note: '', actor: 'partner', createdAt: isoDaysAgo(15) },
+        { id: uid('tx'), type: 'debit', amount: 5, reason: 'گرفتن ماساژ 💆', note: '', actor: 'partner', createdAt: isoDaysAgo(20) },
+      ],
       spins: [],
     };
   }
