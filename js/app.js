@@ -110,6 +110,8 @@
     'فارسی': 'Persian',
     'تم ظاهری': 'Appearance theme', 'گرم و کاغذی': 'Warm & paper', 'زنده و رنگی': 'Vivid & colorful',
     'تم «زنده و رنگی» همان ظاهر قبلی برنامه است؛ هر وقت خواستید برگردید.': '“Vivid & colorful” is the app’s previous look — switch back anytime.',
+    'نمایش حساب بوسه در برنامه': 'Show the Kisses account in the app',
+    'اگر خاموش کنید، بخش حساب از ناوبری و داشبورد پنهان می‌شود؛ داده‌ها پاک نمی‌شوند.': 'When off, the account section hides from navigation and the dashboard; your data is not deleted.',
     'حساب': 'Account', 'حساب بوسه ما': 'Our Kisses account', 'موجودی فعلی': 'Current balance', 'بوسه': 'kisses',
     'دریافتی این ماه': 'Earned this month', 'برداشت این ماه': 'Spent this month', 'تعداد تراکنش': 'Transactions',
     '＋ شارژ حساب': '＋ Add kisses', '－ برداشت از حساب': '－ Withdraw',
@@ -1730,6 +1732,13 @@
       { reason: 'خرید یک خوراکی خوشمزه', reasonEn: 'A tasty treat', amount: 6, emoji: '🍰' },
     ],
   };
+  function applyWalletVisibility() {
+    const show = state.settings.walletVisible !== false;
+    $$('[data-view="wallet"]').forEach((el) => el.classList.toggle('hidden', !show));
+    const card = document.getElementById('dashWalletCard');
+    if (card) card.classList.toggle('hidden', !show);
+    if (!show && typeof currentView !== 'undefined' && currentView === 'wallet') switchView('dashboard');
+  }
   function walletBalance() {
     if (!Array.isArray(state.wallet)) return 0;
     return state.wallet.reduce((s, tx) => s + (tx.type === 'debit' ? -Number(tx.amount || 0) : Number(tx.amount || 0)), 0);
@@ -1863,6 +1872,8 @@
     $('#sApiUrl').value = state.settings.apiUrl || '';
     $('#sLang').value = LANG;
     $('#sTheme').value = THEME;
+    const wv = $('#sWalletVisible');
+    if (wv) wv.checked = state.settings.walletVisible !== false;
     renderHeroCover();
     $('#settingsStats').textContent = isEn() ? faNum(state.dates.length) + ' dates · ' + faNum(state.photos.length) + ' photos · ' + faNum(state.goals.length) + ' goals — stored in your browser' : faNum(state.dates.length) + ' قرار · ' + faNum(state.photos.length) + ' عکس · ' + faNum(state.goals.length) + ' هدف — ذخیره‌شده در مرورگر';
     openModal('settingsModal');
@@ -1881,6 +1892,8 @@
     const themeChanged = newTheme !== THEME;
     state.settings.theme = newTheme;
     if (themeChanged) applyTheme(newTheme);
+    state.settings.walletVisible = $('#sWalletVisible').checked;
+    applyWalletVisibility();
     $('#myStarLabel').textContent = personName(state.settings.myName, 'من', 'Me');
     $('#partnerStarLabel').textContent = personName(state.settings.partnerName, 'تو', 'You');
     saveState('saveSettings', { settings: state.settings });
@@ -2046,6 +2059,7 @@
   let currentView = 'dashboard';
   let datesFirstRender = true;
   function switchView(name) {
+    if (name === 'wallet' && state.settings.walletVisible === false) name = 'dashboard';
     if (!VIEWS.includes(name)) name = 'dashboard';
     currentView = name;
     VIEWS.forEach((v) => $('#view-' + v).classList.toggle('hidden', v !== name));
@@ -2087,9 +2101,11 @@
   if (!state.settings.lang) state.settings.lang = LANG;
   if (!state.settings.theme) state.settings.theme = 'paper';
   if (state.settings.onboarded === undefined) state.settings.onboarded = !wasSeeded;
+  if (state.settings.walletVisible === undefined) state.settings.walletVisible = true;
   if (!Array.isArray(state.wallet)) state.wallet = [];
   applyLanguage(LANG);
   applyTheme(state.settings.theme);
+  applyWalletVisibility();
   $('#myStarLabel').textContent = personName(state.settings.myName, 'من', 'Me');
   $('#partnerStarLabel').textContent = personName(state.settings.partnerName, 'تو', 'You');
   buildFilterChips();

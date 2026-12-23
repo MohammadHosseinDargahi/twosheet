@@ -136,6 +136,7 @@
         apiUrl: '',
         lang: 'fa',
         theme: 'paper',
+        walletVisible: true,
         onboarded: false,
         coverPhotoId: '',
       },
