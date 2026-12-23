@@ -131,6 +131,8 @@
     'یک لینک درست وارد کنید.': 'Please enter a valid link.', 'چرا این آهنگ؟ (اختیاری)': 'Why this song? (optional)',
     '💾 ذخیره آهنگ': '💾 Save song', 'نمایش بخش آهنگ در برنامه': 'Show the music section in the app',
     'اگر خاموش کنید، بخش آهنگ از ناوبری و داشبورد پنهان می‌شود؛ داده‌ها پاک نمی‌شوند.': 'When off, the music section hides from navigation and the dashboard; your data is not deleted.',
+    'حساب بوسه پنهان است': 'Kisses account is hidden', 'بخش آهنگ پنهان است': 'Music section is hidden',
+    'پنهان کردن بخش': 'Hide section', 'نمایش': 'Show',
     'همه آهنگ‌ها': 'All songs', 'بدون پوشه': 'Uncategorized', '＋ پوشه جدید': '+ New folder',
     '✏️ تغییر نام پوشه': '✏️ Rename folder', '🗑️ حذف پوشه': '🗑️ Delete folder',
     'نام پوشه *': 'Folder name *', 'ایموجی (اختیاری)': 'Emoji (optional)', '💾 ذخیره پوشه': '💾 Save folder',
@@ -1091,6 +1093,7 @@
 
   /* card actions (delegated, works in dates grid + dashboard recents) */
   document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-hide-section]') || e.target.closest('[data-show-section]')) return;
     const goto = e.target.closest('[data-goto]');
     if (goto) { switchView(goto.dataset.goto); return; }
     if (e.target.closest('[data-open-date]')) { openDateForm(); return; }
@@ -1799,8 +1802,30 @@
     $$('[data-view="wallet"]').forEach((el) => el.classList.toggle('hidden', !show));
     const card = document.getElementById('dashWalletCard');
     if (card) card.classList.toggle('hidden', !show);
+    const strip = document.getElementById('dashWalletHiddenStrip');
+    if (strip) { strip.classList.toggle('hidden', show); strip.classList.toggle('flex', !show); }
     if (!show && typeof currentView !== 'undefined' && currentView === 'wallet') switchView('dashboard');
   }
+  function setWalletVisible(v) {
+    state.settings.walletVisible = v;
+    saveState('saveSettings', { settings: state.settings });
+    applyWalletVisibility();
+  }
+  /* Inline hide/show controls on the dashboard cards and section headers
+     (the Settings checkboxes for these sections were removed by request). */
+  document.addEventListener('click', (e) => {
+    const hideBtn = e.target.closest('[data-hide-section]');
+    if (hideBtn) {
+      if (hideBtn.dataset.hideSection === 'wallet') setWalletVisible(false);
+      else setMusicVisible(false);
+      return;
+    }
+    const showBtn = e.target.closest('[data-show-section]');
+    if (showBtn) {
+      if (showBtn.dataset.showSection === 'wallet') setWalletVisible(true);
+      else setMusicVisible(true);
+    }
+  });
   function walletBalance() {
     if (!Array.isArray(state.wallet)) return 0;
     return state.wallet.reduce((s, tx) => s + (tx.type === 'debit' ? -Number(tx.amount || 0) : Number(tx.amount || 0)), 0);
@@ -2022,7 +2047,14 @@
     $$('[data-view="music"]').forEach((el) => el.classList.toggle('hidden', !show));
     const card = document.getElementById('dashMusicCard');
     if (card) card.classList.toggle('hidden', !show);
+    const strip = document.getElementById('dashMusicHiddenStrip');
+    if (strip) { strip.classList.toggle('hidden', show); strip.classList.toggle('flex', !show); }
     if (!show && typeof currentView !== 'undefined' && currentView === 'music') switchView('dashboard');
+  }
+  function setMusicVisible(v) {
+    state.settings.musicVisible = v;
+    saveState('saveSettings', { settings: state.settings });
+    applyMusicVisibility();
   }
   function featuredSong() {
     if (!Array.isArray(state.music)) return null;
@@ -2610,10 +2642,6 @@
     $('#sApiUrl').value = state.settings.apiUrl || '';
     $('#sLang').value = LANG;
     $('#sTheme').value = THEME;
-    const wv = $('#sWalletVisible');
-    if (wv) wv.checked = state.settings.walletVisible !== false;
-    const mv = $('#sMusicVisible');
-    if (mv) mv.checked = state.settings.musicVisible !== false;
     renderHeroCover();
     $('#settingsStats').textContent = isEn() ? faNum(state.dates.length) + ' dates · ' + faNum(state.photos.length) + ' photos · ' + faNum(state.goals.length) + ' goals — stored in your browser' : faNum(state.dates.length) + ' قرار · ' + faNum(state.photos.length) + ' عکس · ' + faNum(state.goals.length) + ' هدف — ذخیره‌شده در مرورگر';
     openModal('settingsModal');
@@ -2632,10 +2660,7 @@
     const themeChanged = newTheme !== THEME;
     state.settings.theme = newTheme;
     if (themeChanged) applyTheme(newTheme);
-    state.settings.walletVisible = $('#sWalletVisible').checked;
-    applyWalletVisibility();
-    state.settings.musicVisible = $('#sMusicVisible').checked;
-    applyMusicVisibility();
+
     $('#myStarLabel').textContent = personName(state.settings.myName, 'من', 'Me');
     $('#partnerStarLabel').textContent = personName(state.settings.partnerName, 'تو', 'You');
     saveState('saveSettings', { settings: state.settings });

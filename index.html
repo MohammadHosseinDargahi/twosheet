@@ -38,7 +38,7 @@ tailwind.config = {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="./css/styles.css?v=23">
+<link rel="stylesheet" href="./css/styles.css?v=24">
 </head>
 
 <body class="font-vazir min-h-screen pb-24 md:pb-10">
@@ -159,18 +159,25 @@ tailwind.config = {
     </div>
 
     <!-- Kisses wallet summary -->
-    <div id="dashWalletCard" data-goto="wallet" class="mt-4 paper-card rounded-card p-5 flex items-center gap-4 cursor-pointer card-hover" role="button" tabindex="0" aria-label="حساب بوسه ما">
+    <div id="dashWalletCard" data-goto="wallet" class="mt-4 paper-card rounded-card p-5 flex items-center gap-4 cursor-pointer card-hover relative" role="button" tabindex="0" aria-label="حساب بوسه ما">
       <span class="w-14 h-14 rounded-full grid place-items-center text-3xl shrink-0 shadow-subtle" style="background:#F4E3D6" aria-hidden="true">💋</span>
       <div class="flex-1 min-w-0">
         <div class="text-sm font-semibold text-warm-700">حساب بوسه ما</div>
         <div class="text-2xl font-bold text-warm-800 leading-tight"><span id="dashWalletBalance" class="en">۰</span> <span class="text-sm font-medium text-warm-500">بوسه</span></div>
         <div id="dashWalletSub" class="text-xs text-warm-500 mt-0.5">—</div>
       </div>
+      <button type="button" data-hide-section="wallet" class="absolute top-2 end-2 w-9 h-9 grid place-items-center rounded-full nav-item" aria-label="پنهان کردن بخش حساب" title="پنهان کردن بخش">
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.58 5.08A9.2 9.2 0 0112 5c6 0 9.5 7 9.5 7a17.4 17.4 0 01-2.16 3.19M6.61 6.61A13.5 13.5 0 002.5 12S6 19 12 19c1.5 0 2.88-.35 4.08-.96"/><path d="M9.9 9.9a3 3 0 004.24 4.24"/></svg>
+      </button>
       <span class="text-brand-500 text-2xl shrink-0" aria-hidden="true">‹</span>
+    </div>
+    <div id="dashWalletHiddenStrip" class="hidden mt-4 rounded-xl border border-dashed border-warm-300 bg-warm-50 px-4 py-2.5 items-center gap-2">
+      <span class="text-xs text-warm-500 flex-1">حساب بوسه پنهان است</span>
+      <button type="button" data-show-section="wallet" class="btn btn-secondary px-3 h-8 text-[11px]">👁 نمایش</button>
     </div>
 
     <!-- Our song summary -->
-    <div id="dashMusicCard" data-goto="music" class="mt-4 paper-card rounded-card p-5 flex items-center gap-4 cursor-pointer card-hover" role="button" tabindex="0" aria-label="آهنگ ما">
+    <div id="dashMusicCard" data-goto="music" class="mt-4 paper-card rounded-card p-5 flex items-center gap-4 cursor-pointer card-hover relative" role="button" tabindex="0" aria-label="آهنگ ما">
       <span class="w-14 h-14 rounded-full grid place-items-center shrink-0 shadow-subtle" style="background:#E7ECDC" aria-hidden="true">
         <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="#61754F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg>
       </span>
@@ -179,7 +186,14 @@ tailwind.config = {
         <div id="dashMusicTitle" class="font-bold text-warm-800 leading-tight truncate">—</div>
         <div id="dashMusicSub" class="text-xs text-warm-500 mt-0.5 truncate">—</div>
       </div>
+      <button type="button" data-hide-section="music" class="absolute top-2 end-2 w-9 h-9 grid place-items-center rounded-full nav-item" aria-label="پنهان کردن بخش آهنگ" title="پنهان کردن بخش">
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.58 5.08A9.2 9.2 0 0112 5c6 0 9.5 7 9.5 7a17.4 17.4 0 01-2.16 3.19M6.61 6.61A13.5 13.5 0 002.5 12S6 19 12 19c1.5 0 2.88-.35 4.08-.96"/><path d="M9.9 9.9a3 3 0 004.24 4.24"/></svg>
+      </button>
       <span class="text-brand-500 text-2xl shrink-0" aria-hidden="true">‹</span>
+    </div>
+    <div id="dashMusicHiddenStrip" class="hidden mt-4 rounded-xl border border-dashed border-warm-300 bg-warm-50 px-4 py-2.5 items-center gap-2">
+      <span class="text-xs text-warm-500 flex-1">بخش آهنگ پنهان است</span>
+      <button type="button" data-show-section="music" class="btn btn-secondary px-3 h-8 text-[11px]">👁 نمایش</button>
     </div>
 
     <!-- Mood + Goals -->
@@ -499,7 +513,12 @@ tailwind.config = {
 
   <!-- ======= VIEW: Kisses Wallet ======= -->
   <section id="view-wallet" class="view hidden">
-    <h1 class="text-2xl md:text-3xl font-semibold text-warm-800">💋 حساب بوسه ما</h1>
+    <div class="flex flex-wrap items-center gap-2">
+      <h1 class="text-2xl md:text-3xl font-semibold text-warm-800">💋 حساب بوسه ما</h1>
+      <div class="ms-auto">
+        <button type="button" data-hide-section="wallet" class="btn btn-secondary px-3 h-10 text-xs">👁 پنهان کردن بخش</button>
+      </div>
+    </div>
 
     <div class="mt-4 rounded-modal2 border border-brand-200 shadow-medium p-6 md:p-8 text-center relative overflow-hidden" style="background:linear-gradient(120deg,#F7E8DD 0%,#EFC9BB 55%,#E3B09C 100%)">
       <div class="text-5xl" aria-hidden="true">💋</div>
@@ -548,6 +567,7 @@ tailwind.config = {
       <h1 class="text-2xl md:text-3xl font-semibold text-warm-800">🎵 آهنگ ما</h1>
       <span id="musicCount" class="text-xs font-semibold bg-azure-100 text-azure-600 px-3 py-1.5 rounded-full">۰ آهنگ</span>
       <div class="ms-auto flex gap-2">
+        <button type="button" data-hide-section="music" class="btn btn-secondary px-3 h-11 text-xs">👁 پنهان کردن بخش</button>
         <button type="button" id="btnUploadSong" class="btn btn-secondary px-4 h-11 text-sm">📁 آپلود از دستگاه</button>
         <button type="button" id="btnAddSong" class="btn btn-primary px-4 h-11 text-sm">＋ افزودن آهنگ</button>
       </div>
@@ -789,20 +809,7 @@ tailwind.config = {
           </select>
           <p class="text-xs text-warm-500 mt-1">تم «زنده و رنگی» همان ظاهر قبلی برنامه است؛ هر وقت خواستید برگردید.</p>
         </div>
-        <div class="flex items-center gap-3 bg-warm-50 border border-warm-200 rounded-xl p-3">
-          <input id="sWalletVisible" type="checkbox" class="w-5 h-5 shrink-0 cursor-pointer" style="accent-color:var(--rose-500)">
-          <div class="flex-1">
-            <label for="sWalletVisible" class="text-sm font-semibold text-warm-800 cursor-pointer">نمایش حساب بوسه در برنامه</label>
-            <p class="text-xs text-warm-500 mt-0.5 leading-5">اگر خاموش کنید، بخش حساب از ناوبری و داشبورد پنهان می‌شود؛ داده‌ها پاک نمی‌شوند.</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-3 bg-warm-50 border border-warm-200 rounded-xl p-3">
-          <input id="sMusicVisible" type="checkbox" class="w-5 h-5 shrink-0 cursor-pointer" style="accent-color:var(--rose-500)">
-          <div class="flex-1">
-            <label for="sMusicVisible" class="text-sm font-semibold text-warm-800 cursor-pointer">نمایش بخش آهنگ در برنامه</label>
-            <p class="text-xs text-warm-500 mt-0.5 leading-5">اگر خاموش کنید، بخش آهنگ از ناوبری و داشبورد پنهان می‌شود؛ داده‌ها پاک نمی‌شوند.</p>
-          </div>
-        </div>
+
         <div>
           <label for="sApiUrl" class="block text-sm font-semibold text-warm-700 mb-1.5">آدرس Google Apps Script (اختیاری)</label>
           <input id="sApiUrl" class="field en" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec">
@@ -1080,7 +1087,7 @@ tailwind.config = {
 <div id="toasts" class="fixed z-[300] bottom-20 md:bottom-6 left-4 right-4 sm:right-auto sm:w-80 space-y-2" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="./js/data.js?v=23"></script>
-<script src="./js/app.js?v=23"></script>
+<script src="./js/data.js?v=24"></script>
+<script src="./js/app.js?v=24"></script>
 </body>
 </html>
