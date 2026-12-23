@@ -11,6 +11,7 @@
  *   Goals    id | title | percent | emoji
  *   Moods    date | me | partner
  *   Wallet   id | type (credit/debit) | amount | reason | note | actor | createdAt
+ *   Music    id | title | artist | url | note | actor | createdAt | featured
  *   Settings key | value
  *   Spins    dateId | title | at
  *
@@ -153,6 +154,7 @@ const HEADERS = {
   Goals: ['id', 'title', 'percent', 'emoji'],
   Moods: ['date', 'me', 'partner'],
   Wallet: ['id', 'type', 'amount', 'reason', 'note', 'actor', 'createdAt'],
+  Music: ['id', 'title', 'artist', 'url', 'note', 'actor', 'createdAt', 'featured'],
   Settings: ['key', 'value'],
   Spins: ['dateId', 'title', 'at'],
 };
@@ -194,13 +196,18 @@ function getAll_() {
     reason: t.reason || '', note: t.note || '', actor: t.actor || 'both',
     createdAt: cellDateString_(t.createdAt),
   }));
+  const music = rowsAsObjects_(sheet_('Music', HEADERS.Music)).map((s) => ({
+    id: String(s.id), title: s.title || '', artist: s.artist || '', url: s.url || '',
+    note: s.note || '', actor: s.actor || 'both', createdAt: cellDateString_(s.createdAt),
+    featured: (s.featured === true || s.featured === 1 || s.featured === '1' || s.featured === 'TRUE'),
+  }));
   const settings = {};
   rowsAsObjects_(sheet_('Settings', HEADERS.Settings)).forEach((r) => {
     /* Date-like values (startDate) come back as Date cells — normalize to
        yyyy-MM-dd so clients don't receive a full ISO datetime string. */
     settings[String(r.key)] = (r.value instanceof Date) ? cellDateString_(r.value) : r.value;
   });
-  return { ok: true, data: { dates, photos, goals, moods, wallet, settings } };
+  return { ok: true, data: { dates, photos, goals, moods, wallet, music, settings } };
 }
 
 function handle_(payload) {
@@ -210,6 +217,7 @@ function handle_(payload) {
   const photosSh = sheet_('Photos', HEADERS.Photos);
   const goalsSh = sheet_('Goals', HEADERS.Goals);
   const walletSh = sheet_('Wallet', HEADERS.Wallet);
+  const musicSh = sheet_('Music', HEADERS.Music);
 
   switch (action) {
     case 'getAll':
@@ -278,6 +286,29 @@ function handle_(payload) {
     case 'deleteTransaction':
       deleteById_(walletSh, payload.id);
       return { ok: true };
+
+    case 'addSong':
+    case 'updateSong': {
+      const song = Object.assign({}, payload.song);
+      if (song.featured) {
+        const vals = musicSh.getDataRange().getValues();
+        for (let i = 1; i < vals.length; i++) {
+          if (String(vals[i][0]) !== String(song.id) && vals[i][7]) musicSh.getRange(i + 1, 8).setValue(false);
+        }
+      }
+      upsert_(musicSh, song, HEADERS.Music);
+      return { ok: true };
+    }
+    case 'deleteSong':
+      deleteById_(musicSh, payload.id);
+      return { ok: true };
+    case 'setFeaturedSong': {
+      const vals = musicSh.getDataRange().getValues();
+      for (let i = 1; i < vals.length; i++) {
+        musicSh.getRange(i + 1, 8).setValue(String(vals[i][0]) === String(payload.id));
+      }
+      return { ok: true };
+    }
 
     case 'saveSettings': {
       const sh = sheet_('Settings', HEADERS.Settings);

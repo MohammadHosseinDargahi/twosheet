@@ -156,6 +156,11 @@
         { id: uid('tx'), type: 'credit', amount: 15, reason: 'خرید گل 🌹', note: '', actor: 'partner', createdAt: isoDaysAgo(15) },
         { id: uid('tx'), type: 'debit', amount: 5, reason: 'گرفتن ماساژ 💆', note: '', actor: 'partner', createdAt: isoDaysAgo(20) },
       ],
+      music: [
+        { id: uid('song'), title: 'Perfect', artist: 'Ed Sheeran', url: 'https://www.youtube.com/results?search_query=Ed+Sheeran+Perfect', note: 'آهنگی که همیشه ما را یاد هم می‌اندازد 💛', actor: 'both', createdAt: isoDaysAgo(30), featured: true },
+        { id: uid('song'), title: 'All of Me', artist: 'John Legend', url: 'https://www.youtube.com/results?search_query=John+Legend+All+of+Me', note: '', actor: 'me', createdAt: isoDaysAgo(60), featured: false },
+        { id: uid('song'), title: 'عاشقانه', artist: 'احسان خواجه‌امیری', url: 'https://www.youtube.com/results?search_query=احسان+خواجه+امیری+عاشقانه', note: '', actor: 'partner', createdAt: isoDaysAgo(90), featured: false },
+      ],
       spins: [],
     };
   }

@@ -38,7 +38,7 @@ tailwind.config = {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="./css/styles.css?v=17">
+<link rel="stylesheet" href="./css/styles.css?v=18">
 </head>
 
 <body class="font-vazir min-h-screen pb-24 md:pb-10">
@@ -51,14 +51,15 @@ tailwind.config = {
       <span class="text-xl font-semibold text-warm-800 en tracking-tight">TwoSheet</span>
     </button>
 
-    <nav class="hidden md:flex items-center gap-1 mx-auto" aria-label="ناوبری اصلی">
-      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="dashboard"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/></svg>خانه</button>
-      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="dates"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>قرارها</button>
-      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="gallery"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z"/></svg>گالری</button>
-      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="wheel"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3v6.8M12 14.2V21M3 12h6.8M14.2 12H21M5.6 5.6l4.7 4.7M13.7 13.7l4.7 4.7M18.4 5.6l-4.7 4.7M10.3 13.7l-4.7 4.7"/></svg>گردونه</button>
-      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="calendar"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>تقویم</button>
-      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="map"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.75V15m6-6v8.25m.503-13.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.159.69.159 1.006 0l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252m-.006 13.5L3 19.248v-16.5l.497.248m6 13.5l6 3v-16.5l-6-3"/></svg>نقشه</button>
-      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium" data-view="wallet"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8.25c0-2.485-2.015-4.5-4.5-4.5-1.931 0-3.597 1.126-4.309 2.804-.712-1.678-2.378-2.804-4.309-2.804C5.397 3.75 3.382 5.765 3.382 8.25c0 7.22 9.618 12.75 9.618 12.75s9.618-5.53 9.618-12.75z"/></svg>حساب</button>
+    <nav class="hidden lg:flex items-center gap-1 mx-auto" aria-label="ناوبری اصلی">
+      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-3 h-11 rounded-xl text-sm font-medium" data-view="dashboard"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/></svg>خانه</button>
+      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-3 h-11 rounded-xl text-sm font-medium" data-view="dates"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>قرارها</button>
+      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-3 h-11 rounded-xl text-sm font-medium" data-view="gallery"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z"/></svg>گالری</button>
+      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-3 h-11 rounded-xl text-sm font-medium" data-view="wheel"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3v6.8M12 14.2V21M3 12h6.8M14.2 12H21M5.6 5.6l4.7 4.7M13.7 13.7l4.7 4.7M18.4 5.6l-4.7 4.7M10.3 13.7l-4.7 4.7"/></svg>گردونه</button>
+      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-3 h-11 rounded-xl text-sm font-medium" data-view="calendar"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>تقویم</button>
+      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-3 h-11 rounded-xl text-sm font-medium" data-view="map"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.75V15m6-6v8.25m.503-13.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.159.69.159 1.006 0l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252m-.006 13.5L3 19.248v-16.5l.497.248m6 13.5l6 3v-16.5l-6-3"/></svg>نقشه</button>
+      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-3 h-11 rounded-xl text-sm font-medium" data-view="wallet"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8.25c0-2.485-2.015-4.5-4.5-4.5-1.931 0-3.597 1.126-4.309 2.804-.712-1.678-2.378-2.804-4.309-2.804C5.397 3.75 3.382 5.765 3.382 8.25c0 7.22 9.618 12.75 9.618 12.75s9.618-5.53 9.618-12.75z"/></svg>حساب</button>
+      <button type="button" class="view-navlink nav-item flex items-center gap-2 px-3 h-11 rounded-xl text-sm font-medium" data-view="music"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg>آهنگ</button>
     </nav>
 
     <div class="flex items-center gap-1 ms-auto md:ms-0">
@@ -164,6 +165,19 @@ tailwind.config = {
         <div class="text-sm font-semibold text-warm-700">حساب بوسه ما</div>
         <div class="text-2xl font-bold text-warm-800 leading-tight"><span id="dashWalletBalance" class="en">۰</span> <span class="text-sm font-medium text-warm-500">بوسه</span></div>
         <div id="dashWalletSub" class="text-xs text-warm-500 mt-0.5">—</div>
+      </div>
+      <span class="text-brand-500 text-2xl shrink-0" aria-hidden="true">‹</span>
+    </div>
+
+    <!-- Our song summary -->
+    <div id="dashMusicCard" data-goto="music" class="mt-4 paper-card rounded-card p-5 flex items-center gap-4 cursor-pointer card-hover" role="button" tabindex="0" aria-label="آهنگ ما">
+      <span class="w-14 h-14 rounded-full grid place-items-center shrink-0 shadow-subtle" style="background:#E7ECDC" aria-hidden="true">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="#61754F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg>
+      </span>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-semibold text-warm-700">آهنگ ما</div>
+        <div id="dashMusicTitle" class="font-bold text-warm-800 leading-tight truncate">—</div>
+        <div id="dashMusicSub" class="text-xs text-warm-500 mt-0.5 truncate">—</div>
       </div>
       <span class="text-brand-500 text-2xl shrink-0" aria-hidden="true">‹</span>
     </div>
@@ -525,13 +539,39 @@ tailwind.config = {
     </div>
   </section>
 
+  <!-- ======= VIEW: Our Song / Music ======= -->
+  <section id="view-music" class="view hidden">
+    <div class="flex flex-wrap items-center gap-2">
+      <h1 class="text-2xl md:text-3xl font-semibold text-warm-800">🎵 آهنگ ما</h1>
+      <span id="musicCount" class="text-xs font-semibold bg-azure-100 text-azure-600 px-3 py-1.5 rounded-full">۰ آهنگ</span>
+      <div class="ms-auto">
+        <button type="button" id="btnAddSong" class="btn btn-primary px-4 h-11 text-sm">＋ افزودن آهنگ</button>
+      </div>
+    </div>
+
+    <div id="musicPlayerCard" class="mt-4 rounded-modal2 border border-azure-200 shadow-medium p-5 md:p-6" style="background:linear-gradient(120deg,#F3F5EE 0%,#E7ECDC 55%,#DCE8D2 100%)">
+      <div id="musicPlayer"></div>
+    </div>
+
+    <div class="mt-4 paper-card rounded-card p-5">
+      <h2 class="font-semibold text-warm-800 text-lg">لیست آهنگ‌های ما</h2>
+      <div id="musicList" class="mt-3 space-y-2"></div>
+      <div id="musicEmpty" class="hidden text-center py-10">
+        <div class="text-5xl" aria-hidden="true">🎵</div>
+        <h3 class="font-semibold text-warm-700 mt-3">هنوز آهنگی ثبت نشده</h3>
+        <p class="text-sm text-warm-500 mt-1">اولین آهنگ مشترک‌مان را اضافه کنید 🎵</p>
+        <button type="button" id="btnMusicFirst" class="btn btn-primary px-5 h-11 text-sm mt-4">＋ اولین آهنگ</button>
+      </div>
+    </div>
+  </section>
+
   <footer class="text-center text-xs text-warm-500 mt-12 pb-4">
     ساخته‌شده با ❤️ برای دو نفر
   </footer>
 </main>
 
 <!-- ======= Bottom Nav (mobile) ======= -->
-<nav class="md:hidden fixed bottom-0 inset-x-0 z-[100] bg-white/95 backdrop-blur border-t border-warm-200 shadow-[0_-4px_16px_rgba(0,0,0,.08)]" style="padding-bottom:env(safe-area-inset-bottom)" aria-label="ناوبری موبایل">
+<nav class="lg:hidden fixed bottom-0 inset-x-0 z-[100] bg-white/95 backdrop-blur border-t border-warm-200 shadow-[0_-4px_16px_rgba(0,0,0,.08)]" style="padding-bottom:env(safe-area-inset-bottom)" aria-label="ناوبری موبایل">
   <div class="grid grid-cols-8 h-[68px] items-center px-1">
     <button type="button" class="view-navlink nav-item flex flex-col items-center gap-1 rounded-xl py-1.5" data-view="dashboard" aria-label="خانه"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/></svg><span class="text-[9px] leading-none font-medium">خانه</span></button>
     <button type="button" class="view-navlink nav-item flex flex-col items-center gap-1 rounded-xl py-1.5" data-view="dates" aria-label="قرارها"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg><span class="text-[9px] leading-none font-medium">قرارها</span></button>
@@ -738,6 +778,13 @@ tailwind.config = {
             <p class="text-xs text-warm-500 mt-0.5 leading-5">اگر خاموش کنید، بخش حساب از ناوبری و داشبورد پنهان می‌شود؛ داده‌ها پاک نمی‌شوند.</p>
           </div>
         </div>
+        <div class="flex items-center gap-3 bg-warm-50 border border-warm-200 rounded-xl p-3">
+          <input id="sMusicVisible" type="checkbox" class="w-5 h-5 shrink-0 cursor-pointer" style="accent-color:var(--rose-500)">
+          <div class="flex-1">
+            <label for="sMusicVisible" class="text-sm font-semibold text-warm-800 cursor-pointer">نمایش بخش آهنگ در برنامه</label>
+            <p class="text-xs text-warm-500 mt-0.5 leading-5">اگر خاموش کنید، بخش آهنگ از ناوبری و داشبورد پنهان می‌شود؛ داده‌ها پاک نمی‌شوند.</p>
+          </div>
+        </div>
         <div>
           <label for="sApiUrl" class="block text-sm font-semibold text-warm-700 mb-1.5">آدرس Google Apps Script (اختیاری)</label>
           <input id="sApiUrl" class="field en" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec">
@@ -926,11 +973,56 @@ tailwind.config = {
   </div>
 </div>
 
+<!-- ======= Modal: Song ======= -->
+<div id="songModal" class="modal hidden fixed inset-0 z-[200]" role="dialog" aria-modal="true" aria-labelledby="songModalTitle">
+  <div class="absolute inset-0 bg-black/40 modal-backdrop" data-close></div>
+  <div class="relative h-full flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel bg-warm-100 w-full sm:max-w-md max-h-[94vh] overflow-y-auto rounded-t-modal2 sm:rounded-modal2 shadow-x2l p-6 md:p-7">
+      <div class="flex items-center justify-between mb-5">
+        <h2 id="songModalTitle" class="text-xl font-semibold text-warm-800">افزودن آهنگ</h2>
+        <button type="button" class="w-11 h-11 grid place-items-center rounded-full nav-item text-lg" data-close aria-label="بستن">✕</button>
+      </div>
+      <form id="songForm" class="space-y-4" novalidate>
+        <div>
+          <label for="mTitle" class="block text-sm font-semibold text-warm-700 mb-1.5">عنوان آهنگ *</label>
+          <input id="mTitle" class="field" type="text" placeholder="مثلاً: Perfect">
+          <p class="hidden text-xs text-red-500 mt-1" id="mTitleError">عنوان آهنگ را بنویسید.</p>
+        </div>
+        <div>
+          <label for="mArtist" class="block text-sm font-semibold text-warm-700 mb-1.5">خواننده / گروه</label>
+          <input id="mArtist" class="field" type="text" placeholder="Ed Sheeran">
+        </div>
+        <div>
+          <label for="mUrl" class="block text-sm font-semibold text-warm-700 mb-1.5">لینک آهنگ (یوتیوب، اسپاتیفای یا فایل صوتی) *</label>
+          <input id="mUrl" class="field en" type="url" dir="ltr" placeholder="https://www.youtube.com/watch?v=…">
+          <p class="hidden text-xs text-red-500 mt-1" id="mUrlError">یک لینک درست وارد کنید.</p>
+        </div>
+        <div>
+          <label for="mActor" class="block text-sm font-semibold text-warm-700 mb-1.5">چه کسی اضافه کرد؟</label>
+          <select id="mActor" class="field">
+            <option value="me">من</option>
+            <option value="partner">تو</option>
+            <option value="both">هر دو</option>
+          </select>
+        </div>
+        <div>
+          <label for="mNote" class="block text-sm font-semibold text-warm-700 mb-1.5">چرا این آهنگ؟ (اختیاری)</label>
+          <textarea id="mNote" class="field" placeholder="یادآور اولین سفرمان…"></textarea>
+        </div>
+        <div class="flex gap-3 justify-end pt-2">
+          <button type="button" class="btn btn-secondary px-5 h-12 text-sm" data-close>لغو</button>
+          <button type="submit" id="songSubmitBtn" class="btn btn-primary px-6 h-12 text-sm">💾 ذخیره آهنگ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <!-- Toasts -->
 <div id="toasts" class="fixed z-[300] bottom-20 md:bottom-6 left-4 right-4 sm:right-auto sm:w-80 space-y-2" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="./js/data.js?v=17"></script>
-<script src="./js/app.js?v=17"></script>
+<script src="./js/data.js?v=18"></script>
+<script src="./js/app.js?v=18"></script>
 </body>
 </html>

@@ -123,6 +123,14 @@
     'شارژ': 'Charge', 'برداشت': 'Withdraw', 'مبلغ (بوسه)': 'Amount (kisses)', 'دلیل': 'Reason',
     'چه کسی؟': 'Who?', 'هر دو': 'Both', 'یادداشت (اختیاری)': 'Note (optional)',
     '💋 ثبت در حساب': '💋 Save to account', '💋 حساب بوسه ما': '💋 Our Kisses Account',
+    '🎵 آهنگ ما': '🎵 Our Song', 'آهنگ ما': 'Our song', '＋ افزودن آهنگ': '+ Add song',
+    'لیست آهنگ‌های ما': 'Our songs', 'هنوز آهنگی ثبت نشده': 'No songs yet',
+    'اولین آهنگ مشترک‌مان را اضافه کنید 🎵': 'Add our first shared song 🎵', '＋ اولین آهنگ': '+ First song',
+    'افزودن آهنگ': 'Add song', 'عنوان آهنگ *': 'Song title *', 'عنوان آهنگ را بنویسید.': 'Please enter a song title.',
+    'خواننده / گروه': 'Artist / band', 'لینک آهنگ (یوتیوب، اسپاتیفای یا فایل صوتی) *': 'Song link (YouTube, Spotify or audio file) *',
+    'یک لینک درست وارد کنید.': 'Please enter a valid link.', 'چرا این آهنگ؟ (اختیاری)': 'Why this song? (optional)',
+    '💾 ذخیره آهنگ': '💾 Save song', 'نمایش بخش آهنگ در برنامه': 'Show the music section in the app',
+    'اگر خاموش کنید، بخش آهنگ از ناوبری و داشبورد پنهان می‌شود؛ داده‌ها پاک نمی‌شوند.': 'When off, the music section hides from navigation and the dashboard; your data is not deleted.',
     'عکس دو نفره صفحه اول': 'Couple photo on the home page', '📸 انتخاب عکس دو نفره': '📸 Choose couple photo',
     'یک عکس مشترک از شما دو نفر — بالای صفحه اول نمایش داده می‌شود. بهتر است صورت‌ها در یک‌سوم بالایی عکس باشند تا برش نخورند.': 'One shared photo of you two — shown at the top of the home page. Faces in the upper third work best so they don’t get cropped.',
     'ما دو نفر ❤️': 'Us two ❤️', 'تغییر عکس دو نفره': 'Change couple photo', 'پیش‌نمایش عکس دو نفره': 'Couple photo preview',
@@ -448,6 +456,7 @@
       state.dates = incoming.dates; state.photos = incoming.photos || [];
       state.goals = incoming.goals || state.goals; state.moods = incoming.moods || {};
       if (Array.isArray(incoming.wallet)) state.wallet = incoming.wallet;
+      if (Array.isArray(incoming.music)) state.music = incoming.music;
       if (incoming.settings) state.settings = Object.assign(state.settings, incoming.settings, { apiUrl: url });
       saveState(false); renderAll();
       toast('همگام‌سازی انجام شد ✅', 'success');
@@ -936,7 +945,7 @@
     $('#greetingName').textContent = realNames.length ? realNames.join(isEn() ? ' & ' : ' و ') : t('دونفره‌مون!', 'you two!');
     $('#todayLabel').textContent = fmtJalali(todayISO(), true);
     renderHeroCover();
-    renderStats(); renderWalletSummary(); renderMoods(); renderGoals(); renderRecommendation();
+    renderStats(); renderWalletSummary(); renderMusicSummary(); renderMoods(); renderGoals(); renderRecommendation();
     const recent = datesSortedDesc().filter((d) => d.status === 'done').slice(0, 3);
     $('#recentList').innerHTML = recent.length
       ? recent.map(memoryCardHTML).join('')
@@ -1864,6 +1873,208 @@
     }
   });
 
+  /* ---------- our song / music ---------- */
+  let nowPlayingId = '';
+  function applyMusicVisibility() {
+    const show = state.settings.musicVisible !== false;
+    $$('[data-view="music"]').forEach((el) => el.classList.toggle('hidden', !show));
+    const card = document.getElementById('dashMusicCard');
+    if (card) card.classList.toggle('hidden', !show);
+    if (!show && typeof currentView !== 'undefined' && currentView === 'music') switchView('dashboard');
+  }
+  function featuredSong() {
+    if (!Array.isArray(state.music)) return null;
+    return state.music.find((s) => s.featured) || null;
+  }
+  function currentSong() {
+    if (!Array.isArray(state.music)) return null;
+    return state.music.find((s) => s.id === nowPlayingId) || featuredSong() || state.music[0] || null;
+  }
+  function musicPlatform(url) {
+    const u = String(url || '');
+    if (/youtube\.com|youtu\.be/.test(u)) return 'YouTube';
+    if (/open\.spotify\.com/.test(u)) return 'Spotify';
+    if (/\.(mp3|ogg|wav|m4a)(\?|$)/i.test(u)) return t('فایل صوتی', 'Audio file');
+    return t('لینک', 'Link');
+  }
+  function musicEmbed(url) {
+    const u = String(url || '');
+    const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+    if (yt) return { kind: 'iframe', src: 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?rel=0' };
+    const sp = u.match(/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(track|album|playlist)\/([A-Za-z0-9]+)/);
+    if (sp) return { kind: 'iframe', src: 'https://open.spotify.com/embed/' + sp[1] + '/' + sp[2] + '?utm_source=generator' };
+    if (/\.(mp3|ogg|wav|m4a)(\?|$)/i.test(u)) return { kind: 'audio', src: u };
+    return null;
+  }
+  function renderMusicPlayer() {
+    const box = $('#musicPlayer'); if (!box) return;
+    const song = currentSong();
+    if (!song) {
+      box.innerHTML = '<div class="text-center py-4"><div class="text-5xl" aria-hidden="true">🎵</div>' +
+        '<div class="font-semibold text-warm-800 mt-2">' + esc(t('هنوز آهنگی نداریم', 'No song yet')) + '</div>' +
+        '<p class="text-sm text-warm-600 mt-1">' + esc(t('یک آهنگ مشترک اضافه کنید تا اینجا پخش شود.', 'Add a shared song to play it here.')) + '</p>' +
+        '<button type="button" data-add-song class="btn btn-primary px-5 h-11 text-sm mt-4">＋ ' + esc(t('افزودن آهنگ', 'Add song')) + '</button></div>';
+      return;
+    }
+    const emb = musicEmbed(song.url);
+    const platform = musicPlatform(song.url);
+    let playerHTML = '';
+    if (emb && emb.kind === 'iframe') {
+      playerHTML = '<div class="mt-4 rounded-xl overflow-hidden border border-warm-200 shadow-subtle bg-black aspect-video"><iframe class="w-full h-full" src="' + esc(emb.src) + '" title="' + esc(song.title) + '" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+    } else if (emb && emb.kind === 'audio') {
+      playerHTML = '<audio controls preload="none" class="w-full mt-4" src="' + esc(emb.src) + '"></audio>';
+    } else {
+      playerHTML = '<div class="mt-4 text-center"><a class="btn btn-primary px-6 h-12 text-sm" href="' + esc(song.url) + '" target="_blank" rel="noopener">▶ ' + esc(t('باز کردن در', 'Open in')) + ' ' + esc(platform) + '</a>' +
+        '<p class="text-xs text-warm-500 mt-2">' + esc(t('برای این لینک پخش‌کننده‌ی داخلی نیست؛ در سایت خودش باز می‌شود.', 'No inline player for this link; it opens in its own site.')) + '</p></div>';
+    }
+    box.innerHTML =
+      '<div class="flex flex-wrap items-center gap-2">' +
+        (song.featured ? '<span class="inline-flex items-center gap-1 bg-brand-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-subtle">❤️ ' + esc(t('آهنگ ما', 'Our song')) + '</span>' : '') +
+        '<span class="text-[11px] font-semibold text-warm-600 bg-white/70 border border-warm-200 px-2.5 py-1 rounded-full">' + esc(platform) + '</span>' +
+      '</div>' +
+      '<h3 class="text-xl font-bold text-warm-800 mt-2 leading-8">' + esc(song.title) + '</h3>' +
+      (song.artist ? '<p class="text-sm text-warm-600">' + esc(song.artist) + '</p>' : '') +
+      (song.note ? '<p class="text-sm text-warm-600 leading-7 mt-1">“' + esc(song.note) + '”</p>' : '') +
+      '<p class="text-xs text-warm-500 mt-1">' + esc(actorLabel(song.actor)) + ' · 📅 ' + esc(fmtJalaliShort(song.createdAt)) + '</p>' +
+      playerHTML;
+  }
+  function renderMusicSummary() {
+    const titleEl = $('#dashMusicTitle'), subEl = $('#dashMusicSub');
+    if (!titleEl) return;
+    const song = featuredSong() || (Array.isArray(state.music) ? state.music[0] : null);
+    if (song) {
+      titleEl.textContent = song.title;
+      if (subEl) subEl.textContent = [song.artist, actorLabel(song.actor), fmtJalaliShort(song.createdAt)].filter(Boolean).join(' · ');
+    } else {
+      titleEl.textContent = t('هنوز آهنگی نداریم', 'No song yet');
+      if (subEl) subEl.textContent = t('اولین آهنگ مشترک‌مان را اضافه کنید 🎵', 'Add our first shared song 🎵');
+    }
+  }
+  function renderMusic() {
+    if (!Array.isArray(state.music)) state.music = [];
+    const countEl = $('#musicCount');
+    if (countEl) countEl.textContent = faNum(state.music.length) + ' ' + t('آهنگ', 'song(s)');
+    renderMusicPlayer();
+    const sorted = [...state.music].sort((a, b) => ((b.createdAt || '') < (a.createdAt || '') ? -1 : 1));
+    $('#musicList').innerHTML = sorted.map((s) => {
+      const platform = musicPlatform(s.url);
+      return '<div class="flex items-center gap-3 bg-warm-50 border border-warm-200 rounded-xl p-3">' +
+        '<span class="w-11 h-11 shrink-0 grid place-items-center rounded-full text-white" style="background:#758C62">' +
+          '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg></span>' +
+        '<div class="flex-1 min-w-0">' +
+          '<div class="font-semibold text-sm text-warm-800 truncate">' + esc(s.title) + (s.artist ? ' <span class="font-normal text-warm-500">· ' + esc(s.artist) + '</span>' : '') + '</div>' +
+          '<div class="text-xs text-warm-500 truncate">' + esc(platform) + ' · ' + esc(actorLabel(s.actor)) + ' · 📅 ' + esc(fmtJalaliShort(s.createdAt)) + (s.note ? ' · “' + esc(s.note) + '”' : '') + '</div>' +
+        '</div>' +
+        (s.featured
+          ? '<span class="shrink-0 text-[11px] font-bold text-brand-700 bg-brand-100 border border-brand-200 px-2 py-1 rounded-full">❤️ ' + esc(t('آهنگ ما', 'Our song')) + '</span>'
+          : '<button type="button" data-pin-song="' + esc(s.id) + '" class="btn btn-secondary px-3 h-10 text-[11px] shrink-0">📌 ' + esc(t('آهنگ ما شود', 'Set as ours')) + '</button>') +
+        '<button type="button" data-play-song="' + esc(s.id) + '" class="btn btn-primary px-3 h-10 text-xs shrink-0" aria-label="' + esc(t('پخش', 'Play')) + '">▶ ' + esc(t('پخش', 'Play')) + '</button>' +
+        '<a href="' + esc(s.url) + '" target="_blank" rel="noopener" class="w-10 h-10 grid place-items-center rounded-lg nav-item shrink-0" aria-label="' + esc(t('بازکردن لینک', 'Open link')) + '">' + SVG_ICONS.link + '</a>' +
+        '<button type="button" data-edit-song="' + esc(s.id) + '" class="w-10 h-10 grid place-items-center rounded-lg nav-item shrink-0" aria-label="' + esc(t('ویرایش', 'Edit')) + '">' + SVG_ICONS.edit + '</button>' +
+        '<button type="button" data-del-song="' + esc(s.id) + '" class="w-10 h-10 grid place-items-center rounded-lg nav-item hover:!bg-red-50 shrink-0" aria-label="' + esc(t('حذف', 'Delete')) + '">' + SVG_ICONS.trash + '</button>' +
+      '</div>';
+    }).join('');
+    const emptyEl = $('#musicEmpty');
+    if (emptyEl) emptyEl.classList.toggle('hidden', state.music.length > 0);
+    renderMusicSummary();
+  }
+  function setFeaturedSong(id) {
+    state.music.forEach((s) => { s.featured = s.id === id; });
+    saveState('setFeaturedSong', { id });
+    nowPlayingId = id;
+    renderMusic();
+    toast(t('آهنگ ما شد 🎵', 'Set as our song 🎵'));
+  }
+  function openSongModal(song) {
+    $('#songModalTitle').textContent = song ? t('ویرایش آهنگ', 'Edit song') : t('افزودن آهنگ', 'Add song');
+    $('#mTitle').value = song ? song.title : '';
+    $('#mArtist').value = song ? (song.artist || '') : '';
+    $('#mUrl').value = song ? song.url : '';
+    $('#mActor').value = song ? (song.actor || 'both') : 'both';
+    $('#mNote').value = song ? (song.note || '') : '';
+    $('#mTitle').classList.remove('error'); $('#mTitleError').classList.add('hidden');
+    $('#mUrl').classList.remove('error'); $('#mUrlError').classList.add('hidden');
+    $('#songForm').dataset.editingId = song ? song.id : '';
+    openModal('songModal');
+  }
+  const btnAddSong = document.getElementById('btnAddSong');
+  if (btnAddSong) btnAddSong.addEventListener('click', () => openSongModal());
+  const btnMusicFirst = document.getElementById('btnMusicFirst');
+  if (btnMusicFirst) btnMusicFirst.addEventListener('click', () => openSongModal());
+  document.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-add-song]')) { openSongModal(); return; }
+    const play = e.target.closest('[data-play-song]');
+    if (play) {
+      nowPlayingId = play.dataset.playSong;
+      renderMusic();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const pin = e.target.closest('[data-pin-song]');
+    if (pin) { setFeaturedSong(pin.dataset.pinSong); return; }
+    const ed = e.target.closest('[data-edit-song]');
+    if (ed) {
+      const s = (state.music || []).find((x) => x.id === ed.dataset.editSong);
+      if (s) openSongModal(s);
+      return;
+    }
+    const del = e.target.closest('[data-del-song]');
+    if (del) {
+      const s = (state.music || []).find((x) => x.id === del.dataset.delSong);
+      if (!s) return;
+      if (await confirmDialog(t('حذف آهنگ؟', 'Delete song?'), '«' + s.title + '» ' + t('حذف شود؟', 'will be removed.'))) {
+        state.music = state.music.filter((x) => x.id !== s.id);
+        if (nowPlayingId === s.id) nowPlayingId = '';
+        saveState('deleteSong', { id: s.id });
+        renderMusic();
+        toast('حذف شد 🗑️', 'warning');
+      }
+    }
+  });
+  $('#songForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = $('#mTitle').value.trim();
+    const url = $('#mUrl').value.trim();
+    let urlOk = false;
+    try { urlOk = /^https?:$/.test(new URL(url).protocol); } catch (err) { urlOk = false; }
+    $('#mTitle').classList.toggle('error', !title);
+    $('#mTitleError').classList.toggle('hidden', !!title);
+    $('#mUrl').classList.toggle('error', !urlOk);
+    $('#mUrlError').classList.toggle('hidden', urlOk);
+    if (!title || !urlOk) {
+      toast(t('عنوان و لینک درست آهنگ را وارد کنید 🎵', 'Enter a song title and a valid link 🎵'), 'warning');
+      (!title ? $('#mTitle') : $('#mUrl')).focus();
+      return;
+    }
+    const payload = {
+      title, artist: $('#mArtist').value.trim(), url,
+      note: $('#mNote').value.trim(), actor: $('#mActor').value,
+    };
+    const editingId = e.target.dataset.editingId;
+    if (editingId) {
+      const s = state.music.find((x) => x.id === editingId);
+      if (s) Object.assign(s, payload);
+      saveState('updateSong', { song: s });
+      closeModal('songModal'); renderMusic();
+      toast(t('آهنگ به‌روز شد 🎵', 'Song updated 🎵'));
+    } else {
+      const song = Object.assign({ id: uid('song'), createdAt: todayISO(), featured: !state.music.length }, payload);
+      state.music.unshift(song);
+      if (song.featured) nowPlayingId = song.id;
+      saveState('addSong', { song });
+      closeModal('songModal'); renderMusic();
+      toast(t('آهنگ ذخیره شد 🎵', 'Song saved 🎵'));
+    }
+  });
+  ['mTitle', 'mUrl'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', () => {
+      el.classList.remove('error');
+      const errEl = document.getElementById(id + 'Error');
+      if (errEl) errEl.classList.add('hidden');
+    });
+  });
+
   /* ---------- settings ---------- */
   function openSettings() {
     $('#sMyName').value = state.settings.myName || '';
@@ -1874,6 +2085,8 @@
     $('#sTheme').value = THEME;
     const wv = $('#sWalletVisible');
     if (wv) wv.checked = state.settings.walletVisible !== false;
+    const mv = $('#sMusicVisible');
+    if (mv) mv.checked = state.settings.musicVisible !== false;
     renderHeroCover();
     $('#settingsStats').textContent = isEn() ? faNum(state.dates.length) + ' dates · ' + faNum(state.photos.length) + ' photos · ' + faNum(state.goals.length) + ' goals — stored in your browser' : faNum(state.dates.length) + ' قرار · ' + faNum(state.photos.length) + ' عکس · ' + faNum(state.goals.length) + ' هدف — ذخیره‌شده در مرورگر';
     openModal('settingsModal');
@@ -1894,6 +2107,8 @@
     if (themeChanged) applyTheme(newTheme);
     state.settings.walletVisible = $('#sWalletVisible').checked;
     applyWalletVisibility();
+    state.settings.musicVisible = $('#sMusicVisible').checked;
+    applyMusicVisibility();
     $('#myStarLabel').textContent = personName(state.settings.myName, 'من', 'Me');
     $('#partnerStarLabel').textContent = personName(state.settings.partnerName, 'تو', 'You');
     saveState('saveSettings', { settings: state.settings });
@@ -1948,13 +2163,14 @@
     for (const g of state.goals) { if (await send('addGoal', { goal: g })) total++; await new Promise((r) => setTimeout(r, 60)); }
     for (const [date, moods] of Object.entries(state.moods || {})) { if (await send('setMood', { date, moods })) total++; await new Promise((r) => setTimeout(r, 60)); }
     for (const tx of state.wallet || []) { if (await send('addTransaction', { transaction: tx })) total++; await new Promise((r) => setTimeout(r, 60)); }
+    for (const song of state.music || []) { if (await send('addSong', { song })) total++; await new Promise((r) => setTimeout(r, 60)); }
     await send('saveSettings', { settings: state.settings });
     toast(isEn() ? faNum(total) + ' items sent to your Google Sheet ✅' : faNum(total) + ' مورد به Google Sheets ارسال شد ✅');
   }
   $('#btnPushAll').addEventListener('click', pushAllToRemote);
   /* ---- setup wizard + welcome ---- */
   function clearAllLocalData() {
-    state.dates = []; state.photos = []; state.goals = []; state.moods = {}; state.spins = []; state.wallet = [];
+    state.dates = []; state.photos = []; state.goals = []; state.moods = {}; state.spins = []; state.wallet = []; state.music = [];
     state.settings.coverPhotoId = '';
     saveState(false); renderAll();
   }
@@ -2055,11 +2271,12 @@
   if (avatarBtnEl) avatarBtnEl.addEventListener('click', openSettings);
 
   /* ---------- routing ---------- */
-  const VIEWS = ['dashboard', 'dates', 'gallery', 'wheel', 'calendar', 'map', 'wallet'];
+  const VIEWS = ['dashboard', 'dates', 'gallery', 'wheel', 'calendar', 'map', 'wallet', 'music'];
   let currentView = 'dashboard';
   let datesFirstRender = true;
   function switchView(name) {
     if (name === 'wallet' && state.settings.walletVisible === false) name = 'dashboard';
+    if (name === 'music' && state.settings.musicVisible === false) name = 'dashboard';
     if (!VIEWS.includes(name)) name = 'dashboard';
     currentView = name;
     VIEWS.forEach((v) => $('#view-' + v).classList.toggle('hidden', v !== name));
@@ -2077,6 +2294,7 @@
     else if (name === 'wheel') { drawWheel(); renderSpinHistory(); }
     else if (name === 'calendar') setCalMode(calMode);
     else if (name === 'wallet') renderWallet();
+    else if (name === 'music') renderMusic();
     else if (name === 'map') {
       if (initMap()) {
         renderMap();
@@ -2103,9 +2321,12 @@
   if (state.settings.onboarded === undefined) state.settings.onboarded = !wasSeeded;
   if (state.settings.walletVisible === undefined) state.settings.walletVisible = true;
   if (!Array.isArray(state.wallet)) state.wallet = [];
+  if (!Array.isArray(state.music)) state.music = [];
+  if (state.settings.musicVisible === undefined) state.settings.musicVisible = true;
   applyLanguage(LANG);
   applyTheme(state.settings.theme);
   applyWalletVisibility();
+  applyMusicVisibility();
   $('#myStarLabel').textContent = personName(state.settings.myName, 'من', 'Me');
   $('#partnerStarLabel').textContent = personName(state.settings.partnerName, 'تو', 'You');
   buildFilterChips();
