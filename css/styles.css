@@ -81,6 +81,11 @@
 :root[data-theme="vivid"] #statsGrid [class*="rounded-full"]{ background:rgba(255,255,255,.25) !important; color:#fff !important; }
 :root[data-theme="vivid"] #wheelWrap svg path{ fill:#E63385; }
 html{ scroll-behavior:smooth; }
+body{ overflow-x:clip; }
+/* Mobile browser chrome (URL bar) resizing: prefer dvh where supported */
+@supports (height:100dvh){
+  .modal .modal-panel{ max-height:94dvh; }
+}
 body{
   font-family:'Vazirmatn','Inter',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
   line-height:1.75;
@@ -156,7 +161,7 @@ textarea.field{ min-height:100px; resize:vertical; }
 .mood-btn.selected{ border-color:var(--rose-500); background:var(--rose-50); box-shadow:0 0 0 3px rgba(255,107,157,.12); transform:scale(1.05); }
 
 /* ---- stars ---- */
-.star-btn{ transition:transform 150ms ease-out; cursor:pointer; line-height:1; }
+.star-btn{ transition:transform 150ms ease-out; cursor:pointer; line-height:1; padding:4px 5px; }
 .star-btn:hover{ transform:scale(1.15); }
 
 /* ---- polaroid ---- */

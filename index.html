@@ -38,7 +38,7 @@ tailwind.config = {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="./css/styles.css?v=27">
+<link rel="stylesheet" href="./css/styles.css?v=29">
 </head>
 
 <body class="font-vazir min-h-screen pb-24 md:pb-10">
@@ -210,11 +210,11 @@ tailwind.config = {
     </div>
 
     <!-- Mood + Goals -->
-    <div class="grid lg:grid-cols-2 gap-4 mt-4">
-      <div class="bg-warm-100 rounded-card border border-warm-200 shadow-small p-5 md:p-6">
-        <div class="flex items-center justify-between">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+      <div class="bg-warm-100 rounded-card border border-warm-200 shadow-small p-5 md:p-6 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-lg font-semibold text-warm-800">حال‌وهوای امروز</h2>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs text-warm-500" id="moodHint">روی ایموجی بزن تا ثبت بشه</span>
             <button type="button" id="btnSwitchDevice" class="text-[11px] font-semibold text-brand-600 hover:text-brand-500 bg-brand-50 hover:bg-brand-100 px-2.5 py-1.5 rounded-full transition-colors shrink-0">👤 عوض‌کردن کاربر گوشی</button>
           </div>
@@ -264,7 +264,7 @@ tailwind.config = {
         <div class="mt-5 pt-4 border-t border-warm-200">
           <label for="capsuleInput" class="block text-sm font-semibold text-warm-800">امروزِ ما در یک خط ✍️</label>
           <div class="flex gap-2 mt-2">
-            <input id="capsuleInput" class="field flex-1" type="text" maxlength="140" placeholder="مثلاً: قهوه دونفره و خنده‌های بی‌دلیل ☕">
+            <input id="capsuleInput" class="field flex-1 min-w-0" type="text" maxlength="140" placeholder="مثلاً: قهوه دونفره و خنده‌های بی‌دلیل ☕">
             <button type="button" id="btnSaveCapsule" class="btn btn-primary px-4 h-12 text-sm shrink-0">ثبت</button>
           </div>
           <div id="capsuleToday" class="mt-2 space-y-1.5"></div>
@@ -276,7 +276,7 @@ tailwind.config = {
         </details>
       </div>
 
-      <div class="bg-warm-100 rounded-card border border-warm-200 shadow-small p-5 md:p-6">
+      <div class="bg-warm-100 rounded-card border border-warm-200 shadow-small p-5 md:p-6 min-w-0">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-semibold text-warm-800">صندوقچه‌ی هدف‌ها</h2>
           <button type="button" id="btnAddGoal" class="btn btn-secondary px-3 h-9 text-xs">➕ هدف جدید</button>
@@ -306,7 +306,7 @@ tailwind.config = {
     <!-- Chart -->
     <div class="mt-4 bg-warm-100 rounded-card border border-warm-200 shadow-small p-5 md:p-6">
       <h2 class="font-semibold text-warm-800 text-lg">قرارها در ماه‌های اخیر</h2>
-      <div class="h-56 md:h-64 mt-4"><canvas id="trendChart" aria-label="نمودار روند قرارها"></canvas></div>
+      <div class="h-56 md:h-64 mt-4 overflow-hidden"><canvas id="trendChart" aria-label="نمودار روند قرارها"></canvas></div>
     </div>
 
   </section>
@@ -547,7 +547,7 @@ tailwind.config = {
     </div>
 
     <div class="relative mt-4">
-      <div id="mapEl" class="w-full h-[52vh] min-h-[340px] rounded-modal2 shadow-medium border border-warm-200 bg-warm-100" role="application" aria-label="نقشه قرارها"></div>
+      <div id="mapEl" class="w-full h-[52dvh] min-h-[340px] rounded-modal2 shadow-medium border border-warm-200 bg-warm-100" role="application" aria-label="نقشه قرارها"></div>
       <div id="mapPickBanner" class="hidden absolute top-3 right-1/2 translate-x-1/2 z-[500] bg-brand-500 text-white text-sm font-semibold pl-2 pr-4 py-1.5 rounded-full shadow-xl2 anim-pop flex items-center gap-2">
         <span>📌 حالا روی نقشه، محل قرار رو کلیک کن…</span>
         <button type="button" id="btnCancelPick" class="bg-white text-brand-700 text-xs font-bold px-3 py-1.5 rounded-full">لغو</button>
@@ -625,10 +625,10 @@ tailwind.config = {
     <div class="flex flex-wrap items-center gap-2">
       <h1 class="text-2xl md:text-3xl font-semibold text-warm-800">🎵 آهنگ ما</h1>
       <span id="musicCount" class="text-xs font-semibold bg-azure-100 text-azure-600 px-3 py-1.5 rounded-full">۰ آهنگ</span>
-      <div class="ms-auto flex gap-2">
+      <div class="ms-auto flex flex-wrap gap-2">
         <button type="button" data-hide-section="music" class="btn btn-secondary px-3 h-11 text-xs">👁 پنهان کردن بخش</button>
-        <button type="button" id="btnUploadSong" class="btn btn-secondary px-4 h-11 text-sm">📁 آپلود از دستگاه</button>
-        <button type="button" id="btnAddSong" class="btn btn-primary px-4 h-11 text-sm">＋ افزودن آهنگ</button>
+        <button type="button" id="btnUploadSong" class="btn btn-secondary px-3 sm:px-4 h-11 text-xs sm:text-sm">📁 آپلود از دستگاه</button>
+        <button type="button" id="btnAddSong" class="btn btn-primary px-3 sm:px-4 h-11 text-xs sm:text-sm">＋ افزودن آهنگ</button>
       </div>
     </div>
 
@@ -1153,7 +1153,7 @@ tailwind.config = {
 <div id="toasts" class="fixed z-[300] bottom-20 md:bottom-6 left-4 right-4 sm:right-auto sm:w-80 space-y-2" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="./js/data.js?v=27"></script>
-<script src="./js/app.js?v=27"></script>
+<script src="./js/data.js?v=29"></script>
+<script src="./js/app.js?v=29"></script>
 </body>
 </html>

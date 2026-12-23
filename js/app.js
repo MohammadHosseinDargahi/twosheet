@@ -870,7 +870,7 @@
       '<div class="bg-warm-50 border border-warm-200 rounded-xl p-3.5">' +
         '<div class="flex items-center gap-2">' +
           '<span class="text-xl" aria-hidden="true">' + esc(g.emoji || '🎯') + '</span>' +
-          '<input type="text" class="goal-title flex-1 bg-transparent font-semibold text-sm text-warm-800 outline-none border-b border-dashed border-warm-300 focus:border-brand-400 py-0.5" value="' + esc(g.title) + '" data-goal-title="' + esc(g.id) + '" aria-label="عنوان هدف">' +
+          '<input type="text" class="goal-title flex-1 min-w-0 bg-transparent font-semibold text-sm text-warm-800 outline-none border-b border-dashed border-warm-300 focus:border-brand-400 py-0.5" value="' + esc(g.title) + '" data-goal-title="' + esc(g.id) + '" aria-label="عنوان هدف">' +
           '<span class="text-sm font-bold text-brand-600 en shrink-0" data-goal-pct="' + esc(g.id) + '">' + faNum(g.percent) + t('٪', '%') + '</span>' +
           '<button type="button" data-goal-del="' + esc(g.id) + '" class="w-10 h-10 grid place-items-center shrink-0 text-warm-400 hover:text-red-500" aria-label="حذف هدف">' + SVG_ICONS.trash + '</button>' +
         '</div>' +
@@ -2705,8 +2705,8 @@
           '<div class="text-xs text-warm-500 truncate">' + esc(platform) + ' · ' + esc(actorLabel(s.actor)) + ' · 📅 ' + esc(fmtJalaliShort(s.createdAt)) + (s.folderId && folderById(s.folderId) ? ' · 📁 ' + esc(folderNameOf(s.folderId)) : '') + (s.note ? ' · “' + esc(s.note) + '”' : '') + '</div>' +
         '</div>' +
         '<span class="flex flex-col gap-1 shrink-0">' +
-          '<button type="button" data-move-song="' + esc(s.id) + '" data-dir="-1" class="w-9 h-7 grid place-items-center rounded-lg nav-item text-xs font-bold" aria-label="' + esc(t('بالا', 'Up')) + '" title="' + esc(t('بالا', 'Up')) + '">↑</button>' +
-          '<button type="button" data-move-song="' + esc(s.id) + '" data-dir="1" class="w-9 h-7 grid place-items-center rounded-lg nav-item text-xs font-bold" aria-label="' + esc(t('پایین', 'Down')) + '" title="' + esc(t('پایین', 'Down')) + '">↓</button>' +
+          '<button type="button" data-move-song="' + esc(s.id) + '" data-dir="-1" class="w-10 h-9 grid place-items-center rounded-lg nav-item text-sm font-bold" aria-label="' + esc(t('بالا', 'Up')) + '" title="' + esc(t('بالا', 'Up')) + '">↑</button>' +
+          '<button type="button" data-move-song="' + esc(s.id) + '" data-dir="1" class="w-10 h-9 grid place-items-center rounded-lg nav-item text-sm font-bold" aria-label="' + esc(t('پایین', 'Down')) + '" title="' + esc(t('پایین', 'Down')) + '">↓</button>' +
         '</span>' +
         (s.featured
           ? '<span class="shrink-0 text-[11px] font-bold text-brand-700 bg-brand-100 border border-brand-200 px-2 py-1 rounded-full">❤️ ' + esc(t('آهنگ ما', 'Our song')) + '</span>'
