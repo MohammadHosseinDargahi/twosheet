@@ -11,7 +11,8 @@
  *   Goals    id | title | percent | emoji
  *   Moods    date | me | partner
  *   Wallet   id | type (credit/debit) | amount | reason | note | actor | createdAt
- *   Music    id | title | artist | url | note | actor | createdAt | featured
+ *   Music    id | title | artist | url | note | actor | createdAt | featured | folderId | sortOrder
+ *   MusicFolders id | name | emoji | createdAt
  *   Settings key | value
  *   Spins    dateId | title | at
  *
@@ -157,7 +158,8 @@ const HEADERS = {
   Goals: ['id', 'title', 'percent', 'emoji'],
   Moods: ['date', 'me', 'partner'],
   Wallet: ['id', 'type', 'amount', 'reason', 'note', 'actor', 'createdAt'],
-  Music: ['id', 'title', 'artist', 'url', 'note', 'actor', 'createdAt', 'featured'],
+  Music: ['id', 'title', 'artist', 'url', 'note', 'actor', 'createdAt', 'featured', 'folderId', 'sortOrder'],
+  MusicFolders: ['id', 'name', 'emoji', 'createdAt'],
   Settings: ['key', 'value'],
   Spins: ['dateId', 'title', 'at'],
 };
@@ -203,6 +205,11 @@ function getAll_() {
     id: String(s.id), title: s.title || '', artist: s.artist || '', url: s.url || '',
     note: s.note || '', actor: s.actor || 'both', createdAt: cellDateString_(s.createdAt),
     featured: (s.featured === true || s.featured === 1 || s.featured === '1' || s.featured === 'TRUE'),
+    folderId: s.folderId ? String(s.folderId) : '',
+    sortOrder: (s.sortOrder === '' || s.sortOrder == null) ? '' : Number(s.sortOrder),
+  }));
+  const musicFolders = rowsAsObjects_(sheet_('MusicFolders', HEADERS.MusicFolders)).map((f) => ({
+    id: String(f.id), name: f.name || '', emoji: f.emoji || '', createdAt: cellDateString_(f.createdAt),
   }));
   const settings = {};
   rowsAsObjects_(sheet_('Settings', HEADERS.Settings)).forEach((r) => {
@@ -210,7 +217,7 @@ function getAll_() {
        yyyy-MM-dd so clients don't receive a full ISO datetime string. */
     settings[String(r.key)] = (r.value instanceof Date) ? cellDateString_(r.value) : r.value;
   });
-  return { ok: true, data: { dates, photos, goals, moods, wallet, music, settings } };
+  return { ok: true, data: { dates, photos, goals, moods, wallet, music, musicFolders, settings } };
 }
 
 function handle_(payload) {
@@ -221,6 +228,7 @@ function handle_(payload) {
   const goalsSh = sheet_('Goals', HEADERS.Goals);
   const walletSh = sheet_('Wallet', HEADERS.Wallet);
   const musicSh = sheet_('Music', HEADERS.Music);
+  const musicFoldersSh = sheet_('MusicFolders', HEADERS.MusicFolders);
 
   switch (action) {
     case 'getAll':
@@ -313,6 +321,14 @@ function handle_(payload) {
       }
       return { ok: true };
     }
+
+    case 'addFolder':
+    case 'updateFolder':
+      upsert_(musicFoldersSh, payload.folder, HEADERS.MusicFolders);
+      return { ok: true };
+    case 'deleteFolder':
+      deleteById_(musicFoldersSh, payload.id);
+      return { ok: true };
 
     case 'saveSettings': {
       const sh = sheet_('Settings', HEADERS.Settings);

@@ -131,6 +131,12 @@
     'یک لینک درست وارد کنید.': 'Please enter a valid link.', 'چرا این آهنگ؟ (اختیاری)': 'Why this song? (optional)',
     '💾 ذخیره آهنگ': '💾 Save song', 'نمایش بخش آهنگ در برنامه': 'Show the music section in the app',
     'اگر خاموش کنید، بخش آهنگ از ناوبری و داشبورد پنهان می‌شود؛ داده‌ها پاک نمی‌شوند.': 'When off, the music section hides from navigation and the dashboard; your data is not deleted.',
+    'همه آهنگ‌ها': 'All songs', 'بدون پوشه': 'Uncategorized', '＋ پوشه جدید': '+ New folder',
+    '✏️ تغییر نام پوشه': '✏️ Rename folder', '🗑️ حذف پوشه': '🗑️ Delete folder',
+    'نام پوشه *': 'Folder name *', 'ایموجی (اختیاری)': 'Emoji (optional)', '💾 ذخیره پوشه': '💾 Save folder',
+    'پوشه جدید': 'New folder', 'ویرایش پوشه': 'Edit folder', 'پوشه': 'Folder',
+    'این پوشه خالی است 📁': 'This folder is empty 📁', 'بالا': 'Up', 'پایین': 'Down',
+    'تغییر مکان روی نقشه': 'Move on map', 'تغییر مکان': 'Move place',
     '📁 آپلود از دستگاه': '📁 Upload from device',
     'یا فایل صوتی از دستگاه انتخاب کنید': 'Or pick an audio file from your device', '📁 انتخاب فایل صوتی': '📁 Choose audio file',
     'حداکثر ۱۵ مگابایت — روی این دستگاه ذخیره و (اگر شیت وصل است) در درایو آپلود می‌شود تا پارتنر هم بشنود.': 'Up to 15 MB — stored on this device and (if Sheets is connected) uploaded to Drive so your partner can hear it too.',
@@ -203,6 +209,7 @@
     'همه‌ی داده‌ها پاک شد؛ شروع خالی 🧹': 'All data cleared — fresh start 🧹',
     'عکس دو نفره ذخیره شد 📸': 'Couple photo saved 📸', 'عکس دو نفره حذف شد 🗑️': 'Couple photo removed 🗑️',
     'موجودی کافی نیست 💋': 'Not enough kisses 💋', 'حذف شد 🗑️': 'Deleted 🗑️',
+    'پوشه ذخیره شد 📁': 'Folder saved 📁', 'پوشه حذف شد 🗑️': 'Folder deleted 🗑️',
     'داده‌های سرور جایگزین داده‌های فعلی مرورگر می‌شود؛ اگر شیت خالی باشد همه‌ی داده‌های فعلی پاک می‌شوند. ادامه می‌دهید؟': 'Server data will replace the data currently in this browser; if the sheet is empty, current data will be lost. Continue?',
     'حذف قرار؟': 'Delete this date?', 'حذف عکس؟': 'Delete this photo?', 'حذف هدف؟': 'Delete this goal?',
     'برگرداندن داده نمونه؟': 'Restore sample data?',
@@ -465,6 +472,7 @@
     if (Array.isArray(incoming.music)) {
       state.music = incoming.music.map((s) => localMusicFlags[s.id] ? Object.assign({}, s, { local: true }) : s);
     }
+    if (Array.isArray(incoming.musicFolders)) state.musicFolders = incoming.musicFolders;
     if (incoming.settings) state.settings = Object.assign(state.settings, incoming.settings, { apiUrl: url });
     saveState(false);
     return true;
@@ -2111,8 +2119,14 @@
     if (a.dataset.songId !== song.id) { a.src = src; a.dataset.songId = song.id; }
     a.classList.remove('hidden');
   }
+  let currentQueueIds = [];
   function playlistOrder() {
-    return [...(state.music || [])].sort((a, b) => ((b.createdAt || '') < (a.createdAt || '') ? -1 : 1));
+    const all = musicDisplayOrder(state.music || []);
+    if (!currentQueueIds.length) return all;
+    const byId = {};
+    all.forEach((s) => { byId[s.id] = s; });
+    const q = currentQueueIds.map((id) => byId[id]).filter(Boolean);
+    return q.length ? q : all;
   }
   async function playSongById(id, autoplay) {
     nowPlayingId = id;
@@ -2192,6 +2206,139 @@
     } catch (err) { /* ignore non-JSON messages */ }
   });
 
+  /* ---------- music folders + manual reorder ---------- */
+  let activeFolderId = 'all';
+  function folderById(id) {
+    return (state.musicFolders || []).find((f) => f.id === id) || null;
+  }
+  function folderNameOf(id) {
+    const f = folderById(id);
+    return f ? ((f.emoji ? f.emoji + ' ' : '') + f.name) : '';
+  }
+  function effectiveOrder(s, fallbackIdx) {
+    const n = Number(s.sortOrder);
+    return (s.sortOrder !== '' && s.sortOrder != null && Number.isFinite(n)) ? n : fallbackIdx * 1000;
+  }
+  function musicDisplayOrder(list) {
+    return [...list].sort((a, b) => {
+      const ao = effectiveOrder(a, 0), bo = effectiveOrder(b, 0);
+      const aHas = a.sortOrder !== '' && a.sortOrder != null && Number.isFinite(Number(a.sortOrder));
+      const bHas = b.sortOrder !== '' && b.sortOrder != null && Number.isFinite(Number(b.sortOrder));
+      if (aHas && bHas && ao !== bo) return ao - bo;
+      if (aHas !== bHas) return aHas ? -1 : 1;
+      return (b.createdAt || '') < (a.createdAt || '') ? -1 : 1;
+    });
+  }
+  function currentFilteredSongs() {
+    let list = [...(state.music || [])];
+    if (activeFolderId !== 'all') list = list.filter((s) => (s.folderId || '') === activeFolderId);
+    return musicDisplayOrder(list);
+  }
+  function renderFolderChips() {
+    const box = document.getElementById('folderChips');
+    if (!box) return;
+    if (!Array.isArray(state.musicFolders)) state.musicFolders = [];
+    const chip = (id, label, emoji, count) => {
+      const active = activeFolderId === id;
+      return '<button type="button" data-filter-folder="' + esc(id) + '" class="chip px-3.5 py-2 rounded-full border-2 text-xs font-semibold shadow-subtle ' + (active ? 'active' : 'bg-white border-warm-200 text-warm-600') + '">' + esc(emoji ? emoji + ' ' : '') + esc(label) + ' <span class="en opacity-80">' + faNum(count) + '</span></button>';
+    };
+    box.innerHTML =
+      chip('all', t('همه آهنگ‌ها', 'All songs'), '', state.music.length) +
+      chip('', t('بدون پوشه', 'Uncategorized'), '', state.music.filter((s) => !s.folderId).length) +
+      state.musicFolders.map((f) => chip(f.id, f.name, f.emoji || '', state.music.filter((s) => s.folderId === f.id).length)).join('') +
+      '<button type="button" id="btnNewFolder" class="chip px-3.5 py-2 rounded-full border-2 border-dashed border-brand-300 text-brand-700 text-xs font-semibold bg-brand-50">＋ ' + esc(t('پوشه جدید', 'New folder')) + '</button>';
+    const actions = document.getElementById('folderActions');
+    if (actions) {
+      const f = folderById(activeFolderId);
+      actions.classList.toggle('hidden', !f);
+      actions.classList.toggle('flex', !!f);
+      const nm = document.getElementById('folderActionName');
+      if (nm) nm.textContent = f ? ((f.emoji || '') + ' ' + f.name) : '';
+    }
+  }
+  function assignOrderForMoved(arrIds, movedId) {
+    const byId = {};
+    (state.music || []).forEach((s) => { byId[s.id] = s; });
+    const idx = arrIds.indexOf(movedId);
+    const song = byId[movedId];
+    if (!song || idx < 0) return;
+    const prevS = idx > 0 ? byId[arrIds[idx - 1]] : null;
+    const nextS = idx < arrIds.length - 1 ? byId[arrIds[idx + 1]] : null;
+    const prevVal = prevS ? effectiveOrder(prevS, idx - 1) : null;
+    const nextVal = nextS ? effectiveOrder(nextS, idx + 1) : null;
+    let val;
+    if (prevVal != null && nextVal != null) val = (prevVal + nextVal) / 2;
+    else if (prevVal != null) val = prevVal + 1000;
+    else if (nextVal != null) val = nextVal - 1000;
+    else val = 1000;
+    song.sortOrder = val;
+    saveState('updateSong', { song });
+    renderMusic();
+  }
+  function moveSongInOrder(songId, dir) {
+    const list = currentFilteredSongs();
+    const from = list.findIndex((s) => s.id === songId);
+    if (from < 0) return;
+    const to = from + dir;
+    if (to < 0 || to >= list.length) return;
+    const ids = list.map((s) => s.id);
+    ids.splice(from, 1);
+    ids.splice(to, 0, songId);
+    assignOrderForMoved(ids, songId);
+  }
+  function moveSongToIndex(songId, targetId, after) {
+    const list = currentFilteredSongs();
+    const ids = list.map((s) => s.id);
+    const from = ids.indexOf(songId);
+    let to = ids.indexOf(targetId);
+    if (from < 0 || to < 0) return;
+    ids.splice(from, 1);
+    to = ids.indexOf(targetId) + (after ? 1 : 0);
+    ids.splice(to, 0, songId);
+    assignOrderForMoved(ids, songId);
+  }
+  function openFolderModal(folder) {
+    $('#folderModalTitle').textContent = folder ? t('ویرایش پوشه', 'Edit folder') : t('پوشه جدید', 'New folder');
+    $('#fName').value = folder ? folder.name : '';
+    $('#fEmoji').value = folder ? (folder.emoji || '') : '';
+    $('#folderForm').dataset.editingId = folder ? folder.id : '';
+    openModal('folderModal');
+  }
+  /* drag & drop reorder (desktop); up/down buttons cover touch devices */
+  let dragSongId = '';
+  function clearDragIndicators() {
+    $$('#musicList .song-row').forEach((r) => r.classList.remove('drag-over-top', 'drag-over-bottom', 'opacity-50'));
+  }
+  document.addEventListener('dragstart', (e) => {
+    const row = e.target.closest('[data-song-row]');
+    if (!row) return;
+    dragSongId = row.dataset.songRow;
+    row.classList.add('opacity-50');
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', dragSongId); } catch (err) { /* ignore */ }
+  });
+  document.addEventListener('dragend', () => { dragSongId = ''; clearDragIndicators(); });
+  document.addEventListener('dragover', (e) => {
+    const row = e.target.closest('[data-song-row]');
+    if (!row || !dragSongId || row.dataset.songRow === dragSongId) return;
+    e.preventDefault();
+    const rect = row.getBoundingClientRect();
+    const after = e.clientY > rect.top + rect.height / 2;
+    $$('#musicList .song-row').forEach((r) => r.classList.remove('drag-over-top', 'drag-over-bottom'));
+    row.classList.add(after ? 'drag-over-bottom' : 'drag-over-top');
+  });
+  document.addEventListener('drop', (e) => {
+    const row = e.target.closest('[data-song-row]');
+    if (!row || !dragSongId) return;
+    e.preventDefault();
+    const rect = row.getBoundingClientRect();
+    const after = e.clientY > rect.top + rect.height / 2;
+    const movedId = dragSongId, targetId = row.dataset.songRow;
+    dragSongId = '';
+    clearDragIndicators();
+    if (movedId !== targetId) moveSongToIndex(movedId, targetId, after);
+  });
+
   function renderMusicSummary() {
     const titleEl = $('#dashMusicTitle'), subEl = $('#dashMusicSub');
     if (!titleEl) return;
@@ -2206,19 +2353,27 @@
   }
   function renderMusic() {
     if (!Array.isArray(state.music)) state.music = [];
+    if (!Array.isArray(state.musicFolders)) state.musicFolders = [];
     const countEl = $('#musicCount');
     if (countEl) countEl.textContent = faNum(state.music.length) + ' ' + t('آهنگ', 'song(s)');
+    renderFolderChips();
     renderMusicPlayer();
-    const sorted = [...state.music].sort((a, b) => ((b.createdAt || '') < (a.createdAt || '') ? -1 : 1));
-    $('#musicList').innerHTML = sorted.map((s) => {
+    const sorted = currentFilteredSongs();
+    currentQueueIds = sorted.map((s) => s.id);
+    $('#musicList').innerHTML = sorted.length ? sorted.map((s) => {
       const platform = musicPlatform(s.url);
-      return '<div class="flex items-center gap-3 bg-warm-50 border border-warm-200 rounded-xl p-3">' +
+      return '<div class="song-row flex items-center gap-2 bg-warm-50 border border-warm-200 rounded-xl p-3" data-song-row="' + esc(s.id) + '" draggable="true">' +
+        '<span class="song-drag-handle shrink-0 grid place-items-center w-8 h-10 text-warm-400 select-none" title="' + esc(t('بکشید برای جابه‌جایی', 'Drag to reorder')) + '" aria-hidden="true"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>' +
         '<span class="w-11 h-11 shrink-0 grid place-items-center rounded-full text-white" style="background:#758C62">' +
           '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg></span>' +
         '<div class="flex-1 min-w-0">' +
           '<div class="font-semibold text-sm text-warm-800 truncate">' + esc(s.title) + (s.artist ? ' <span class="font-normal text-warm-500">· ' + esc(s.artist) + '</span>' : '') + '</div>' +
-          '<div class="text-xs text-warm-500 truncate">' + esc(platform) + ' · ' + esc(actorLabel(s.actor)) + ' · 📅 ' + esc(fmtJalaliShort(s.createdAt)) + (s.note ? ' · “' + esc(s.note) + '”' : '') + '</div>' +
+          '<div class="text-xs text-warm-500 truncate">' + esc(platform) + ' · ' + esc(actorLabel(s.actor)) + ' · 📅 ' + esc(fmtJalaliShort(s.createdAt)) + (s.folderId && folderById(s.folderId) ? ' · 📁 ' + esc(folderNameOf(s.folderId)) : '') + (s.note ? ' · “' + esc(s.note) + '”' : '') + '</div>' +
         '</div>' +
+        '<span class="flex flex-col gap-1 shrink-0">' +
+          '<button type="button" data-move-song="' + esc(s.id) + '" data-dir="-1" class="w-9 h-7 grid place-items-center rounded-lg nav-item text-xs font-bold" aria-label="' + esc(t('بالا', 'Up')) + '" title="' + esc(t('بالا', 'Up')) + '">↑</button>' +
+          '<button type="button" data-move-song="' + esc(s.id) + '" data-dir="1" class="w-9 h-7 grid place-items-center rounded-lg nav-item text-xs font-bold" aria-label="' + esc(t('پایین', 'Down')) + '" title="' + esc(t('پایین', 'Down')) + '">↓</button>' +
+        '</span>' +
         (s.featured
           ? '<span class="shrink-0 text-[11px] font-bold text-brand-700 bg-brand-100 border border-brand-200 px-2 py-1 rounded-full">❤️ ' + esc(t('آهنگ ما', 'Our song')) + '</span>'
           : '<button type="button" data-pin-song="' + esc(s.id) + '" class="btn btn-secondary px-3 h-10 text-[11px] shrink-0">📌 ' + esc(t('آهنگ ما شود', 'Set as ours')) + '</button>') +
@@ -2227,7 +2382,7 @@
         '<button type="button" data-edit-song="' + esc(s.id) + '" class="w-10 h-10 grid place-items-center rounded-lg nav-item shrink-0" aria-label="' + esc(t('ویرایش', 'Edit')) + '">' + SVG_ICONS.edit + '</button>' +
         '<button type="button" data-del-song="' + esc(s.id) + '" class="w-10 h-10 grid place-items-center rounded-lg nav-item hover:!bg-red-50 shrink-0" aria-label="' + esc(t('حذف', 'Delete')) + '">' + SVG_ICONS.trash + '</button>' +
       '</div>';
-    }).join('');
+    }).join('') : '<p class="text-center text-sm text-warm-400 py-8">' + t('این پوشه خالی است 📁', 'This folder is empty 📁') + '</p>';
     const emptyEl = $('#musicEmpty');
     if (emptyEl) emptyEl.classList.toggle('hidden', state.music.length > 0);
     renderMusicSummary();
@@ -2245,6 +2400,13 @@
     $('#mArtist').value = song ? (song.artist || '') : '';
     $('#mUrl').value = song ? song.url : '';
     $('#mActor').value = song ? (song.actor || 'both') : 'both';
+    const mFolder = document.getElementById('mFolder');
+    if (mFolder) {
+      if (!Array.isArray(state.musicFolders)) state.musicFolders = [];
+      mFolder.innerHTML = '<option value="">' + esc(t('بدون پوشه', 'Uncategorized')) + '</option>' +
+        state.musicFolders.map((f) => '<option value="' + esc(f.id) + '">' + esc((f.emoji ? f.emoji + ' ' : '') + f.name) + '</option>').join('');
+      mFolder.value = song ? (song.folderId || '') : '';
+    }
     $('#mNote').value = song ? (song.note || '') : '';
     pendingAudioFile = null;
     const mfName = document.getElementById('mFileName'); if (mfName) mfName.textContent = '';
@@ -2254,6 +2416,56 @@
     $('#songForm').dataset.editingId = song ? song.id : '';
     openModal('songModal');
   }
+  const btnEditFolder = document.getElementById('btnEditFolder');
+  if (btnEditFolder) btnEditFolder.addEventListener('click', () => {
+    const f = folderById(activeFolderId);
+    if (f) openFolderModal(f);
+  });
+  const btnDeleteFolder = document.getElementById('btnDeleteFolder');
+  if (btnDeleteFolder) btnDeleteFolder.addEventListener('click', async () => {
+    const f = folderById(activeFolderId);
+    if (!f) return;
+    if (await confirmDialog(t('حذف پوشه؟', 'Delete folder?'), '«' + f.name + '» ' + t('حذف شود؟ آهنگ‌هایش بدون پوشه می‌مانند.', 'will be deleted. Its songs become uncategorized.'))) {
+      state.music.forEach((s) => {
+        if (s.folderId === f.id) { s.folderId = ''; saveState('updateSong', { song: s }); }
+      });
+      state.musicFolders = state.musicFolders.filter((x) => x.id !== f.id);
+      saveState('deleteFolder', { id: f.id });
+      activeFolderId = 'all';
+      renderMusic();
+      toast('پوشه حذف شد 🗑️', 'warning');
+    }
+  });
+  $('#folderForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('#fName').value.trim();
+    if (!name) {
+      toast(t('نام پوشه را بنویسید 📁', 'Enter a folder name 📁'), 'warning');
+      $('#fName').classList.add('error');
+      $('#fName').focus();
+      return;
+    }
+    $('#fName').classList.remove('error');
+    const emoji = $('#fEmoji').value.trim();
+    const editingId = e.target.dataset.editingId;
+    if (editingId) {
+      const f = folderById(editingId);
+      if (f) { f.name = name; f.emoji = emoji; }
+      saveState('updateFolder', { folder: f });
+      closeModal('folderModal'); renderMusic();
+      toast('پوشه ذخیره شد 📁');
+    } else {
+      const folder = { id: uid('folder'), name, emoji: emoji || '📁', createdAt: todayISO() };
+      if (!Array.isArray(state.musicFolders)) state.musicFolders = [];
+      state.musicFolders.push(folder);
+      saveState('addFolder', { folder });
+      activeFolderId = folder.id;
+      closeModal('folderModal'); renderMusic();
+      toast('پوشه ذخیره شد 📁');
+    }
+  });
+  $('#fName').addEventListener('input', (e) => e.target.classList.remove('error'));
+
   const btnAddSong = document.getElementById('btnAddSong');
   if (btnAddSong) btnAddSong.addEventListener('click', () => openSongModal());
   const btnMusicFirst = document.getElementById('btnMusicFirst');
@@ -2286,6 +2498,11 @@
   });
   document.addEventListener('click', async (e) => {
     if (e.target.closest('[data-add-song]')) { openSongModal(); return; }
+    if (e.target.closest('#btnNewFolder')) { openFolderModal(null); return; }
+    const fchip = e.target.closest('[data-filter-folder]');
+    if (fchip) { activeFolderId = fchip.dataset.filterFolder; renderMusic(); return; }
+    const mvBtn = e.target.closest('[data-move-song]');
+    if (mvBtn) { moveSongInOrder(mvBtn.dataset.moveSong, Number(mvBtn.dataset.dir)); return; }
     const play = e.target.closest('[data-play-song]');
     if (play) {
       playSongById(play.dataset.playSong, true);
@@ -2334,6 +2551,7 @@
     const payload = {
       title, artist: $('#mArtist').value.trim(), url,
       note: $('#mNote').value.trim(), actor: $('#mActor').value,
+      folderId: ($('#mFolder') ? $('#mFolder').value : ''),
     };
     const editingId = e.target.dataset.editingId;
     if (editingId) {
@@ -2344,7 +2562,9 @@
       closeModal('songModal'); renderMusic();
       toast(t('آهنگ به‌روز شد 🎵', 'Song updated 🎵'));
     } else {
-      const song = Object.assign({ id: uid('song'), createdAt: todayISO(), featured: !state.music.length }, payload);
+      const folderSiblings = state.music.filter((s) => (s.folderId || '') === (payload.folderId || ''));
+      const nextOrder = folderSiblings.length ? Math.max(...folderSiblings.map((s, i) => effectiveOrder(s, i))) + 1000 : 1000;
+      const song = Object.assign({ id: uid('song'), createdAt: todayISO(), featured: !state.music.length, sortOrder: nextOrder }, payload);
       state.music.unshift(song);
       if (song.featured) nowPlayingId = song.id;
       if (pendingAudioFile) { await attachAudioToSong(song, pendingAudioFile); pendingAudioFile = null; const fn2 = document.getElementById('mFileName'); if (fn2) fn2.textContent = ''; }
@@ -2450,6 +2670,7 @@
     for (const g of state.goals) { if (await send('addGoal', { goal: g })) total++; await new Promise((r) => setTimeout(r, 60)); }
     for (const [date, moods] of Object.entries(state.moods || {})) { if (await send('setMood', { date, moods })) total++; await new Promise((r) => setTimeout(r, 60)); }
     for (const tx of state.wallet || []) { if (await send('addTransaction', { transaction: tx })) total++; await new Promise((r) => setTimeout(r, 60)); }
+    for (const folder of state.musicFolders || []) { if (await send('addFolder', { folder })) total++; await new Promise((r) => setTimeout(r, 60)); }
     for (const song of state.music || []) {
       let toSend = song;
       if (song.local && (!song.url || song.url.indexOf('data:') === 0)) {
@@ -2468,7 +2689,7 @@
   $('#btnPushAll').addEventListener('click', pushAllToRemote);
   /* ---- setup wizard + welcome ---- */
   function clearAllLocalData() {
-    state.dates = []; state.photos = []; state.goals = []; state.moods = {}; state.spins = []; state.wallet = []; state.music = [];
+    state.dates = []; state.photos = []; state.goals = []; state.moods = {}; state.spins = []; state.wallet = []; state.music = []; state.musicFolders = [];
     state.settings.coverPhotoId = '';
     idbClear().catch(() => {});
     saveState(false); renderAll();
@@ -2621,6 +2842,7 @@
   if (state.settings.walletVisible === undefined) state.settings.walletVisible = true;
   if (!Array.isArray(state.wallet)) state.wallet = [];
   if (!Array.isArray(state.music)) state.music = [];
+  if (!Array.isArray(state.musicFolders)) state.musicFolders = [];
   if (state.settings.musicVisible === undefined) state.settings.musicVisible = true;
   applyLanguage(LANG);
   applyTheme(state.settings.theme);

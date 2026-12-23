@@ -115,7 +115,7 @@ twosheet/
   directions, edit); coordinates are auto-found from the place name (Iran-biased
   Nominatim) or placed manually by tapping the map; stored in Sheets as `lat`/`lng`
 - **Kisses Wallet 💋:** a shared balance in "kisses" — charge it with kind acts, withdraw for little wishes; monthly stats and a full transaction ledger (synced in the `Wallet` tab) — hideable from Settings
-- **Our Song 🎵:** a shared playlist (YouTube/Spotify/audio links) with an inline player and one pinned featured song (synced in the `Music` tab) — hideable from Settings
+- **Our Song 🎵:** a shared playlist (YouTube/Spotify links or uploaded audio files) with inline playback, auto-next/shuffle/repeat, **folders** and **manual reordering** (drag or up/down buttons), plus one pinned featured song (synced in the `Music`/`MusicFolders` tabs) — hideable from Settings
 - **Settings:** UI language (Persian ⇄ English, full RTL/LTR flip; your content stays
   untouched), appearance theme (Warm paper ⇄ Vivid — the previous colorful look),
   names, relationship start date, Apps Script connection with a step-by-step

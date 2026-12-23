@@ -226,6 +226,13 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:9999
 .leaflet-popup-content-wrapper{ border-radius:16px; box-shadow:var(--shadow-xl); }
 .leaflet-popup-content{ font-family:'Vazirmatn',sans-serif; margin:14px 16px; min-width:190px; }
 
+/* ---- song drag & drop reorder ---- */
+.song-row{ transition:box-shadow 150ms var(--ease), opacity 150ms var(--ease); }
+.song-row.drag-over-top{ box-shadow:inset 0 3px 0 var(--brand-500) !important; }
+.song-row.drag-over-bottom{ box-shadow:inset 0 -3px 0 var(--brand-500) !important; }
+.song-drag-handle{ cursor:grab; touch-action:none; }
+.song-drag-handle:active{ cursor:grabbing; }
+
 /* ---- timeline ---- */
 .timeline-line{ background:linear-gradient(180deg,var(--rose-300),var(--sky-300)); }
 
