@@ -113,6 +113,10 @@
     'نمایش حساب بوسه در برنامه': 'Show the Kisses account in the app',
     'اگر خاموش کنید، بخش حساب از ناوبری و داشبورد پنهان می‌شود؛ داده‌ها پاک نمی‌شوند.': 'When off, the account section hides from navigation and the dashboard; your data is not deleted.',
     'حساب': 'Account', 'حساب بوسه ما': 'Our Kisses account', 'موجودی فعلی': 'Current balance', 'بوسه': 'kisses',
+    'بیشتر': 'More', 'گردونه 🎡': 'Wheel 🎡', 'تقویم 🗓️': 'Calendar 🗓️', 'نقشه 🗺️': 'Map 🗺️',
+    'حساب 💋': 'Account 💋', 'آهنگ 🎵': 'Music 🎵', 'انتخاب تصادفی قرار': 'Random date picker',
+    'تقویم و تایم‌لاین': 'Calendar & timeline', 'خاطره‌ها روی نقشه': 'Memories on the map',
+    'کیف پول بوسه ما': 'Our kisses wallet', 'آهنگ ما و پلی‌لیست': 'Our song & playlist',
     'دریافتی این ماه': 'Earned this month', 'برداشت این ماه': 'Spent this month', 'تعداد تراکنش': 'Transactions',
     '＋ شارژ حساب': '＋ Add kisses', '－ برداشت از حساب': '－ Withdraw',
     'شارژ سریع 💚': 'Quick charge 💚', 'کارهای خوب، بوسه می‌آورد': 'Kind acts earn kisses',
@@ -1278,7 +1282,7 @@
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-hide-section]') || e.target.closest('[data-show-section]')) return;
     const goto = e.target.closest('[data-goto]');
-    if (goto) { switchView(goto.dataset.goto); return; }
+    if (goto) { closeModal('moreModal'); switchView(goto.dataset.goto); return; }
     if (e.target.closest('[data-open-date]')) { openDateForm(); return; }
     if (e.target.closest('[data-open-photo]')) { openPhotoForm(); return; }
     const act = e.target.closest('[data-act]'); if (!act) return;
@@ -3130,6 +3134,8 @@
     toast('همه‌ی داده‌ها پاک شد؛ شروع خالی 🧹');
   });
   $('#btnSettings').addEventListener('click', openSettings);
+  const btnMoreNav = document.getElementById('btnMoreNav');
+  if (btnMoreNav) btnMoreNav.addEventListener('click', () => openModal('moreModal'));
   const avatarBtnEl = document.getElementById('avatarBtn');
   if (avatarBtnEl) avatarBtnEl.addEventListener('click', openSettings);
 
@@ -3144,6 +3150,8 @@
     currentView = name;
     VIEWS.forEach((v) => $('#view-' + v).classList.toggle('hidden', v !== name));
     $$('.view-navlink').forEach((el) => el.classList.toggle('active', el.dataset.view === name));
+    const moreBtn = document.getElementById('btnMoreNav');
+    if (moreBtn) moreBtn.classList.toggle('active', ['wheel', 'calendar', 'map', 'wallet', 'music'].includes(name));
     if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'dashboard') renderDashboard();
