@@ -110,6 +110,9 @@
     'فارسی': 'Persian',
     'تم ظاهری': 'Appearance theme', 'گرم و کاغذی': 'Warm & paper', 'زنده و رنگی': 'Vivid & colorful',
     'تم «زنده و رنگی» همان ظاهر قبلی برنامه است؛ هر وقت خواستید برگردید.': '“Vivid & colorful” is the app’s previous look — switch back anytime.',
+    'عکس دو نفره صفحه اول': 'Couple photo on the home page', '📸 انتخاب عکس دو نفره': '📸 Choose couple photo',
+    'یک عکس مشترک از شما دو نفر — بالای صفحه اول نمایش داده می‌شود. بهتر است صورت‌ها در یک‌سوم بالایی عکس باشند تا برش نخورند.': 'One shared photo of you two — shown at the top of the home page. Faces in the upper third work best so they don’t get cropped.',
+    'ما دو نفر ❤️': 'Us two ❤️', 'تغییر عکس دو نفره': 'Change couple photo', 'پیش‌نمایش عکس دو نفره': 'Couple photo preview',
     'به TwoSheet خوش آمدید 💑': 'Welcome to TwoSheet 💑',
     'این دفتر دونفره‌ی شماست. برای اینکه صفحه‌ها خالی نباشند، چند خاطره‌ی نمونه گذاشته‌ایم — واقعی نیستند!': 'This is your shared journal for two. We added a few sample memories so the pages aren’t empty — they aren’t real!',
     'همین‌طور شروع کن (با نمونه‌ها)': 'Start with the samples', 'از صفر شروع کن (پاک‌کردن نمونه‌ها)': 'Start from scratch (clear samples)',
@@ -172,6 +175,7 @@
     'پاک کردن همه داده‌ها؟': 'Clear all data?',
     'همه‌ی قرارها، عکس‌ها، هدف‌ها و حال‌وهواها از این مرورگر پاک می‌شود. تنظیمات شما (اسم‌ها، زبان و آدرس سرور) باقی می‌ماند. توجه: داده‌هایی که قبلاً به Google Sheets فرستاده‌اید در شیت باقی می‌مانند.': 'All dates, photos, goals and moods will be deleted from this browser. Your settings (names, language, server URL) stay. Note: data already sent to Google Sheets stays in the sheet.',
     'همه‌ی داده‌ها پاک شد؛ شروع خالی 🧹': 'All data cleared — fresh start 🧹',
+    'عکس دو نفره ذخیره شد 📸': 'Couple photo saved 📸', 'عکس دو نفره حذف شد 🗑️': 'Couple photo removed 🗑️',
     'داده‌های سرور جایگزین داده‌های فعلی مرورگر می‌شود؛ اگر شیت خالی باشد همه‌ی داده‌های فعلی پاک می‌شوند. ادامه می‌دهید؟': 'Server data will replace the data currently in this browser; if the sheet is empty, current data will be lost. Continue?',
     'حذف قرار؟': 'Delete this date?', 'حذف عکس؟': 'Delete this photo?', 'حذف هدف؟': 'Delete this goal?',
     'برگرداندن داده نمونه؟': 'Restore sample data?',
@@ -857,11 +861,66 @@
     });
   }
 
+  /* One shared couple cover photo for the dashboard hero.
+     Stored as a special photo (dateId '__cover__') so it syncs to Drive/
+     Sheets like other photos; settings.coverPhotoId points at it. */
+  function getCoverPhoto() {
+    const id = state.settings.coverPhotoId;
+    if (!id) return null;
+    return state.photos.find((p) => p.id === id && p.dateId === '__cover__') || state.photos.find((p) => p.id === id) || null;
+  }
+  function renderHeroCover() {
+    const wrap = document.getElementById('heroCoverWrap'), img = document.getElementById('heroCoverImg');
+    const ph = getCoverPhoto();
+    if (wrap && img) {
+      if (ph && ph.image) { img.src = displayImageUrl(ph.image); wrap.classList.remove('hidden'); }
+      else { wrap.classList.add('hidden'); img.removeAttribute('src'); }
+    }
+    const prev = document.getElementById('settingsCoverPreview');
+    if (prev) {
+      if (ph && ph.image) { prev.src = displayImageUrl(ph.image); prev.classList.remove('hidden'); }
+      else { prev.classList.add('hidden'); prev.removeAttribute('src'); }
+    }
+    const rm = document.getElementById('btnRemoveCover');
+    if (rm) rm.classList.toggle('hidden', !(ph && ph.image));
+  }
+  async function setCoverFromFile(file) {
+    if (!file || !file.type.startsWith('image/')) { toast(t('فقط فایل عکس انتخاب کنید 🖼️', 'Please choose an image file 🖼️'), 'warning'); return; }
+    try {
+      const dataUrl = await fileToDataURL(file, 1000);
+      const existingId = state.settings.coverPhotoId;
+      const photoId = existingId && state.photos.some((p) => p.id === existingId) ? existingId : uid('photo');
+      const photo = { id: photoId, caption: t('عکس دو نفره ما', 'Our couple photo'), dateId: '__cover__', image: dataUrl, createdAt: todayISO() };
+      const idx = state.photos.findIndex((p) => p.id === photoId);
+      if (idx >= 0) state.photos[idx] = photo; else state.photos.unshift(photo);
+      state.settings.coverPhotoId = photoId;
+      saveState(false);
+      syncToRemote('addPhoto', { photo });
+      syncToRemote('saveSettings', { settings: state.settings });
+      renderHeroCover();
+      toast('عکس دو نفره ذخیره شد 📸');
+    } catch (e) {
+      toast('خواندن عکس ناموفق بود ⚠️', 'error');
+    }
+  }
+  function removeCoverPhoto() {
+    const id = state.settings.coverPhotoId;
+    if (!id) return;
+    state.photos = state.photos.filter((p) => p.id !== id);
+    state.settings.coverPhotoId = '';
+    saveState(false);
+    syncToRemote('deletePhoto', { id });
+    syncToRemote('saveSettings', { settings: state.settings });
+    renderHeroCover();
+    toast('عکس دو نفره حذف شد 🗑️', 'warning');
+  }
+
   function renderDashboard() {
     const [me, partner] = [personName(state.settings.myName, 'من', 'Me'), personName(state.settings.partnerName, 'تو', 'You')];
     const realNames = [me, partner].filter((n) => n !== 'من' && n !== 'تو' && n !== 'Me' && n !== 'You');
     $('#greetingName').textContent = realNames.length ? realNames.join(isEn() ? ' & ' : ' و ') : t('دونفره‌مون!', 'you two!');
     $('#todayLabel').textContent = fmtJalali(todayISO(), true);
+    renderHeroCover();
     renderStats(); renderMoods(); renderGoals(); renderRecommendation();
     const recent = datesSortedDesc().filter((d) => d.status === 'done').slice(0, 3);
     $('#recentList').innerHTML = recent.length
@@ -1112,7 +1171,7 @@
   function renderGallery() {
     const q = ($('#searchInputGallery').value || '').trim().toLowerCase();
     const sort = $('#sortGallery').value;
-    let list = state.photos.filter((p) => {
+    let list = state.photos.filter((p) => p.dateId !== '__cover__').filter((p) => {
       if (!q) return true;
       const d = p.dateId ? findDate(p.dateId) : null;
       return (p.caption + ' ' + (d ? d.title : '')).toLowerCase().includes(q);
@@ -1644,6 +1703,7 @@
     $('#sApiUrl').value = state.settings.apiUrl || '';
     $('#sLang').value = LANG;
     $('#sTheme').value = THEME;
+    renderHeroCover();
     $('#settingsStats').textContent = isEn() ? faNum(state.dates.length) + ' dates · ' + faNum(state.photos.length) + ' photos · ' + faNum(state.goals.length) + ' goals — stored in your browser' : faNum(state.dates.length) + ' قرار · ' + faNum(state.photos.length) + ' عکس · ' + faNum(state.goals.length) + ' هدف — ذخیره‌شده در مرورگر';
     openModal('settingsModal');
   }
@@ -1721,8 +1781,21 @@
   /* ---- setup wizard + welcome ---- */
   function clearAllLocalData() {
     state.dates = []; state.photos = []; state.goals = []; state.moods = {}; state.spins = [];
+    state.settings.coverPhotoId = '';
     saveState(false); renderAll();
   }
+  /* couple cover photo inputs (hero button + settings) */
+  ['coverFileInput', 'coverFileInputSettings'].forEach((id) => {
+    const input = document.getElementById(id);
+    if (input) input.addEventListener('change', (e) => { setCoverFromFile(e.target.files[0]); e.target.value = ''; });
+  });
+  const btnChangeCoverHero = document.getElementById('btnChangeCoverHero');
+  if (btnChangeCoverHero) btnChangeCoverHero.addEventListener('click', () => {
+    const input = document.getElementById('coverFileInput');
+    if (input) input.click();
+  });
+  const btnRemoveCover = document.getElementById('btnRemoveCover');
+  if (btnRemoveCover) btnRemoveCover.addEventListener('click', removeCoverPhoto);
   let setupCodeText = '';
   async function loadSetupCode() {
     if (setupCodeText) return setupCodeText;

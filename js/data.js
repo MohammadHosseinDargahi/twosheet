@@ -137,6 +137,7 @@
         lang: 'fa',
         theme: 'paper',
         onboarded: false,
+        coverPhotoId: '',
       },
       dates: dates,
       photos: photos,
