@@ -2297,10 +2297,21 @@
     ids.splice(to, 0, songId);
     assignOrderForMoved(ids, songId);
   }
+  const FOLDER_EMOJIS = ['❤️', '💕', '🌹', '💍', '💋', '🎵', '🎶', '🌙', '☀️', '✈️', '🚗', '🏕️', '☕', '🍽️', '🎬', '🎉', '🎁', '📚', '💆', '🤗', '😴', '💃', '🕺', '🥂', '🌸', '⭐', '📍', '🏠', '🎂', '🌊'];
+  function buildFolderEmojiPicker(selected) {
+    const box = document.getElementById('folderEmojiPicker');
+    if (!box) return;
+    box.innerHTML = FOLDER_EMOJIS.map((em) => {
+      const active = em === selected;
+      return '<button type="button" data-folder-emoji="' + em + '" aria-label="' + em + '" class="w-10 h-10 grid place-items-center text-xl rounded-xl border-2 transition-all ' +
+        (active ? 'border-brand-500 bg-brand-50 shadow-glow scale-110' : 'border-warm-200 bg-white hover:border-brand-300') + '">' + em + '</button>';
+    }).join('');
+  }
   function openFolderModal(folder) {
     $('#folderModalTitle').textContent = folder ? t('ویرایش پوشه', 'Edit folder') : t('پوشه جدید', 'New folder');
     $('#fName').value = folder ? folder.name : '';
     $('#fEmoji').value = folder ? (folder.emoji || '') : '';
+    buildFolderEmojiPicker(folder ? (folder.emoji || '') : '');
     $('#folderForm').dataset.editingId = folder ? folder.id : '';
     openModal('folderModal');
   }
@@ -2465,6 +2476,8 @@
     }
   });
   $('#fName').addEventListener('input', (e) => e.target.classList.remove('error'));
+  const fEmojiInput = document.getElementById('fEmoji');
+  if (fEmojiInput) fEmojiInput.addEventListener('input', (e) => buildFolderEmojiPicker(e.target.value.trim()));
 
   const btnAddSong = document.getElementById('btnAddSong');
   if (btnAddSong) btnAddSong.addEventListener('click', () => openSongModal());
@@ -2497,6 +2510,13 @@
     if (titleEl && !titleEl.value.trim()) titleEl.value = f.name.replace(/\.[^.]+$/, '');
   });
   document.addEventListener('click', async (e) => {
+    const fem = e.target.closest('[data-folder-emoji]');
+    if (fem) {
+      const inp = document.getElementById('fEmoji');
+      if (inp) inp.value = fem.dataset.folderEmoji;
+      buildFolderEmojiPicker(fem.dataset.folderEmoji);
+      return;
+    }
     if (e.target.closest('[data-add-song]')) { openSongModal(); return; }
     if (e.target.closest('#btnNewFolder')) { openFolderModal(null); return; }
     const fchip = e.target.closest('[data-filter-folder]');
